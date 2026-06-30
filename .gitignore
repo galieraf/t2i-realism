@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Virtual environments
+.venv/
+env/
+.env
+
+# Data / outputs / models
+data/
+outputs/
+models/
+.cache/
+hf_cache/
+torch_cache/
+
+# Model weights
+*.ckpt
+*.pt
+*.pth
+*.safetensors
+*.bin
+
+# Logs
+*.log
+slurm-*.out
+jupyter-*.log
