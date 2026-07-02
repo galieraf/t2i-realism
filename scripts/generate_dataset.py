@@ -8,11 +8,10 @@ from diffusers import StableDiffusion3Pipeline
 
 MODEL_ID = "stabilityai/stable-diffusion-3.5-medium"
 
-BASE_PROMPTS_PATH = Path("data/base_prompts.json")
-PROMPT_SPLITS_PATH = Path("data/prompt_splits.json")
+BASE_PROMPTS_PATH = Path("data/prompts/base_prompts.json")
+PROMPT_SPLITS_PATH = Path("data/prompts/prompt_splits.json")
 
-#OUTPUT_DIR = Path("data/generated/sd35_negative_v1")
-OUTPUT_DIR = Path("data/generated/sd35_negative_debug")
+OUTPUT_DIR = Path("data/generated/sd35_negative_v1")
 IMAGES_DIR = OUTPUT_DIR / "images"
 METADATA_PATH = OUTPUT_DIR / "metadata.csv"
 
@@ -21,7 +20,7 @@ NEGATIVE_PROMPT = (
     "extra fingers, missing fingers, artifacts, unrealistic skin"
 )
 
-NUM_SEEDS = 1
+NUM_SEEDS = 4
 WIDTH = 512
 HEIGHT = 512
 NUM_INFERENCE_STEPS = 40
@@ -71,7 +70,7 @@ def main():
 
     with BASE_PROMPTS_PATH.open("r", encoding="utf-8") as f:
         prompts = json.load(f)
-    prompts = prompts[:2]
+
     with PROMPT_SPLITS_PATH.open("r", encoding="utf-8") as f:
         prompt_splits = json.load(f)
 
