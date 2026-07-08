@@ -9,7 +9,7 @@ env/
 .env
 
 # Data / outputs / models
-data/
+data/generated/
 outputs/
 models/
 .cache/
