@@ -100,8 +100,8 @@ def build_transforms():
 
 
 def build_model(freeze_backbone: bool):
-    weights = models.ResNet18_Weights.DEFAULT
-    model = models.resnet18(weights=weights)
+    weights = models.ResNet50_Weights.DEFAULT
+    model = models.resnet50(weights=weights)
 
     if freeze_backbone:
         for parameter in model.parameters():
@@ -226,7 +226,7 @@ def main():
     parser.add_argument(
         "--output_dir",
         type=str,
-        default="outputs/resnet18_negative_v1",
+        default="outputs/resnet50_negative_v1",
     )
 
     parser.add_argument("--epochs", type=int, default=10)
@@ -248,7 +248,7 @@ def main():
         "--no-freeze_backbone",
         dest="freeze_backbone",
         action="store_false",
-        help="Fine-tune the full ResNet18 instead of training only the final classifier.",
+        help="Fine-tune the full ResNet50 instead of training only the final classifier.",
     )
     parser.set_defaults(freeze_backbone=True)
 
