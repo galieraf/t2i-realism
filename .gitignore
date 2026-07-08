@@ -24,6 +24,7 @@ torch_cache/
 *.bin
 
 # Logs
+logs/
 *.log
 slurm-*.out
 jupyter-*.log
