@@ -1,0 +1,34 @@
+{
+  "components": [
+    {
+      "name": "negative_prompt",
+      "type": "negative",
+      "text": "blurry, low quality, distorted, deformed, bad anatomy, bad hands, extra fingers, missing fingers, artifacts, unrealistic skin"
+    },
+    {
+      "name": "lighting",
+      "type": "positive",
+      "text": "soft natural lighting, balanced illumination"
+    },
+    {
+      "name": "camera_framing",
+      "type": "positive",
+      "text": "eye-level view, medium-long shot"
+    },
+    {
+      "name": "detail_realism",
+      "type": "positive",
+      "text": "highly detailed, realistic textures"
+    }
+  ],
+  "combinations": [
+    "0000",
+    "1111",
+    "1001",
+    "0110",
+    "1010",
+    "0101",
+    "1100",
+    "0011"
+  ]
+}
