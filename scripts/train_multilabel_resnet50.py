@@ -4,7 +4,6 @@ import json
 import random
 from pathlib import Path
 
-from certifi.__main__ import args
 import torch
 import torch.nn as nn
 from PIL import Image
@@ -299,7 +298,7 @@ def main():
     parser.add_argument(
     "--output_dir",
     type=str,
-    default="outputs/resnet18_components_v1",
+    default="outputs/resnet50_components_v1",
     )
 
     parser.add_argument("--epochs", type=int, default=10)
@@ -411,7 +410,6 @@ def main():
     )
 
     model = build_model(
-        backbone=args.backbone,
         num_labels=len(label_columns),
         freeze_backbone=args.freeze_backbone,
     )
