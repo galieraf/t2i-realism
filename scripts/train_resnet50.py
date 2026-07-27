@@ -111,6 +111,63 @@ def build_model(freeze_backbone: bool):
     return model
 
 
+def build_optimizer(model, args):
+    if args.freeze_backbone:
+        head_lr = (
+            args.learning_rate
+            if args.learning_rate is not None
+            else args.head_learning_rate
+        )
+        parameter_groups = [
+            {
+                "params": model.fc.parameters(),
+                "lr": head_lr,
+                "name": "head",
+            },
+        ]
+    elif args.learning_rate is not None:
+        parameter_groups = [
+            {
+                "params": model.parameters(),
+                "lr": args.learning_rate,
+                "name": "full_model",
+            },
+        ]
+    else:
+        parameter_groups = [
+            {
+                "params": (
+                    list(model.conv1.parameters())
+                    + list(model.bn1.parameters())
+                    + list(model.layer1.parameters())
+                    + list(model.layer2.parameters())
+                ),
+                "lr": args.early_learning_rate,
+                "name": "early_backbone",
+            },
+            {
+                "params": (
+                    list(model.layer3.parameters())
+                    + list(model.layer4.parameters())
+                ),
+                "lr": args.late_learning_rate,
+                "name": "late_backbone",
+            },
+            {
+                "params": model.fc.parameters(),
+                "lr": args.head_learning_rate,
+                "name": "head",
+            },
+        ]
+
+    optimizer = torch.optim.AdamW(
+        parameter_groups,
+        weight_decay=args.weight_decay,
+    )
+
+    return optimizer
+
+
 def binary_roc_auc(y_true, y_score):
     positive_count = sum(label == 1 for label in y_true)
     negative_count = sum(label == 0 for label in y_true)
@@ -277,8 +334,49 @@ def main():
         default=384,
         help="Square input resolution. The full image is resized without cropping.",
     )
-    parser.add_argument("--learning_rate", type=float, default=1e-3)
+    parser.add_argument(
+        "--early_learning_rate",
+        type=float,
+        default=3e-6,
+        help="LR for conv1, bn1, layer1 and layer2 during full fine-tuning.",
+    )
+    parser.add_argument(
+        "--late_learning_rate",
+        type=float,
+        default=1e-5,
+        help="LR for layer3 and layer4 during full fine-tuning.",
+    )
+    parser.add_argument(
+        "--head_learning_rate",
+        type=float,
+        default=1e-4,
+        help="LR for the final classification head.",
+    )
+    parser.add_argument(
+        "--learning_rate",
+        type=float,
+        default=None,
+        help=(
+            "Optional compatibility argument that overrides all differential "
+            "learning rates with one LR."
+        ),
+    )
     parser.add_argument("--weight_decay", type=float, default=1e-4)
+    parser.add_argument(
+        "--early_stopping_patience",
+        type=int,
+        default=5,
+        help=(
+            "Stop after this many epochs without an improvement in validation "
+            "macro-F1. Set to 0 to disable early stopping."
+        ),
+    )
+    parser.add_argument(
+        "--early_stopping_min_delta",
+        type=float,
+        default=0.0,
+        help="Minimum validation macro-F1 increase that resets patience.",
+    )
 
     parser.add_argument("--max_train_images", type=int, default=None)
     parser.add_argument("--max_val_images", type=int, default=None)
@@ -333,6 +431,7 @@ def main():
     print("Test images:", len(test_rows))
     print("Freeze backbone:", args.freeze_backbone)
     print("Input resolution:", f"{args.image_size}x{args.image_size}")
+    print("Early stopping patience:", args.early_stopping_patience)
 
     train_transform, eval_transform = build_transforms(args.image_size)
 
@@ -383,21 +482,17 @@ def main():
 
     criterion = nn.CrossEntropyLoss()
 
-    trainable_parameters = [
-        parameter for parameter in model.parameters()
-        if parameter.requires_grad
-    ]
+    optimizer = build_optimizer(model, args)
 
-    optimizer = torch.optim.AdamW(
-        trainable_parameters,
-        lr=args.learning_rate,
-        weight_decay=args.weight_decay,
-    )
+    print("Optimizer parameter groups:")
+    for group in optimizer.param_groups:
+        print(f"  {group['name']}: lr={group['lr']:.2e}")
 
     history_path = output_dir / "history.csv"
     best_model_path = output_dir / "best_model.pt"
 
     best_val_f1 = -1.0
+    epochs_without_improvement = 0
 
     for epoch in range(1, args.epochs + 1):
         train_metrics = run_epoch(
@@ -433,9 +528,8 @@ def main():
             "val_tn": val_metrics["tn"],
             "val_fp": val_metrics["fp"],
             "val_fn": val_metrics["fn"],
+            "epochs_without_improvement": epochs_without_improvement,
         }
-
-        save_history_row(history_path, row)
 
         print(
             f"Epoch {epoch:03d} | "
@@ -449,8 +543,11 @@ def main():
             f"val ROC-AUC {val_metrics['roc_auc']:.4f}"
         )
 
-        if val_metrics["macro_f1"] > best_val_f1:
+        improvement = val_metrics["macro_f1"] - best_val_f1
+
+        if improvement > args.early_stopping_min_delta:
             best_val_f1 = val_metrics["macro_f1"]
+            epochs_without_improvement = 0
 
             torch.save(
                 {
@@ -463,8 +560,28 @@ def main():
             )
 
             print(f"Saved best model to {best_model_path}")
+        else:
+            epochs_without_improvement += 1
 
-    checkpoint = torch.load(best_model_path, map_location=device)
+        row["epochs_without_improvement"] = epochs_without_improvement
+        save_history_row(history_path, row)
+
+        if (
+            args.early_stopping_patience > 0
+            and epochs_without_improvement >= args.early_stopping_patience
+        ):
+            print(
+                "Early stopping: validation macro-F1 did not improve by more "
+                f"than {args.early_stopping_min_delta:g} for "
+                f"{args.early_stopping_patience} consecutive epochs."
+            )
+            break
+
+    checkpoint = torch.load(
+        best_model_path,
+        map_location=device,
+        weights_only=True,
+    )
     model.load_state_dict(checkpoint["model_state_dict"])
 
     test_metrics = run_epoch(
