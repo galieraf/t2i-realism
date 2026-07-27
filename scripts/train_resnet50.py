@@ -77,21 +77,19 @@ class NegativePromptDataset(Dataset):
         return image, label
 
 
-def build_transforms():
+def build_transforms(image_size: int):
     imagenet_mean = [0.485, 0.456, 0.406]
     imagenet_std = [0.229, 0.224, 0.225]
 
     train_transform = transforms.Compose([
-        transforms.Resize(256),
-        transforms.RandomResizedCrop(224, scale=(0.8, 1.0)),
+        transforms.Resize((image_size, image_size)),
         transforms.RandomHorizontalFlip(p=0.5),
         transforms.ToTensor(),
         transforms.Normalize(mean=imagenet_mean, std=imagenet_std),
     ])
 
     eval_transform = transforms.Compose([
-        transforms.Resize(256),
-        transforms.CenterCrop(224),
+        transforms.Resize((image_size, image_size)),
         transforms.ToTensor(),
         transforms.Normalize(mean=imagenet_mean, std=imagenet_std),
     ])
@@ -113,7 +111,44 @@ def build_model(freeze_backbone: bool):
     return model
 
 
-def compute_metrics(y_true, y_pred):
+def binary_roc_auc(y_true, y_score):
+    positive_count = sum(label == 1 for label in y_true)
+    negative_count = sum(label == 0 for label in y_true)
+
+    if positive_count == 0 or negative_count == 0:
+        return None
+
+    ranked_examples = sorted(
+        zip(y_score, y_true),
+        key=lambda example: example[0],
+    )
+
+    positive_rank_sum = 0.0
+    start = 0
+
+    while start < len(ranked_examples):
+        end = start + 1
+
+        while (
+            end < len(ranked_examples)
+            and ranked_examples[end][0] == ranked_examples[start][0]
+        ):
+            end += 1
+
+        average_rank = ((start + 1) + end) / 2.0
+        positives_in_tie = sum(
+            label == 1 for _, label in ranked_examples[start:end]
+        )
+        positive_rank_sum += average_rank * positives_in_tie
+        start = end
+
+    return (
+        positive_rank_sum
+        - positive_count * (positive_count + 1) / 2.0
+    ) / (positive_count * negative_count)
+
+
+def compute_metrics(y_true, y_pred, y_score):
     tp = sum(1 for t, p in zip(y_true, y_pred) if t == 1 and p == 1)
     tn = sum(1 for t, p in zip(y_true, y_pred) if t == 0 and p == 0)
     fp = sum(1 for t, p in zip(y_true, y_pred) if t == 0 and p == 1)
@@ -140,6 +175,7 @@ def compute_metrics(y_true, y_pred):
     )
 
     macro_f1 = (f1_pos + f1_neg) / 2
+    roc_auc = binary_roc_auc(y_true, y_score)
 
     return {
         "accuracy": accuracy,
@@ -148,6 +184,7 @@ def compute_metrics(y_true, y_pred):
         "f1_pos": f1_pos,
         "f1_neg": f1_neg,
         "macro_f1": macro_f1,
+        "roc_auc": roc_auc,
         "tp": tp,
         "tn": tn,
         "fp": fp,
@@ -166,6 +203,7 @@ def run_epoch(model, dataloader, criterion, optimizer, device, train: bool):
 
     y_true = []
     y_pred = []
+    y_score = []
 
     for images, labels in dataloader:
         images = images.to(device)
@@ -187,12 +225,14 @@ def run_epoch(model, dataloader, criterion, optimizer, device, train: bool):
         total_examples += batch_size
 
         preds = torch.argmax(logits, dim=1)
+        positive_probabilities = torch.softmax(logits, dim=1)[:, 1]
 
         y_true.extend(labels.detach().cpu().tolist())
         y_pred.extend(preds.detach().cpu().tolist())
+        y_score.extend(positive_probabilities.detach().cpu().tolist())
 
     average_loss = total_loss / total_examples
-    metrics = compute_metrics(y_true, y_pred)
+    metrics = compute_metrics(y_true, y_pred, y_score)
     metrics["loss"] = average_loss
 
     return metrics
@@ -231,6 +271,12 @@ def main():
 
     parser.add_argument("--epochs", type=int, default=10)
     parser.add_argument("--batch_size", type=int, default=32)
+    parser.add_argument(
+        "--image_size",
+        type=int,
+        default=384,
+        help="Square input resolution. The full image is resized without cropping.",
+    )
     parser.add_argument("--learning_rate", type=float, default=1e-3)
     parser.add_argument("--weight_decay", type=float, default=1e-4)
 
@@ -286,8 +332,9 @@ def main():
     print("Val images:", len(val_rows))
     print("Test images:", len(test_rows))
     print("Freeze backbone:", args.freeze_backbone)
+    print("Input resolution:", f"{args.image_size}x{args.image_size}")
 
-    train_transform, eval_transform = build_transforms()
+    train_transform, eval_transform = build_transforms(args.image_size)
 
     train_dataset = NegativePromptDataset(
         rows=train_rows,
@@ -376,9 +423,11 @@ def main():
             "train_loss": train_metrics["loss"],
             "train_accuracy": train_metrics["accuracy"],
             "train_macro_f1": train_metrics["macro_f1"],
+            "train_roc_auc": train_metrics["roc_auc"],
             "val_loss": val_metrics["loss"],
             "val_accuracy": val_metrics["accuracy"],
             "val_macro_f1": val_metrics["macro_f1"],
+            "val_roc_auc": val_metrics["roc_auc"],
             "val_f1_pos": val_metrics["f1_pos"],
             "val_tp": val_metrics["tp"],
             "val_tn": val_metrics["tn"],
@@ -393,9 +442,11 @@ def main():
             f"train loss {train_metrics['loss']:.4f} | "
             f"train acc {train_metrics['accuracy']:.4f} | "
             f"train macro-F1 {train_metrics['macro_f1']:.4f} | "
+            f"train ROC-AUC {train_metrics['roc_auc']:.4f} | "
             f"val loss {val_metrics['loss']:.4f} | "
             f"val acc {val_metrics['accuracy']:.4f} | "
-            f"val macro-F1 {val_metrics['macro_f1']:.4f}"
+            f"val macro-F1 {val_metrics['macro_f1']:.4f} | "
+            f"val ROC-AUC {val_metrics['roc_auc']:.4f}"
         )
 
         if val_metrics["macro_f1"] > best_val_f1:
