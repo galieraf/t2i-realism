@@ -26,7 +26,7 @@ def read_metadata(metadata_path: Path):
         for row in reader:
             row["prompt_id"] = int(row["prompt_id"])
             row["seed"] = int(row["seed"])
-            row["label"] = int(row["label"])
+            row["label"] = int(row["label_negative_prompt"])
             rows.append(row)
 
     return rows
