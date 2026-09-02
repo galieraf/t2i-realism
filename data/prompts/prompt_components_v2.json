@@ -1,0 +1,28 @@
+{
+  "components": [
+    {
+      "name": "detail_quality",
+      "text": "highly detailed, high quality, high resolution"
+    },
+    {
+      "name": "lighting",
+      "text": "realistic lighting, natural shadows"
+    },
+    {
+      "name": "photographic_style",
+      "text": "photorealistic, DSLR photograph"
+    },
+    {
+      "name": "human_anatomy",
+      "text": "natural human anatomy, correct body proportions, realistic hands and facial features"
+    },
+    {
+      "name": "filename_cue",
+      "text": "IMG_4827.JPG"
+    },
+    {
+      "name": "photographic_imperfections",
+      "text": "subtle sensor noise, slight motion blur, imperfect exposure"
+    }
+  ]
+}
