@@ -26,8 +26,11 @@ sbatch scripts/SD3.5_prompt_v2/run_generation.sbatch
 
 Images are written to `data/generated/SD3.5_prompt_v2/images`, and metadata is
 appended to `data/generated/SD3.5_prompt_v2/metadata.csv`. Every seed is
-`prompt_id + 1000`. On restart, complete images and existing metadata rows are
-skipped. Missing or invalid images are regenerated.
+`base_prompt_id + 1000`, so all seven variants of one base prompt use identical
+initial noise. On restart, complete images and existing metadata rows are
+skipped. Missing or invalid images are regenerated. Metadata made with a
+different seed rule is rejected to prevent incompatible results from being
+mixed silently.
 
 For a small cluster smoke test, pass generator arguments after the sbatch path:
 

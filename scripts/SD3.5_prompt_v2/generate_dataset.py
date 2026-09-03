@@ -58,8 +58,17 @@ def validate_prompts(prompts: object) -> list[dict]:
         except (TypeError, ValueError) as error:
             raise ValueError(f"Prompt at index {index} has an invalid prompt_id.") from error
 
+        try:
+            base_prompt_id = int(item["base_prompt_id"])
+        except (TypeError, ValueError) as error:
+            raise ValueError(
+                f"Prompt at index {index} has an invalid base_prompt_id."
+            ) from error
+
         if prompt_id < 0:
             raise ValueError(f"Prompt at index {index} has a negative prompt_id.")
+        if base_prompt_id < 0:
+            raise ValueError(f"Prompt at index {index} has a negative base_prompt_id.")
         if not isinstance(item["prompt"], str) or not item["prompt"].strip():
             raise ValueError(f"Prompt at index {index} has empty prompt text.")
         prompt_ids.append(prompt_id)
@@ -90,7 +99,9 @@ def validate_splits(prompt_splits: object, prompts: list[dict]):
         raise ValueError(f"Splits are missing prompt IDs: {preview}")
 
 
-def load_existing_metadata_paths(metadata_path: Path) -> set[str]:
+def load_existing_metadata_paths(
+    metadata_path: Path, seed_offset: int
+) -> set[str]:
     if not metadata_path.exists() or metadata_path.stat().st_size == 0:
         return set()
 
@@ -101,7 +112,34 @@ def load_existing_metadata_paths(metadata_path: Path) -> set[str]:
                 f"Unexpected columns in {metadata_path}. Expected {FIELDNAMES}, "
                 f"found {reader.fieldnames}."
             )
-        return {row["image_path"] for row in reader if row.get("image_path")}
+        existing_paths = set()
+        for row_number, row in enumerate(reader, start=2):
+            if not row.get("image_path"):
+                continue
+
+            try:
+                prompt_id = int(row["prompt_id"])
+                base_prompt_id = int(row["base_prompt_id"])
+                seed = int(row["seed"])
+            except (TypeError, ValueError) as error:
+                raise ValueError(
+                    f"Invalid prompt ID or seed in {metadata_path} row {row_number}."
+                ) from error
+
+            expected_seed = base_prompt_id + seed_offset
+            expected_path = str(
+                Path("images") / f"p{prompt_id:04d}_s{expected_seed:04d}.png"
+            )
+            if seed != expected_seed or row["image_path"] != expected_path:
+                raise ValueError(
+                    f"{metadata_path} contains output from an incompatible seed "
+                    "rule. Archive/remove the old output directory or select a new "
+                    "--output-dir before running the corrected generator."
+                )
+
+            existing_paths.add(row["image_path"])
+
+        return existing_paths
 
 
 def append_metadata_row(metadata_path: Path, row: dict):
@@ -147,7 +185,7 @@ def parse_args():
         "--seed-offset",
         type=int,
         default=1000,
-        help="Each seed is prompt_id plus this value.",
+        help="Each seed is base_prompt_id plus this value.",
     )
     parser.add_argument("--limit-prompts", type=int, default=None)
     parser.add_argument("--width", type=int, default=512)
@@ -180,11 +218,13 @@ def main():
 
     output_dir.mkdir(parents=True, exist_ok=True)
     images_dir.mkdir(parents=True, exist_ok=True)
-    existing_metadata_paths = load_existing_metadata_paths(metadata_path)
+    existing_metadata_paths = load_existing_metadata_paths(
+        metadata_path, args.seed_offset
+    )
 
     print(f"Model: {args.model}")
     print(f"Prompts/images: {len(prompts)}")
-    print(f"Seed rule: prompt_id + {args.seed_offset}")
+    print(f"Seed rule: base_prompt_id + {args.seed_offset}")
     print(f"Output directory: {output_dir}")
 
     import torch
@@ -197,7 +237,7 @@ def main():
 
     for index, item in enumerate(prompts, start=1):
         prompt_id = int(item["prompt_id"])
-        seed = prompt_id + args.seed_offset
+        seed = int(item["base_prompt_id"]) + args.seed_offset
         filename = f"p{prompt_id:04d}_s{seed:04d}.png"
         image_path = images_dir / filename
         relative_image_path = str(Path("images") / filename)
