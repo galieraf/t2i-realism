@@ -1,0 +1,285 @@
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import os
+from pathlib import Path
+
+from PIL import Image, UnidentifiedImageError
+
+
+MODEL_ID = "black-forest-labs/FLUX.2-klein-9B"
+FIELDNAMES = [
+    "image_path",
+    "prompt_id",
+    "seed",
+    "split",
+    "base_prompt_id",
+    "modifier_name",
+    "modifier_text",
+    "base_prompt",
+    "prompt",
+    "model",
+]
+
+
+def load_json(path: Path):
+    with path.open("r", encoding="utf-8") as file:
+        return json.load(file)
+
+
+def validate_prompts(prompts: object) -> list[dict]:
+    if not isinstance(prompts, list) or not prompts:
+        raise ValueError("The prompts file must contain a non-empty JSON list.")
+
+    required_fields = {
+        "prompt_id",
+        "base_prompt_id",
+        "modifier_name",
+        "modifier_text",
+        "base_prompt",
+        "prompt",
+    }
+    prompt_ids = []
+
+    for index, item in enumerate(prompts):
+        if not isinstance(item, dict):
+            raise ValueError(f"Prompt at index {index} must be a JSON object.")
+
+        missing = required_fields - item.keys()
+        if missing:
+            raise ValueError(
+                f"Prompt at index {index} is missing fields: {sorted(missing)}"
+            )
+
+        try:
+            prompt_id = int(item["prompt_id"])
+        except (TypeError, ValueError) as error:
+            raise ValueError(f"Prompt at index {index} has an invalid prompt_id.") from error
+
+        try:
+            base_prompt_id = int(item["base_prompt_id"])
+        except (TypeError, ValueError) as error:
+            raise ValueError(
+                f"Prompt at index {index} has an invalid base_prompt_id."
+            ) from error
+
+        if prompt_id < 0:
+            raise ValueError(f"Prompt at index {index} has a negative prompt_id.")
+        if base_prompt_id < 0:
+            raise ValueError(f"Prompt at index {index} has a negative base_prompt_id.")
+        if not isinstance(item["prompt"], str) or not item["prompt"].strip():
+            raise ValueError(f"Prompt at index {index} has empty prompt text.")
+        prompt_ids.append(prompt_id)
+
+    if len(prompt_ids) != len(set(prompt_ids)):
+        raise ValueError("prompt_id values must be unique.")
+
+    return prompts
+
+
+def validate_splits(prompt_splits: object, prompts: list[dict]):
+    if not isinstance(prompt_splits, dict):
+        raise ValueError("The splits file must contain a JSON object.")
+
+    valid_splits = {"train", "val", "test"}
+    missing_ids = []
+    for item in prompts:
+        prompt_id = str(item["prompt_id"])
+        if prompt_id not in prompt_splits:
+            missing_ids.append(prompt_id)
+        elif prompt_splits[prompt_id] not in valid_splits:
+            raise ValueError(
+                f"Prompt {prompt_id} has invalid split {prompt_splits[prompt_id]!r}."
+            )
+
+    if missing_ids:
+        preview = ", ".join(missing_ids[:10])
+        raise ValueError(f"Splits are missing prompt IDs: {preview}")
+
+
+def load_existing_metadata_paths(
+    metadata_path: Path, seed_offset: int
+) -> set[str]:
+    if not metadata_path.exists() or metadata_path.stat().st_size == 0:
+        return set()
+
+    with metadata_path.open("r", encoding="utf-8", newline="") as file:
+        reader = csv.DictReader(file)
+        if reader.fieldnames != FIELDNAMES:
+            raise ValueError(
+                f"Unexpected columns in {metadata_path}. Expected {FIELDNAMES}, "
+                f"found {reader.fieldnames}."
+            )
+
+        existing_paths = set()
+        for row_number, row in enumerate(reader, start=2):
+            if not row.get("image_path"):
+                continue
+
+            try:
+                prompt_id = int(row["prompt_id"])
+                base_prompt_id = int(row["base_prompt_id"])
+                seed = int(row["seed"])
+            except (TypeError, ValueError) as error:
+                raise ValueError(
+                    f"Invalid prompt ID or seed in {metadata_path} row {row_number}."
+                ) from error
+
+            expected_seed = base_prompt_id + seed_offset
+            expected_path = str(
+                Path("images") / f"p{prompt_id:04d}_s{expected_seed:04d}.png"
+            )
+            if seed != expected_seed or row["image_path"] != expected_path:
+                raise ValueError(
+                    f"{metadata_path} contains output from an incompatible seed "
+                    "rule. Archive/remove the old output directory or select a new "
+                    "--output-dir before running the corrected generator."
+                )
+
+            existing_paths.add(row["image_path"])
+
+        return existing_paths
+
+
+def append_metadata_row(metadata_path: Path, row: dict):
+    write_header = not metadata_path.exists() or metadata_path.stat().st_size == 0
+
+    with metadata_path.open("a", encoding="utf-8", newline="") as file:
+        writer = csv.DictWriter(file, fieldnames=FIELDNAMES)
+        if write_header:
+            writer.writeheader()
+        writer.writerow(row)
+
+
+def image_is_complete(image_path: Path, expected_size: tuple[int, int]) -> bool:
+    if not image_path.is_file():
+        return False
+
+    try:
+        with Image.open(image_path) as image:
+            image.verify()
+        with Image.open(image_path) as image:
+            return image.size == expected_size
+    except (OSError, UnidentifiedImageError):
+        return False
+
+
+def save_image_atomically(image, image_path: Path):
+    temporary_path = image_path.with_suffix(image_path.suffix + ".tmp")
+    image.save(temporary_path, format="PNG")
+    os.replace(temporary_path, image_path)
+
+
+def parse_args():
+    parser = argparse.ArgumentParser(
+        description="Generate the FLUX.2 Klein 9B prompt-v2 image dataset."
+    )
+    parser.add_argument("--model", default=MODEL_ID)
+    parser.add_argument("--prompts", default="data/prompts/prompts_v2.json")
+    parser.add_argument("--splits", default="data/prompts/prompt_splits_v2.json")
+    parser.add_argument(
+        "--output-dir", default="data/generated/FLUX.2_klein_9B_prompt_v2"
+    )
+    parser.add_argument(
+        "--seed-offset",
+        type=int,
+        default=1000,
+        help="Each seed is base_prompt_id plus this value.",
+    )
+    parser.add_argument("--limit-prompts", type=int, default=None)
+    parser.add_argument("--width", type=int, default=512)
+    parser.add_argument("--height", type=int, default=512)
+    parser.add_argument("--num-inference-steps", type=int, default=4)
+    parser.add_argument("--guidance-scale", type=float, default=1.0)
+    return parser.parse_args()
+
+
+def main():
+    args = parse_args()
+
+    if args.seed_offset < 0:
+        raise ValueError("--seed-offset must be non-negative.")
+    if args.limit_prompts is not None and args.limit_prompts < 1:
+        raise ValueError("--limit-prompts must be at least 1.")
+
+    prompts_path = Path(args.prompts)
+    splits_path = Path(args.splits)
+    output_dir = Path(args.output_dir)
+    images_dir = output_dir / "images"
+    metadata_path = output_dir / "metadata.csv"
+
+    prompts = validate_prompts(load_json(prompts_path))
+    prompt_splits = load_json(splits_path)
+    validate_splits(prompt_splits, prompts)
+
+    if args.limit_prompts is not None:
+        prompts = prompts[: args.limit_prompts]
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+    images_dir.mkdir(parents=True, exist_ok=True)
+    existing_metadata_paths = load_existing_metadata_paths(
+        metadata_path, args.seed_offset
+    )
+
+    print(f"Model: {args.model}")
+    print(f"Prompts/images: {len(prompts)}")
+    print(f"Seed rule: base_prompt_id + {args.seed_offset}")
+    print(f"Output directory: {output_dir}")
+
+    import torch
+    from diffusers import Flux2KleinPipeline
+
+    pipe = Flux2KleinPipeline.from_pretrained(
+        args.model,
+        torch_dtype=torch.float16,
+    )
+    pipe.enable_model_cpu_offload()
+
+    for index, item in enumerate(prompts, start=1):
+        prompt_id = int(item["prompt_id"])
+        seed = int(item["base_prompt_id"]) + args.seed_offset
+        filename = f"p{prompt_id:04d}_s{seed:04d}.png"
+        image_path = images_dir / filename
+        relative_image_path = str(Path("images") / filename)
+
+        if image_is_complete(image_path, (args.width, args.height)):
+            print(f"[{index}/{len(prompts)}] Skipping existing image: {image_path}")
+        else:
+            generator = torch.Generator(device="cuda").manual_seed(seed)
+            image = pipe(
+                prompt=item["prompt"],
+                generator=generator,
+                width=args.width,
+                height=args.height,
+                num_inference_steps=args.num_inference_steps,
+                guidance_scale=args.guidance_scale,
+            ).images[0]
+            save_image_atomically(image, image_path)
+            print(f"[{index}/{len(prompts)}] Saved image: {image_path}")
+
+        if relative_image_path not in existing_metadata_paths:
+            append_metadata_row(
+                metadata_path,
+                {
+                    "image_path": relative_image_path,
+                    "prompt_id": prompt_id,
+                    "seed": seed,
+                    "split": prompt_splits[str(item["prompt_id"])],
+                    "base_prompt_id": item["base_prompt_id"],
+                    "modifier_name": item["modifier_name"],
+                    "modifier_text": item["modifier_text"],
+                    "base_prompt": item["base_prompt"],
+                    "prompt": item["prompt"],
+                    "model": args.model,
+                },
+            )
+            existing_metadata_paths.add(relative_image_path)
+            print(f"[{index}/{len(prompts)}] Added metadata: {relative_image_path}")
+
+    print(f"Done. Metadata saved to {metadata_path}")
+
+
+if __name__ == "__main__":
+    main()
