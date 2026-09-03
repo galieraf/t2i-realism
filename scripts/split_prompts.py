@@ -1,26 +1,29 @@
+from __future__ import annotations
+
 import argparse
 import json
 import random
 from pathlib import Path
 
 
-def load_prompts(path: Path):
+def load_prompts(path: Path, group_field: str | None = None):
     with path.open("r", encoding="utf-8") as f:
         prompts = json.load(f)
 
     if not isinstance(prompts, list):
-        raise ValueError("base_prompts.json must contain a JSON list.")
+        raise ValueError("The prompt file must contain a JSON list.")
 
     prompt_ids = []
     for item in prompts:
         if "prompt_id" not in item:
             raise ValueError("Each prompt must contain 'prompt_id'.")
-        if "base_prompt" not in item:
-            raise ValueError("Each prompt must contain 'base_prompt'.")
+        if group_field is not None and group_field not in item:
+            raise ValueError(f"Each prompt must contain {group_field!r}.")
 
         prompt_ids.append(item["prompt_id"])
 
-    if len(prompt_ids) != len(set(prompt_ids)):
+    normalized_prompt_ids = [str(prompt_id) for prompt_id in prompt_ids]
+    if len(normalized_prompt_ids) != len(set(normalized_prompt_ids)):
         raise ValueError("prompt_id values must be unique.")
 
     return prompts
@@ -54,6 +57,37 @@ def make_split(prompt_ids, train_ratio=0.70, val_ratio=0.15, seed=42):
     return split_by_id
 
 
+def make_grouped_split(
+    prompts, group_field, train_ratio=0.70, val_ratio=0.15, seed=42
+):
+    """Split groups first, then assign every prompt in a group to that split."""
+    group_ids = []
+    seen_group_ids = set()
+
+    for item in prompts:
+        group_id = item[group_field]
+        try:
+            is_new = group_id not in seen_group_ids
+        except TypeError as error:
+            raise ValueError(f"Values in {group_field!r} must be scalar.") from error
+
+        if is_new:
+            seen_group_ids.add(group_id)
+            group_ids.append(group_id)
+
+    split_by_group = make_split(
+        group_ids,
+        train_ratio=train_ratio,
+        val_ratio=val_ratio,
+        seed=seed,
+    )
+
+    return {
+        str(item["prompt_id"]): split_by_group[str(item[group_field])]
+        for item in prompts
+    }
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument(
@@ -74,20 +108,38 @@ def main():
         default=42,
         help="Random seed for reproducible splitting",
     )
+    parser.add_argument(
+        "--group-field",
+        type=str,
+        default=None,
+        help=(
+            "Optional field used to keep related prompts in the same split, "
+            "for example base_prompt_id."
+        ),
+    )
     args = parser.parse_args()
 
     input_path = Path(args.input)
     output_path = Path(args.output)
 
-    prompts = load_prompts(input_path)
+    prompts = load_prompts(input_path, group_field=args.group_field)
     prompt_ids = [item["prompt_id"] for item in prompts]
 
-    split_by_id = make_split(
-        prompt_ids=prompt_ids,
-        train_ratio=0.70,
-        val_ratio=0.15,
-        seed=args.seed,
-    )
+    if args.group_field is None:
+        split_by_id = make_split(
+            prompt_ids=prompt_ids,
+            train_ratio=0.70,
+            val_ratio=0.15,
+            seed=args.seed,
+        )
+    else:
+        split_by_id = make_grouped_split(
+            prompts=prompts,
+            group_field=args.group_field,
+            train_ratio=0.70,
+            val_ratio=0.15,
+            seed=args.seed,
+        )
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
@@ -103,6 +155,20 @@ def main():
     print("Saved:", output_path)
     print("Split counts:")
     print(counts)
+    if args.group_field is not None:
+        group_counts = {
+            split: len(
+                {
+                    item[args.group_field]
+                    for item in prompts
+                    if split_by_id[str(item["prompt_id"])] == split
+                }
+            )
+            for split in ("train", "val", "test")
+        }
+        print(f"Grouped by: {args.group_field}")
+        print("Group counts:")
+        print(group_counts)
 
 
 if __name__ == "__main__":
