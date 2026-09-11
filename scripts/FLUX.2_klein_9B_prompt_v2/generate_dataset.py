@@ -5,6 +5,7 @@ import csv
 import json
 import os
 from pathlib import Path
+from time import perf_counter
 
 from PIL import Image, UnidentifiedImageError
 
@@ -189,6 +190,10 @@ def parse_args():
         help="Each seed is base_prompt_id plus this value.",
     )
     parser.add_argument("--limit-prompts", type=int, default=None)
+    parser.add_argument(
+        "--batch-size", type=int, default=2,
+        help="Number of pending images generated per pipeline call (default: 2).",
+    )
     parser.add_argument("--width", type=int, default=512)
     parser.add_argument("--height", type=int, default=512)
     parser.add_argument("--num-inference-steps", type=int, default=4)
@@ -203,6 +208,8 @@ def main():
         raise ValueError("--seed-offset must be non-negative.")
     if args.limit_prompts is not None and args.limit_prompts < 1:
         raise ValueError("--limit-prompts must be at least 1.")
+    if args.batch_size < 1:
+        raise ValueError("--batch-size must be at least 1.")
 
     prompts_path = Path(args.prompts)
     splits_path = Path(args.splits)
@@ -225,58 +232,100 @@ def main():
 
     print(f"Model: {args.model}")
     print(f"Prompts/images: {len(prompts)}")
+    print(f"Batch size: {args.batch_size}")
     print(f"Seed rule: base_prompt_id + {args.seed_offset}")
     print(f"Output directory: {output_dir}")
 
-    import torch
-    from diffusers import Flux2KleinPipeline
+    def record_metadata(index, row):
+        relative_image_path = row["image_path"]
+        if relative_image_path not in existing_metadata_paths:
+            append_metadata_row(metadata_path, row)
+            existing_metadata_paths.add(relative_image_path)
+            print(f"[{index}/{len(prompts)}] Added metadata: {relative_image_path}")
 
-    pipe = Flux2KleinPipeline.from_pretrained(
-        args.model,
-        torch_dtype=torch.float16,
-    )
-    pipe.enable_model_cpu_offload()
-
+    pending = []
     for index, item in enumerate(prompts, start=1):
         prompt_id = int(item["prompt_id"])
         seed = int(item["base_prompt_id"]) + args.seed_offset
         filename = f"p{prompt_id:04d}_s{seed:04d}.png"
         image_path = images_dir / filename
         relative_image_path = str(Path("images") / filename)
+        row = {
+            "image_path": relative_image_path,
+            "prompt_id": prompt_id,
+            "seed": seed,
+            "split": prompt_splits[str(item["prompt_id"])],
+            "base_prompt_id": item["base_prompt_id"],
+            "modifier_name": item["modifier_name"],
+            "modifier_text": item["modifier_text"],
+            "base_prompt": item["base_prompt"],
+            "prompt": item["prompt"],
+            "model": args.model,
+        }
 
         if image_is_complete(image_path, (args.width, args.height)):
             print(f"[{index}/{len(prompts)}] Skipping existing image: {image_path}")
+            record_metadata(index, row)
         else:
-            generator = torch.Generator(device="cuda").manual_seed(seed)
-            image = pipe(
-                prompt=item["prompt"],
-                generator=generator,
+            pending.append((index, row))
+
+    print(f"Images to generate: {len(pending)}; skipped: {len(prompts) - len(pending)}")
+    if pending:
+        import torch
+        from diffusers import Flux2KleinPipeline
+
+        load_started = perf_counter()
+        pipe = Flux2KleinPipeline.from_pretrained(
+            args.model,
+            torch_dtype=torch.float16,
+        )
+        pipe.enable_model_cpu_offload()
+        print(f"Pipeline loaded in {perf_counter() - load_started:.2f}s")
+
+        torch.cuda.synchronize()
+        generation_started = perf_counter()
+        num_batches = (len(pending) + args.batch_size - 1) // args.batch_size
+        for batch_number, start in enumerate(range(0, len(pending), args.batch_size), start=1):
+            batch = pending[start : start + args.batch_size]
+            batch_started = perf_counter()
+            generators = [
+                torch.Generator(device="cuda").manual_seed(row["seed"])
+                for _, row in batch
+            ]
+            pipeline_started = perf_counter()
+            images = pipe(
+                prompt=[row["prompt"] for _, row in batch],
+                generator=generators,
                 width=args.width,
                 height=args.height,
                 num_inference_steps=args.num_inference_steps,
                 guidance_scale=args.guidance_scale,
-            ).images[0]
-            save_image_atomically(image, image_path)
-            print(f"[{index}/{len(prompts)}] Saved image: {image_path}")
+            ).images
+            torch.cuda.synchronize()
+            pipeline_seconds = perf_counter() - pipeline_started
+            if len(images) != len(batch):
+                raise RuntimeError(f"Expected {len(batch)} images, received {len(images)}.")
 
-        if relative_image_path not in existing_metadata_paths:
-            append_metadata_row(
-                metadata_path,
-                {
-                    "image_path": relative_image_path,
-                    "prompt_id": prompt_id,
-                    "seed": seed,
-                    "split": prompt_splits[str(item["prompt_id"])],
-                    "base_prompt_id": item["base_prompt_id"],
-                    "modifier_name": item["modifier_name"],
-                    "modifier_text": item["modifier_text"],
-                    "base_prompt": item["base_prompt"],
-                    "prompt": item["prompt"],
-                    "model": args.model,
-                },
+            for (index, row), image in zip(batch, images):
+                image_path = output_dir / row["image_path"]
+                save_image_atomically(image, image_path)
+                print(f"[{index}/{len(prompts)}] Saved image: {image_path}")
+                record_metadata(index, row)
+
+            batch_seconds = perf_counter() - batch_started
+            print(
+                f"Batch {batch_number}/{num_batches}: {len(batch)} images; "
+                f"pipeline={pipeline_seconds:.2f}s; "
+                f"total including save/metadata={batch_seconds:.2f}s; "
+                f"{batch_seconds / len(batch):.2f}s/image"
             )
-            existing_metadata_paths.add(relative_image_path)
-            print(f"[{index}/{len(prompts)}] Added metadata: {relative_image_path}")
+
+        generation_seconds = perf_counter() - generation_started
+        print(
+            f"Generated {len(pending)} images in {generation_seconds:.2f}s; "
+            f"average={generation_seconds / len(pending):.2f}s/image "
+            "(including save/metadata, excluding model load and existing-file checks)"
+        )
 
     print(f"Done. Metadata saved to {metadata_path}")
 
