@@ -2,8 +2,10 @@ from __future__ import annotations
 
 import argparse
 import csv
+import fcntl
 import json
 import os
+from contextlib import contextmanager
 from pathlib import Path
 from time import perf_counter
 
@@ -103,10 +105,13 @@ def validate_splits(prompt_splits: object, prompts: list[dict]):
 def load_existing_metadata_paths(
     metadata_path: Path, seed_offset: int
 ) -> set[str]:
-    if not metadata_path.exists() or metadata_path.stat().st_size == 0:
+    if not metadata_path.exists():
         return set()
 
     with metadata_path.open("r", encoding="utf-8", newline="") as file:
+        fcntl.flock(file, fcntl.LOCK_SH)
+        if os.fstat(file.fileno()).st_size == 0:
+            return set()
         reader = csv.DictReader(file)
         if reader.fieldnames != FIELDNAMES:
             raise ValueError(
@@ -128,30 +133,52 @@ def load_existing_metadata_paths(
                     f"Invalid prompt ID or seed in {metadata_path} row {row_number}."
                 ) from error
 
-            expected_seed = base_prompt_id + seed_offset
+            # Multiple offsets share this CSV; validate each row using its own seed.
+            row_seed_offset = seed - base_prompt_id
             expected_path = str(
-                Path("images") / f"p{prompt_id:04d}_s{expected_seed:04d}.png"
+                Path("images") / f"p{prompt_id:04d}_s{seed:04d}.png"
             )
-            if seed != expected_seed or row["image_path"] != expected_path:
+            if (
+                prompt_id < 0 or base_prompt_id < 0 or row_seed_offset < 0
+                or row["image_path"] != expected_path
+            ):
                 raise ValueError(
-                    f"{metadata_path} contains output from an incompatible seed "
-                    "rule. Archive/remove the old output directory or select a new "
-                    "--output-dir before running the corrected generator."
+                    f"Inconsistent image path or seed in {metadata_path} row {row_number}."
                 )
 
-            existing_paths.add(row["image_path"])
+            if row_seed_offset == seed_offset:
+                existing_paths.add(row["image_path"])
 
         return existing_paths
 
 
 def append_metadata_row(metadata_path: Path, row: dict):
-    write_header = not metadata_path.exists() or metadata_path.stat().st_size == 0
-
+    # Lock header creation and the entire row, including the buffered flush.
     with metadata_path.open("a", encoding="utf-8", newline="") as file:
+        fcntl.flock(file, fcntl.LOCK_EX)
+        write_header = os.fstat(file.fileno()).st_size == 0
         writer = csv.DictWriter(file, fieldnames=FIELDNAMES)
         if write_header:
             writer.writeheader()
         writer.writerow(row)
+        file.flush()
+
+
+@contextmanager
+def seed_offset_lock(output_dir: Path, seed_offset: int):
+    # Distinct offsets can run together. The same offset must have only one writer
+    # so that image temporary paths and cached metadata membership stay exclusive.
+    # Keep the lock file in place: unlinking it could let jobs lock different inodes.
+    lock_path = output_dir / f".seed_offset_{seed_offset}.lock"
+    with lock_path.open("a") as file:
+        try:
+            fcntl.flock(file, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError as error:
+            raise RuntimeError(
+                f"Another generator is already using --seed-offset {seed_offset} "
+                f"in {output_dir}. Wait for that job to finish."
+            ) from error
+        yield
 
 
 def image_is_complete(image_path: Path, expected_size: tuple[int, int]) -> bool:
@@ -211,6 +238,13 @@ def main():
     if args.batch_size < 1:
         raise ValueError("--batch-size must be at least 1.")
 
+    output_dir = Path(args.output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    with seed_offset_lock(output_dir, args.seed_offset):
+        generate_dataset(args)
+
+
+def generate_dataset(args):
     prompts_path = Path(args.prompts)
     splits_path = Path(args.splits)
     output_dir = Path(args.output_dir)
