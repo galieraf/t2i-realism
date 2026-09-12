@@ -226,8 +226,56 @@ def build_model(backbone_name, num_labels):
     return nn.Sequential(backbone, classifier)
 
 
-def metrics(true, predicted, label_columns):
-    true, predicted = true.int(), predicted.int()
+def binary_ranking_metrics(target, scores):
+    """Compute AU-ROC and EER, interpolating FPR=FNR along the empirical ROC.
+
+    Equal scores enter the ROC together. Both metrics are undefined when
+    the target contains only one class.
+    """
+    positives = int(target.sum())
+    negatives = target.numel() - positives
+    if not positives or not negatives:
+        return {"auroc": None, "eer": None}
+
+    order = torch.argsort(scores, descending=True)
+    sorted_scores, sorted_target = scores[order], target[order]
+    ends = torch.cat((
+        torch.where(sorted_scores[:-1] != sorted_scores[1:])[0],
+        torch.tensor([target.numel() - 1]),
+    ))
+    tp = sorted_target.to(torch.float64).cumsum(0)[ends]
+    fp = (ends + 1).to(torch.float64) - tp
+    tpr = torch.cat((torch.zeros(1, dtype=torch.float64), tp / positives))
+    fpr = torch.cat((torch.zeros(1, dtype=torch.float64), fp / negatives))
+    fnr = 1 - tpr
+    difference = fpr - fnr
+    right = int(torch.where(difference >= 0)[0][0])
+    left = right - 1
+    weight = -difference[left] / (difference[right] - difference[left])
+    eer = fpr[left] + weight * (fpr[right] - fpr[left])
+    return {"auroc": torch.trapz(tpr, fpr).item(), "eer": eer.item()}
+
+
+def mean_defined(values):
+    values = [value for value in values if value is not None]
+    return sum(values) / len(values) if values else None
+
+
+def metrics(true, probabilities, label_columns, threshold=0.5):
+    """Evaluate [images, components] targets and unthresholded probabilities."""
+    true = true.detach().cpu()
+    probabilities = probabilities.detach().cpu()
+    if (true.ndim != 2 or true.shape != probabilities.shape
+            or not true.shape[0] or not label_columns
+            or true.shape[1] != len(label_columns)):
+        raise ValueError("Expected non-empty matching [images, components] tensors and label names.")
+    if not ((true == 0) | (true == 1)).all():
+        raise ValueError("Targets must be binary.")
+    if not torch.isfinite(probabilities).all() or not ((probabilities >= 0) & (probabilities <= 1)).all():
+        raise ValueError("Probabilities must be finite and between 0 and 1.")
+    if not 0 <= threshold <= 1:
+        raise ValueError("threshold must be between 0 and 1.")
+    true, predicted = true.int(), (probabilities >= threshold).int()
     per_label = {}
     f1_values = []
     total_tp = total_fp = total_fn = 0
@@ -240,27 +288,44 @@ def metrics(true, predicted, label_columns):
         precision = tp / (tp + fp) if tp + fp else 0.0
         recall = tp / (tp + fn) if tp + fn else 0.0
         f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
+        balanced_accuracy = (recall + tn / (tn + fp)) / 2 if tp + fn and tn + fp else None
         per_label[name] = {"accuracy": (tp + tn) / (tp + tn + fp + fn),
+                           "balanced_accuracy": balanced_accuracy,
                            "precision": precision, "recall": recall, "f1": f1,
+                           **binary_ranking_metrics(target, probabilities[:, index]),
                            "support_positive": tp + fn, "support_negative": tn + fp,
-                           "tp": tp, "tn": tn, "fp": fp, "fn": fn}
+                           "tp": tp, "tn": tn, "fp": fp, "fn": fn,
+                           "confusion_matrix": [[tn, fp], [fn, tp]]}
         f1_values.append(f1)
         total_tp += tp
         total_fp += fp
         total_fn += fn
     precision = total_tp / (total_tp + total_fp) if total_tp + total_fp else 0.0
     recall = total_tp / (total_tp + total_fn) if total_tp + total_fn else 0.0
-    return {"macro_f1": sum(f1_values) / len(f1_values),
+    micro_ranking = binary_ranking_metrics(true.flatten(), probabilities.flatten())
+    result = {"macro_f1": sum(f1_values) / len(f1_values),
             "micro_f1": 2 * precision * recall / (precision + recall) if precision + recall else 0.0,
             "micro_precision": precision, "micro_recall": recall,
             "exact_match_accuracy": (true == predicted).all(dim=1).float().mean().item(),
             "hamming_accuracy": (true == predicted).float().mean().item(),
+            "macro_balanced_accuracy": mean_defined(v["balanced_accuracy"] for v in per_label.values()),
+            "macro_auroc": mean_defined(v["auroc"] for v in per_label.values()),
+            "micro_auroc": micro_ranking["auroc"],
+            "macro_eer": mean_defined(v["eer"] for v in per_label.values()),
+            "micro_eer": micro_ranking["eer"],
+            "valid_binary_labels": sum(v["auroc"] is not None for v in per_label.values()),
+            "threshold": threshold,
             "per_label": per_label}
+    if len(label_columns) == 1:
+        label_result = per_label[label_columns[0]]
+        result.update({key: label_result[key] for key in
+                       ("f1", "precision", "recall", "accuracy", "balanced_accuracy", "auroc", "eer")})
+    return result
 
 
 def run_epoch(model, loader, criterion, optimizer, device, label_columns, threshold, training):
     model.train(training)
-    total_loss, total_examples, all_true, all_pred = 0.0, 0, [], []
+    total_loss, total_examples, all_true, all_probabilities = 0.0, 0, [], []
     for images, labels in loader:
         images, labels = images.to(device), labels.to(device)
         if training:
@@ -275,22 +340,60 @@ def run_epoch(model, loader, criterion, optimizer, device, label_columns, thresh
         total_loss += loss.item() * batch_size
         total_examples += batch_size
         all_true.append(labels.detach().cpu())
-        all_pred.append((torch.sigmoid(logits) >= threshold).float().detach().cpu())
-    result = metrics(torch.cat(all_true), torch.cat(all_pred), label_columns)
+        all_probabilities.append(torch.sigmoid(logits.detach()).cpu())
+    result = metrics(torch.cat(all_true), torch.cat(all_probabilities), label_columns, threshold)
     result["loss"] = total_loss / total_examples
     return result
 
 
 def save_per_label(path, result):
-    rows = [{"label": name, **values} for name, values in result["per_label"].items()]
+    rows = [{"label": name, **{key: value for key, value in values.items()
+                              if key != "confusion_matrix"}}
+            for name, values in result["per_label"].items()]
     with path.open("w", encoding="utf-8", newline="") as file:
         writer = csv.DictWriter(file, fieldnames=rows[0].keys())
         writer.writeheader()
         writer.writerows(rows)
 
 
-def parse_args():
-    parser = argparse.ArgumentParser(description=__doc__)
+def save_evaluation(output_dir, split, result):
+    from matplotlib.backends.backend_agg import FigureCanvasAgg
+    from matplotlib.figure import Figure
+
+    with (output_dir / f"{split}_metrics.json").open("w", encoding="utf-8") as file:
+        json.dump(result, file, indent=2, allow_nan=False)
+    save_per_label(output_dir / f"{split}_per_label_metrics.csv", result)
+
+    count = len(result["per_label"])
+    columns = min(3, count)
+    rows = (count + columns - 1) // columns
+    figure = Figure(figsize=(4 * columns, 3.8 * rows), constrained_layout=True)
+    FigureCanvasAgg(figure)
+    axes = figure.subplots(rows, columns, squeeze=False).flatten()
+    for axis, (name, values) in zip(axes, result["per_label"].items()):
+        matrix = values["confusion_matrix"]
+        maximum = max(max(row) for row in matrix)
+        axis.imshow(matrix, cmap="Blues", vmin=0, vmax=max(1, maximum))
+        for row in range(2):
+            for column in range(2):
+                value = matrix[row][column]
+                axis.text(column, row, str(value), ha="center", va="center",
+                          color="white" if value > maximum / 2 else "black")
+        axis.set(xticks=[0, 1], yticks=[0, 1],
+                 xticklabels=["Absent", "Present"], yticklabels=["Absent", "Present"],
+                 xlabel="Predicted", ylabel="True", title=name.removeprefix("label_"))
+    for axis in axes[count:]:
+        axis.set_visible(False)
+    figure.suptitle(f"{split.title()} confusion matrices (threshold={result['threshold']:g})")
+    figure.savefig(output_dir / f"{split}_confusion_matrices.png", dpi=180)
+
+
+def parse_args(binary=False):
+    description = "Train a binary image classifier: no modifier vs one selected component." if binary else __doc__
+    parser = argparse.ArgumentParser(description=description)
+    if binary:
+        parser.add_argument("--component", required=True,
+                            help="Component name from --components-json, e.g. lighting.")
     parser.add_argument("--metadata", required=True)
     parser.add_argument("--image-root", required=True)
     parser.add_argument("--output-dir", required=True)
@@ -317,8 +420,7 @@ def parse_args():
     return parser.parse_args()
 
 
-def main():
-    args = parse_args()
+def configure_run(args):
     if args.epochs < 1 or args.batch_size < 1 or args.learning_rate <= 0:
         raise ValueError("epochs and batch_size must be positive; learning_rate must be greater than zero.")
     if not 0 <= args.threshold <= 1:
@@ -334,6 +436,10 @@ def main():
     random.seed(args.seed)
     torch.manual_seed(args.seed)
 
+
+def main():
+    args = parse_args()
+    configure_run(args)
     components = load_component_names(Path(args.components_json))
     rows, label_columns, label_source = read_metadata(Path(args.metadata), components)
     validate_image_paths(rows, Path(args.image_root))
@@ -349,6 +455,11 @@ def main():
     if args.dry_run:
         return
 
+    train_classifier(args, splits, components, label_columns, prevalence)
+
+
+def train_classifier(args, splits, components, label_columns, prevalence, extra_config=None):
+    """Shared training and reporting for multi-label and single-component runs."""
     output_dir = Path(args.output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
     train_transform, eval_transform = build_transforms(not args.no_horizontal_flip)
@@ -379,10 +490,11 @@ def main():
                         "label_columns": label_columns}, best_path)
         else:
             stale += 1
-        row = {"epoch": epoch, "train_loss": train_result["loss"],
-               "train_macro_f1": train_result["macro_f1"], "val_loss": val_result["loss"],
-               "val_macro_f1": val_result["macro_f1"], "val_micro_f1": val_result["micro_f1"]}
-        with history_path.open("a", encoding="utf-8", newline="") as file:
+        row = {"epoch": epoch}
+        for split, result in (("train", train_result), ("val", val_result)):
+            row.update({f"{split}_{key}": value for key, value in result.items()
+                        if key != "per_label"})
+        with history_path.open("w" if epoch == 1 else "a", encoding="utf-8", newline="") as file:
             writer = csv.DictWriter(file, fieldnames=row.keys())
             if file.tell() == 0:
                 writer.writeheader()
@@ -393,15 +505,19 @@ def main():
 
     checkpoint = torch.load(best_path, map_location=device, weights_only=True)
     model.load_state_dict(checkpoint["model_state_dict"])
+    val_result = run_epoch(model, loaders["val"], criterion, None, device,
+                           label_columns, args.threshold, False)
+    val_result["checkpoint_epoch"] = checkpoint["epoch"]
+    save_evaluation(output_dir, "val", val_result)
     test_result = run_epoch(model, loaders["test"], criterion, None, device,
                             label_columns, args.threshold, False)
-    with (output_dir / "test_metrics.json").open("w", encoding="utf-8") as file:
-        json.dump(test_result, file, indent=2)
-    save_per_label(output_dir / "test_per_label_metrics.csv", test_result)
+    test_result["checkpoint_epoch"] = checkpoint["epoch"]
+    save_evaluation(output_dir, "test", test_result)
     with (output_dir / "config.json").open("w", encoding="utf-8") as file:
         json.dump({**vars(args), "label_columns": label_columns,
                    "components": components, "positive_counts": prevalence,
-                   "device": str(device), "image_size": IMAGE_SIZE}, file, indent=2)
+                   "device": str(device), "image_size": IMAGE_SIZE,
+                   **(extra_config or {})}, file, indent=2)
     print(json.dumps(test_result, indent=2))
 
 
