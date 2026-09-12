@@ -1,7 +1,7 @@
 #!/bin/bash
 #SBATCH --job-name=flux2_k9b_v2
-#SBATCH --partition=gpulong
-#SBATCH --gres=gpu:1
+#SBATCH --partition=amdgpulong
+#SBATCH --gres=gpu:a100:1
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=64G
 #SBATCH --time=72:00:00

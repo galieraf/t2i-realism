@@ -308,10 +308,12 @@ def generate_dataset(args):
         import torch
         from diffusers import Flux2KleinPipeline
 
+        dtype = torch.bfloat16
+        print(f"Weight dtype: {dtype}")
         load_started = perf_counter()
         pipe = Flux2KleinPipeline.from_pretrained(
             args.model,
-            torch_dtype=torch.float16,
+            torch_dtype=dtype,
         )
         pipe.enable_model_cpu_offload()
         print(f"Pipeline loaded in {perf_counter() - load_started:.2f}s")
