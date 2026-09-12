@@ -4,7 +4,7 @@
 #SBATCH --gres=gpu:a100:1
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=64G
-#SBATCH --time=72:00:00
+#SBATCH --time=12:00:00
 #SBATCH --output=logs/flux2_k9b_v2_%j.out
 #SBATCH --error=logs/flux2_k9b_v2_%j.err
 
