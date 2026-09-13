@@ -4,7 +4,7 @@
 #SBATCH --gres=gpu:1
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=48G
-#SBATCH --time=24:00:00
+#SBATCH --time=6:00:00
 #SBATCH --output=logs/binary_component_cls_%j.out
 #SBATCH --error=logs/binary_component_cls_%j.err
 
