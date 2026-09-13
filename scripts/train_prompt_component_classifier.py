@@ -399,7 +399,7 @@ def parse_args(binary=False):
     parser.add_argument("--output-dir", required=True)
     parser.add_argument("--components-json", default="data/prompts/prompt_components_v2.json")
     parser.add_argument("--backbone", choices=["vit_b_16"], default="vit_b_16")
-    parser.add_argument("--epochs", type=int, default=20)
+    parser.add_argument("--epochs", type=int, default=50)
     parser.add_argument("--batch-size", type=int, default=8)
     parser.add_argument("--learning-rate", type=float, default=1e-5)
     parser.add_argument("--weight-decay", type=float, default=1e-4)
