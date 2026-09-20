@@ -109,12 +109,14 @@ def file_sha256(path):
     return digest.hexdigest()
 
 
-def score_dataset(data, scorer, score_columns, output_dir, config, batch_size=16):
+def score_dataset(data, scorer, score_columns, output_dir, config, batch_size=16,
+                  export_scores=True):
     """scorer(batch DataFrame) -> {column: sequence}; append one durable batch at a time.
 
     Stop on any error; prior batches survive. Config and file fingerprints prevent
     silently reusing scores for another metric, prompt protocol or modified image.
-    Use one notebook process per output directory.
+    Use one notebook process per output directory. Set export_scores=False for
+    intermediate passes that will be combined into a single per-image report.
     """
     if batch_size < 1 or data.empty:
         raise ValueError("Positive batch_size and nonempty data required")
@@ -170,8 +172,9 @@ def score_dataset(data, scorer, score_columns, output_dir, config, batch_size=16
             stream.flush()
     scores = pd.DataFrame([cache[key] for key in data.sample_key])
     result = data.merge(scores, on="sample_key", validate="one_to_one")
-    result[IMAGE_SCORE_COLUMNS + list(score_columns)].to_csv(
-        output_dir / "per_image_scores.csv", index=False)
+    if export_scores:
+        result[IMAGE_SCORE_COLUMNS + list(score_columns)].to_csv(
+            output_dir / "per_image_scores.csv", index=False)
     return result
 
 
@@ -242,3 +245,114 @@ def save_reports(scored, score_columns, paired_score_columns, output_dir):
     means.to_csv(output_dir / "mean_scores.csv", index=False)
     mean_deltas.to_csv(output_dir / "mean_deltas.csv", index=False)
     return means, mean_deltas
+
+
+def save_distribution_plots(scored, score_columns, output_dir, bins=30, dpi=160):
+    """Save category and full-baseline histogram grids for each generator/model/metric.
+
+    All splits are pooled. Every histogram sums to 100%, using the same bin edges
+    and axes within a generator/model/metric. Each overlay uses every available
+    none score and every score in that category, without prompt-ID or seed matching.
+    Read either score_dataset's result or the compact per_image_scores.csv.
+    Return PNG paths; no model imports, notebook execution, or GUI backend needed.
+    """
+    import numpy as np
+    from matplotlib.backends.backend_agg import FigureCanvasAgg
+    from matplotlib.figure import Figure
+    from matplotlib.ticker import PercentFormatter
+    from urllib.parse import quote
+
+    if isinstance(bins, bool) or not isinstance(bins, int) or bins < 1:
+        raise ValueError("bins must be a positive integer")
+    columns = list(score_columns)
+    if not columns or len(set(columns)) != len(columns) or scored.empty:
+        raise ValueError("Nonempty data and distinct score columns are required")
+    data = scored[IMAGE_SCORE_COLUMNS + columns].copy()
+    for column in columns:
+        data[column] = pd.to_numeric(data[column], errors="raise")
+        if not data[column].map(math.isfinite).all():
+            raise ValueError(f"Nonfinite scores in {column}")
+    if data.duplicated(["generator", "model", "image_path"]).any():
+        raise ValueError("Duplicate image in score distributions")
+    for identity, group in data.groupby(["generator", "model"], sort=True):
+        if not group.modifier_name.eq("none").any():
+            raise ValueError(f"No 'none' baseline images for distribution comparison: {identity}")
+
+    def percentages(values, edges):
+        counts, _ = np.histogram(values, bins=edges)
+        return counts * (100.0 / len(values))
+
+    def new_grid(count, title, edges, ymax):
+        ncols = min(3, count)
+        nrows = math.ceil(count / ncols)
+        fig = Figure(figsize=(5 * ncols, 3.6 * nrows + 0.6), layout="constrained")
+        FigureCanvasAgg(fig)
+        axes = fig.subplots(nrows, ncols, squeeze=False).ravel()
+        fig.suptitle(title, fontsize=12)
+        for ax in axes[:count]:
+            ax.set_xlim(edges[0], edges[-1])
+            ax.set_ylim(0, ymax)
+            ax.set_xlabel("Score (higher is better)")
+            ax.set_ylabel("Images per bin (%)")
+            ax.yaxis.set_major_formatter(PercentFormatter(xmax=100))
+            ax.grid(axis="y", alpha=0.2)
+            ax.set_axisbelow(True)
+        for ax in axes[count:]:
+            ax.set_visible(False)
+        return fig, axes
+
+    paths = []
+    for (generator, model), group in data.groupby(["generator", "model"], sort=True):
+        categories = sorted(group.modifier_name.unique(), key=lambda name: (name != "none", name))
+        modifiers = [name for name in categories if name != "none"]
+        for metric in columns:
+            edges = np.histogram_bin_edges(group[metric].to_numpy(dtype=float), bins=bins)
+            histograms = {}
+            for name in categories:
+                values = group.loc[group.modifier_name.eq(name), metric]
+                histograms[name] = (percentages(values, edges), len(values))
+            # One scale across both grids makes categories and overlays directly comparable.
+            peaks = [values.max() for values, _ in histograms.values()]
+            ymax = max(peaks) * 1.15
+            folder = Path(output_dir) / "plots"
+            for label, value in [("generator", generator), ("model", model), ("metric", metric)]:
+                folder /= f"{label}={quote(str(value), safe='')}"
+            folder.mkdir(parents=True, exist_ok=True)
+            title = f"{generator} | {model}\n{metric}"
+
+            fig, axes = new_grid(len(categories), "Score distributions\n" + title, edges, ymax)
+            try:
+                for ax, name in zip(axes, categories):
+                    heights, size = histograms[name]
+                    color = "#2874A6" if name == "none" else "#D47721"
+                    ax.stairs(heights, edges, fill=True, alpha=0.55, color=color)
+                    label = "none (no modifier)" if name == "none" else name
+                    ax.set_title(f"{label}\nn = {size:,}", fontsize=10)
+                path = folder / "by_category.png"
+                fig.savefig(path, dpi=dpi)
+                paths.append(path)
+            finally:
+                fig.clear()
+
+            if modifiers:
+                fig, axes = new_grid(len(modifiers), "Full-category distribution comparisons\n" + title,
+                                     edges, ymax)
+                try:
+                    for ax, name in zip(axes, modifiers):
+                        base, baseline_size = histograms["none"]
+                        mod, size = histograms[name]
+                        for heights, color, label in [
+                            (base, "#2874A6", "none (all baseline images)"),
+                            (mod, "#D47721", name),
+                        ]:
+                            ax.stairs(heights, edges, fill=True, alpha=0.22, color=color)
+                            ax.stairs(heights, edges, linewidth=1.6, color=color, label=label)
+                        ax.set_title(f"none vs {name}\nnone: n = {baseline_size:,} | category: n = {size:,}",
+                                     fontsize=10)
+                        ax.legend(fontsize=8, loc="upper right")
+                    path = folder / "vs_baseline.png"
+                    fig.savefig(path, dpi=dpi)
+                    paths.append(path)
+                finally:
+                    fig.clear()
+    return paths
