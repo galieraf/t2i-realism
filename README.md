@@ -154,6 +154,70 @@ Run both classifier test suites without downloading weights:
 
 ## M3-AGIQA image scoring
 
+### Python and Slurm jobs (without Jupyter)
+
+`src/evaluate_m3_agiqa.py` runs the notebook pipeline from the command line.
+Submit these commands **from the project root** to queue three independent jobs:
+
+```bash
+sbatch --job-name=m3_quality scripts/evaluate_m3_agiqa.sbatch --aspect quality
+sbatch --job-name=m3_correspondence scripts/evaluate_m3_agiqa.sbatch --aspect correspondence
+sbatch --job-name=m3_authenticity scripts/evaluate_m3_agiqa.sbatch --aspect authenticity
+```
+
+Each job automatically loads Anaconda3/2024.02-1 and CUDA/12.1.1, activates
+`.conda-m3-agiqa`, and starts Python when Slurm assigns a GPU. All three M3
+criteria use this same environment, with different model adapters/checkpoints.
+Create the environment once with `bash scripts/setup_m3_agiqa_env.sh` if needed.
+Defaults are one GPU, four CPUs, 48 GB RAM, 24 hours, partition `amdgpulong` (A100);
+override resources with `sbatch` options before the script path. Use a compatible
+GPU with at least 24 GB VRAM. MiniCPM and outer autocast use FP16, while the
+xLSTM sLSTM CUDA block defaults to BF16; use the A100 partition rather than
+the V100 `gpulong` partition. Logs are `m3_agiqa_<jobid>.out` / `.err` in the
+submission directory. Jobs still wait in the queue but need no manual start.
+
+Results are isolated under `outputs/image_scores/m3_agiqa_jobs/quality/`,
+`correspondence/`, and `authenticity/`. Each has the notebook's three CSV reports,
+plots, provenance and resumable score cache. Repeat the same command after a
+timeout to continue saved progress. Source-checkout initialization is serialized
+across jobs; concurrent CLI writers to the same output directory are rejected.
+Do not run the notebook against an output directory while a CLI job is using it.
+Shared downloaded model files remain under `models/evaluation_cache`.
+
+All notebook selection options are available, for example a small trial:
+
+```bash
+sbatch scripts/evaluate_m3_agiqa.sbatch --aspect quality \
+  --generators SD3.5_prompt_v2 --max-base-prompts 2 \
+  --output-dir outputs/image_scores/m3_quality_trial
+```
+
+Omit `--aspect` to run all three criteria sequentially in one job (a separate
+default output directory named `quality_correspondence_authenticity`).
+Use `--prompt-modes full_prompt base_prompt` for both text protocols and a new
+`--output-dir` when changing the scoring configuration. Relative CLI paths are
+resolved against the project root. `--offline` uses already cached source/weights;
+the first online run needs network access on the compute node.
+
+Within an existing GPU allocation, run directly using the same environment:
+
+```bash
+bash scripts/m3_agiqa_kernel.sh --python src/evaluate_m3_agiqa.py --aspect quality
+```
+
+These operations need no GPU and do not download or load models:
+
+```bash
+.conda-m3-agiqa/bin/python src/evaluate_m3_agiqa.py --help
+.conda-m3-agiqa/bin/python src/evaluate_m3_agiqa.py --aspect quality --dry-run --max-base-prompts 2
+.conda-m3-agiqa/bin/python src/evaluate_m3_agiqa.py --aspect quality --rebuild-reports-only
+```
+
+`--no-plots` disables PNG export; `--histogram-bins` defaults to 30.
+Rebuilding reads the selected output directory's existing `per_image_scores.csv`.
+
+### Notebook
+
 `src/evaluate_m3_agiqa.ipynb` scores all generators and modifier categories using
 the official quality, correspondence and authenticity checkpoints. Each aspect
 gets its own column in `per_image_scores.csv`; `mean_scores.csv` and

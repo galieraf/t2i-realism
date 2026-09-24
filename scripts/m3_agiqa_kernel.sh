@@ -26,6 +26,11 @@ export CUDA_HOME="${EBROOTCUDA:?The CUDA module did not set EBROOTCUDA}"
 export MAX_JOBS="${MAX_JOBS:-4}"
 # Preserve CUDA_VISIBLE_DEVICES assigned by Slurm. The model uses logical cuda:0.
 case "${1:-}" in
+    --python)
+        # Reuse exactly the kernel's environment for noninteractive batch jobs.
+        shift
+        exec "$M3_ENV_PREFIX/bin/python" -u "$@"
+        ;;
     --check)
         "$M3_ENV_PREFIX/bin/python" - <<'PY'
 import os
