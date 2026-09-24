@@ -28,8 +28,49 @@ directory for each run:
 
 Use `--dry-run` first to validate metadata and image paths without loading
 pretrained weights. Use `--no-horizontal-flip` when left/right orientation is
-semantically important. Each run stores `best_model.pt`, `config.json`,
-`history.csv`, `test_metrics.json`, and `test_per_label_metrics.csv`.
+semantically important. Each run stores `best_model.pt`, `config.json`, and
+`history.csv` with aggregate train/validation metrics for every epoch.
+The best checkpoint (selected by validation macro-F1) is evaluated on validation
+and test data, producing `val_metrics.json`, `test_metrics.json`,
+`val_per_label_metrics.csv`, `test_per_label_metrics.csv`, and
+`val_confusion_matrices.png` / `test_confusion_matrices.png`.
+Use a new output directory for each retraining run; reusing one overwrites
+the checkpoint, history, and reports.
+Both classifiers default to at most 50 epochs (`--epochs`), with early stopping
+after 5 consecutive epochs without improvement in validation F1
+(`--early-stopping-patience`). Final reports use the best checkpoint.
+
+Reported metrics:
+
+- F1 per component and macro/micro F1, plus precision and recall.
+- Accuracy per component; `hamming_accuracy` is the fraction of correct binary
+  decisions, while `exact_match_accuracy` requires all components of an image
+  to be correct.
+- Balanced accuracy per component, `(sensitivity + specificity) / 2`, and
+  its unweighted component mean, `macro_balanced_accuracy`.
+- AU-ROC and equal-error rate (EER) per component, with macro (unweighted
+  component mean) and micro (all image/component pairs pooled) aggregates.
+  Both use probabilities before thresholding. EER is the intersection of
+  FPR and FNR using linear interpolation along the empirical ROC, with tied
+  scores grouped together; lower is better. It does not change the decision
+  threshold used for F1, accuracy, or confusion matrices (`--threshold`, default
+  0.5).
+- One 2x2 confusion matrix per component in JSON and PNG, with true labels on
+  rows and predicted labels on columns: `[[TN, FP], [FN, TP]]`. Scalar counts
+  and positive/negative support are also included in the per-component CSV.
+
+If a component has only one target class in a split, its AU-ROC, EER, and
+balanced accuracy are recorded as JSON `null` (empty CSV cells) and excluded
+from their macro averages. `valid_binary_labels` records how many components
+contributed; if none do, those macro averages are also `null`. Undefined
+precision, recall, and F1 use zero. Training metrics accumulate predictions
+made during parameter updates; validation/test metrics evaluate fixed weights.
+
+Run the metric and reporting checks without a GPU or pretrained weights:
+
+```bash
+.venv/bin/python -m unittest discover -s tests -p 'test_prompt_component_classifier.py'
+```
 
 Submit a GPU training job through Slurm by passing the classifier arguments
 after the batch script. Add `--smoke-test` to run one tiny epoch and verify
@@ -46,3 +87,175 @@ sbatch scripts/train_prompt_component_classifier.sbatch \
 The current v2 datasets contain either no modifier or one modifier per prompt,
 so this model measures component presence but cannot learn interactions between
 multiple simultaneous components until combination prompts are generated.
+
+## Binary classifier for one component
+
+`scripts/train_binary_prompt_component_classifier.py` trains a separate
+ViT-B/16 with one output: `0` = no modifier, `1` = only the chosen component.
+Select the component with `--component` (one of the names in
+`data/prompts/prompt_components_v2.json`). For example:
+
+```bash
+.venv/bin/python scripts/train_binary_prompt_component_classifier.py \
+  --component lighting \
+  --metadata data/generated/SD3.5_prompt_v2/metadata.csv \
+  --image-root data/generated/SD3.5_prompt_v2 \
+  --output-dir outputs/sd35_binary_lighting \
+  --dry-run
+```
+
+Remove `--dry-run` to train locally, or submit a GPU job:
+
+```bash
+sbatch scripts/train_binary_prompt_component_classifier.sbatch \
+  --component lighting \
+  --metadata data/generated/SD3.5_prompt_v2/metadata.csv \
+  --image-root data/generated/SD3.5_prompt_v2 \
+  --output-dir outputs/sd35_binary_lighting
+```
+
+Use a separate output directory for each component, generator, and retraining
+run. Other training options are shared with the multi-label script.
+
+The script reads the existing metadata; no separate dataset preparation is
+needed. It requires `base_prompt_id` and either `modifier_name` or the full
+set of component `label_*` columns. Images with other components, including
+combinations containing the selected component, are excluded. Existing splits
+are preserved and checked for base-prompt leakage. If all split values are
+absent, the full metadata is grouped and split before selecting the two classes.
+Partially specified or unknown split values are rejected.
+
+Every retained base prompt must have a baseline/selected-component pair with
+matching `seed` and `model` when those fields are supplied. Missing or duplicate
+members of a pair produce an error, rather than silently changing the class
+balance. Only image paths used by the run are checked. `--dry-run` prints class
+counts and validates paths without loading weights. `--smoke-test` selects up
+to two complete pairs per split. `--max-train-images`, `--max-val-images`, and
+`--max-test-images` also select whole pairs (odd limits round down; minimum 2).
+
+The model uses BCE loss and a probability threshold of 0.5 by default. The best
+checkpoint is selected by **validation F1 for the positive class**. Reports and
+history include `f1`, `auroc`, `accuracy`, `balanced_accuracy`, and `eer`, plus
+the shared aggregate fields. With one output, `macro_f1`/`micro_f1` equal the
+positive-class F1; they are not an average of F1 for classes 0 and 1. Balanced
+accuracy equals accuracy because both classes have equal support. Metrics use
+all batches of a split together; AU-ROC and EER use unthresholded probabilities.
+Validation/test confusion matrices use `[[TN, FP], [FN, TP]]` and are saved in
+JSON and PNG. Checkpoint and report filenames match the multi-label script.
+
+`selected_metadata.csv` records exactly which images, labels, and splits were
+used. `config.json` records the selected component and class counts per split.
+
+Run both classifier test suites without downloading weights:
+
+```bash
+.venv/bin/python -m unittest discover -s tests -p 'test*prompt_component_classifier.py'
+```
+
+## M3-AGIQA image scoring
+
+`src/evaluate_m3_agiqa.ipynb` scores all generators and modifier categories using
+the official quality, correspondence and authenticity checkpoints. Each aspect
+gets its own column in `per_image_scores.csv`; `mean_scores.csv` and
+`mean_deltas.csv` distinguish aspects through their `metric` column. All splits
+are pooled. The summaries include means, medians, sample standard deviations,
+score ranges and paired win/tie rates, using the same shared report helper as
+the other evaluation notebooks.
+
+By default every image is evaluated with its own generation prompt for all
+three aspects (`*_full_prompt`). Paired differences therefore compare both
+image and prompt changes. Enable `PROMPT_MODES = ("full_prompt", "base_prompt")`
+to also evaluate every variant with the common base prompt; use a new output
+directory when changing scoring configuration. Scores use the official [0, 5]
+clipping, and different aspects are not averaged into a composite score.
+
+Create the separate environment and Jupyter kernel from a cluster terminal:
+
+```bash
+cd ~/projects/t2i-realism
+bash scripts/setup_m3_agiqa_env.sh
+```
+
+Select **Python (M3-AGIQA)**. The setup installs the authors' core versions
+(Python 3.11, torch 2.2.0/cu121, torchvision 0.17.0, transformers 4.44.2,
+peft 0.12.0, xlstm 1.0.6) with the inference dependencies in
+`requirements-m3-agiqa.txt`. It creates `.conda-m3-agiqa` and uses cluster
+modules Anaconda3/2024.02-1 and CUDA/12.1.1, plus Conda GCC/G++ 11.
+`scripts/m3_agiqa_kernel.sh` restores those modules when the kernel starts.
+It initializes the cluster module system and activates Conda before enabling
+strict unset-variable checks, then launches the environment's Python explicitly.
+For an already installed environment, check startup and repair only the kernel entry:
+
+```bash
+bash scripts/m3_agiqa_kernel.sh --check
+bash scripts/m3_agiqa_kernel.sh --register
+```
+
+Registration saves a backup of the previous kernel specification. Shut down
+the old kernel and select **Python (M3-AGIQA)** again after refreshing Jupyter.
+Setup does not load weights or execute the notebook. Inference requires a GPU
+allocation; upstream specifies at least 24 GB VRAM and a CUDA toolkit for the
+xLSTM extension build. Try `MAX_BASE_PROMPTS = 2` before a full evaluation.
+
+`src/m3_agiqa_utils.py` adapts pinned upstream source in memory: it excludes
+unused training imports, loads one model per aspect, validates predictor heads,
+and propagates errors instead of recording failed predictions as zero.
+Per-image progress is saved to technical JSON logs under `.cache/`; only three
+combined result CSVs are exported after the selected passes finish.
+The notebook also supports rebuilding reports from saved scores without inference.
+
+## FG-IAA and HPSv3 kernels in cluster Jupyter
+
+For an FG-IAA kernel launched by the cluster Jupyter web portal, register the
+module-loading launcher once from the project directory:
+
+```bash
+bash scripts/kernel_fg_iaa.sh --check
+bash scripts/kernel_fg_iaa.sh --register
+```
+
+The launcher loads Python/3.12.3-GCCcore-13.3.0 and activates the existing
+`.venv-fg-iaa-py312` environment before starting ipykernel. It does not install
+model dependencies or load weights. Shut down the old kernel and reselect
+**Python (FG-IAA)**; restart the portal Jupyter session if it caches the old
+kernel configuration.
+
+HPSv3 uses the same launch procedure with its own existing environment,
+`.venv-hpsv3-py312`, and kernel entry **Python (HPSv3)**:
+
+```bash
+bash scripts/kernel_hpsv3.sh --check
+bash scripts/kernel_hpsv3.sh --register
+```
+
+The HPSv3 notebook scores each image once with its actual generation prompt
+(`hps_full_prompt`). That is the only HPS score used in the per-image CSV,
+summary statistics, paired differences and plots. Existing full-prompt scores
+from older two-protocol caches can be reused without repeating inference.
+
+Both launchers preserve the server's GPU allocation and back up the previous
+kernel specification when registering the new launcher.
+
+## Score distribution plots
+
+All four evaluation notebooks (LAION, HPSv3, FG-IAA and M3-AGIQA) also call
+`save_distribution_plots` from `src/image_scoring_utils.py`. For each
+generator/model/metric, `OUTPUT_DIR/plots/` contains two PNG grids:
+`by_category.png` has separate histogram panels for `none` and each category;
+`vs_baseline.png` overlays all scores in each category with all `none` scores
+for that generator/model/metric. Histograms do not match or filter images by
+base-prompt ID or seed. Both sample sizes are shown; the complete current
+dataset has 5,000 scores per category (including `none`) per generator. Here `none` means no modifier; these images
+still have their base generation prompt.
+
+Histograms show percentages of images per bin and sum to 100%. They share bin
+edges and axis limits within each generator/model/metric. All selected splits
+are pooled, and different score aspects/protocols remain separate. The original
+three CSV reports are retained; no extra histogram CSVs are created.
+
+In the final notebook cell, `SAVE_DISTRIBUTION_PLOTS` enables export,
+`HISTOGRAM_BINS` sets the number of intervals (default 30), and
+`PLOT_PREVIEW_LIMIT` controls inline previews (default 2; 0 saves without previews).
+To plot existing results without running models, execute the path configuration
+cell and then the final cell with `REBUILD_REPORTS_ONLY = True`. An existing
+kernel without Matplotlib can install it using `%pip install "matplotlib==3.9.2"`.
