@@ -8,9 +8,11 @@ __pycache__/
 env/
 .env
 .venv*
+.conda-m3-agiqa/
 
 # Data / outputs / models
 data/generated/
+data/reference/
 outputs/
 models/
 .cache/
