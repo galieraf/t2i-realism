@@ -12,7 +12,7 @@ env/
 
 # Data / outputs / models
 data/generated/
-data/reference/
+data/laion_face_5k/
 outputs/
 models/
 .cache/
