@@ -1,0 +1,28 @@
+# Inference subset of M3-AGIQA environment_xlstm.yml at 555c1af790004117fc0308e13ba8f125f7e22e9c.
+# Install torch==2.2.0 and torchvision==0.17.0 from the cu121 index first.
+# Training-only torchtune, torchao, mamba-ssm and deepspeed imports are excluded by our adapter.
+torch==2.2.0
+torchvision==0.17.0
+transformers==4.44.2
+tokenizers==0.19.1
+peft==0.12.0
+accelerate==0.34.2
+huggingface-hub==0.25.0
+numpy==1.26.4
+pandas==2.2.2
+matplotlib==3.9.2
+pillow==10.4.0
+PyYAML==6.0.1
+scipy==1.14.1
+sentencepiece==0.2.0
+protobuf==5.28.2
+safetensors==0.4.5
+einops==0.8.0
+xlstm==1.0.6
+dacite==1.8.1
+omegaconf==2.3.0
+ninja==1.11.1.1
+prettytable==3.5.0
+tqdm==4.66.5
+typing-extensions==4.12.2
+ipykernel==6.29.5
