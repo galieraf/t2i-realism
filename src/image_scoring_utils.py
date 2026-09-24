@@ -123,11 +123,31 @@ def score_dataset(data, scorer, score_columns, output_dir, config, batch_size=16
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
     config = json.loads(json.dumps({**config, "score_columns": list(score_columns)}, sort_keys=True))
+    # Older HPSv3 notebooks stored a report-only choice in the inference config.
+    # Paired report selection does not change either per-image score column.
+    if config.get("scorer") == "hpsv3":
+        config.pop("paired_protocol", None)
     config_path = output_dir / "run_config.json"
     cache_path = output_dir / "scores.jsonl"
     if config_path.exists():
-        if json.loads(config_path.read_text()) != config:
+        saved_config = json.loads(config_path.read_text())
+        inference_config = saved_config.copy()
+        if inference_config.get("scorer") == "hpsv3":
+            inference_config.pop("paired_protocol", None)
+            # Reuse the full-prompt column when dropping the old extra HPS pass.
+            # Every actual inference setting must still match below. This is one-way:
+            # a full-only cache cannot supply base-prompt scores when switching back.
+            if (config.get("scorer") == "hpsv3"
+                    and config.get("text_protocols") == ["prompt"]
+                    and config.get("score_columns") == ["hps_full_prompt"]
+                    and inference_config.get("text_protocols") == ["prompt", "base_prompt"]
+                    and inference_config.get("score_columns") == ["hps_full_prompt", "hps_base_prompt"]):
+                inference_config["text_protocols"] = ["prompt"]
+                inference_config["score_columns"] = ["hps_full_prompt"]
+        if inference_config != config:
             raise ValueError("Scoring config changed: choose a new OUTPUT_DIR")
+        if saved_config != config:
+            config_path.write_text(json.dumps(config, indent=2, ensure_ascii=False) + "\n")
     else:
         if cache_path.exists():
             raise ValueError("Cache without run_config.json: choose a new OUTPUT_DIR")
@@ -147,7 +167,10 @@ def score_dataset(data, scorer, score_columns, output_dir, config, batch_size=16
                 record = json.loads(line)
                 if not all(math.isfinite(float(record[c])) for c in score_columns):
                     raise ValueError("Nonfinite score in cache")
-                cache[record["sample_key"]] = record
+                cache[record["sample_key"]] = {
+                    "sample_key": record["sample_key"],
+                    **{column: float(record[column]) for column in score_columns},
+                }
     pending = data.loc[~data.sample_key.isin(cache)].copy()
     print(f"Images: {len(data):,}; cached: {len(data) - len(pending):,}; pending: {len(pending):,}")
     # Append avoids rewriting a 100k-row CSV after every batch.
@@ -182,7 +205,7 @@ def save_reports(scored, score_columns, paired_score_columns, output_dir):
     """Save per-image scores and two summary tables pooled across all splits.
 
     A difference is always modified minus its own baseline, in the original score
-    units. HPS callers can restrict differences to the fixed base-prompt protocol.
+    units. Each selected metric/prompt protocol gets its own difference statistics.
     Accept both the full scoring DataFrame and the compact saved per-image CSV.
     """
     output_dir = Path(output_dir)
