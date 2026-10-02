@@ -5,11 +5,12 @@
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=48G
 #SBATCH --time=34:00:00
-#SBATCH --output=m3_agiqa_%j.out
-#SBATCH --error=m3_agiqa_%j.err
+#SBATCH --output=logs/m3_agiqa_%j.out
+#SBATCH --error=logs/m3_agiqa_%j.err
 
 set -euo pipefail
 
+# Create logs/ before sbatch: Slurm opens logs before executing this script.
 # Submit from the project root, or export M3_PROJECT_ROOT when submitting.
 M3_PROJECT_ROOT="${M3_PROJECT_ROOT:-${SLURM_SUBMIT_DIR:-$PWD}}"
 cd "$M3_PROJECT_ROOT"

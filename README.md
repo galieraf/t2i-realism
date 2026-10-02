@@ -160,6 +160,7 @@ Run both classifier test suites without downloading weights:
 Submit these commands **from the project root** to queue three independent jobs:
 
 ```bash
+mkdir -p logs
 sbatch --job-name=m3_quality scripts/evaluate_m3_agiqa.sbatch --aspect quality
 sbatch --job-name=m3_correspondence scripts/evaluate_m3_agiqa.sbatch --aspect correspondence
 sbatch --job-name=m3_authenticity scripts/evaluate_m3_agiqa.sbatch --aspect authenticity
@@ -169,12 +170,13 @@ Each job automatically loads Anaconda3/2024.02-1 and CUDA/12.1.1, activates
 `.conda-m3-agiqa`, and starts Python when Slurm assigns a GPU. All three M3
 criteria use this same environment, with different model adapters/checkpoints.
 Create the environment once with `bash scripts/setup_m3_agiqa_env.sh` if needed.
-Defaults are one GPU, four CPUs, 48 GB RAM, 24 hours, partition `amdgpulong` (A100);
+Defaults are one GPU, four CPUs, 48 GB RAM, 34 hours, partition `amdgpulong` (A100);
 override resources with `sbatch` options before the script path. Use a compatible
 GPU with at least 24 GB VRAM. MiniCPM and outer autocast use FP16, while the
 xLSTM sLSTM CUDA block defaults to BF16; use the A100 partition rather than
-the V100 `gpulong` partition. Logs are `m3_agiqa_<jobid>.out` / `.err` in the
-submission directory. Jobs still wait in the queue but need no manual start.
+the V100 `gpulong` partition. Logs are `logs/m3_agiqa_<jobid>.out` / `.err` under
+the submission directory. Create `logs/` before submitting: Slurm opens these
+files before running the script. Jobs still wait in the queue but need no manual start.
 
 Results are isolated under `outputs/image_scores/m3_agiqa_jobs/quality/`,
 `correspondence/`, and `authenticity/`. Each has the notebook's three CSV reports,
