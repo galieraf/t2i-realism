@@ -270,7 +270,8 @@ def save_reports(scored, score_columns, paired_score_columns, output_dir):
     return means, mean_deltas
 
 
-def save_distribution_plots(scored, score_columns, output_dir, bins=30, dpi=160):
+def save_distribution_plots(scored, score_columns, output_dir, bins=30, dpi=160,
+                            standalone=False):
     """Save category and full-baseline histogram grids for each generator/model/metric.
 
     All splits are pooled. Every histogram sums to 100%, using the same bin edges
@@ -278,6 +279,8 @@ def save_distribution_plots(scored, score_columns, output_dir, bins=30, dpi=160)
     none score and every score in that category, without prompt-ID or seed matching.
     Read either score_dataset's result or the compact per_image_scores.csv.
     Return PNG paths; no model imports, notebook execution, or GUI backend needed.
+    With standalone=True, export one PNG and PDF per category and one per
+    modifier/baseline overlay, with readable labels and no sample counts.
     """
     import numpy as np
     from matplotlib.backends.backend_agg import FigureCanvasAgg
@@ -338,10 +341,78 @@ def save_distribution_plots(scored, score_columns, output_dir, bins=30, dpi=160)
             peaks = [values.max() for values, _ in histograms.values()]
             ymax = max(peaks) * 1.15
             folder = Path(output_dir) / "plots"
+            prompt_mode = None
+            aspect = None
+            if standalone and str(metric).startswith("m3_"):
+                for mode in ("full_prompt", "base_prompt"):
+                    if str(metric).endswith("_" + mode):
+                        prompt_mode = mode
+                        aspect = str(metric)[3:-(len(mode) + 1)]
+                        folder /= mode
+                        break
             for label, value in [("generator", generator), ("model", model), ("metric", metric)]:
                 folder /= f"{label}={quote(str(value), safe='')}"
             folder.mkdir(parents=True, exist_ok=True)
             title = f"{generator} | {model}\n{metric}"
+
+            if standalone:
+                model_title = {
+                    "black-forest-labs/FLUX.2-klein-9B": "FLUX.2 klein 9B",
+                    "CompVis/stable-diffusion-v1-4": "Stable Diffusion 1.4",
+                    "stabilityai/stable-diffusion-3.5-medium": "Stable Diffusion 3.5 Medium",
+                }.get(model, str(model).rsplit("/", 1)[-1])
+                metric_title = {"aesthetic_score": "LAION aesthetic score",
+                                "fg_iaa_score": "FG-IAA score",
+                                "hps_full_prompt": "HPS v3 score"}.get(
+                    metric, str(metric).replace("_", " ").capitalize())
+                if prompt_mode:
+                    metric_title = f"M3-AGIQA {aspect} score"
+
+                def category_title(name):
+                    return "No modifier" if name == "none" else str(name).replace("_", " ").capitalize()
+
+                def new_figure(label):
+                    fig = Figure(figsize=(7, 4.5), layout="constrained")
+                    FigureCanvasAgg(fig)
+                    ax = fig.subplots()
+                    ax.set_title(f"{model_title} — {label}")
+                    ax.set_xlabel(metric_title)
+                    ax.set_ylabel("Images per bin (%)")
+                    ax.set_xlim(edges[0], edges[-1])
+                    ax.set_ylim(0, ymax)
+                    ax.yaxis.set_major_formatter(PercentFormatter(xmax=100))
+                    ax.grid(axis="y", alpha=0.2)
+                    ax.set_axisbelow(True)
+                    return fig, ax
+
+                def export_figure(fig, subfolder, name):
+                    destination = folder / subfolder
+                    destination.mkdir(parents=True, exist_ok=True)
+                    path = destination / f"{quote(str(name), safe='')}.png"
+                    try:
+                        fig.savefig(path, dpi=dpi)
+                        fig.savefig(path.with_suffix(".pdf"))
+                        paths.append(path)
+                    finally:
+                        fig.clear()
+
+                for name in categories:
+                    fig, ax = new_figure(category_title(name))
+                    color = "#2874A6" if name == "none" else "#D47721"
+                    ax.stairs(histograms[name][0], edges, fill=True, alpha=0.55, color=color)
+                    export_figure(fig, "by_category", name)
+
+                for name in modifiers:
+                    fig, ax = new_figure(f"No modifier vs {category_title(name)}")
+                    for heights, color, label in [
+                        (histograms["none"][0], "#2874A6", "No modifier"),
+                        (histograms[name][0], "#D47721", category_title(name)),
+                    ]:
+                        ax.stairs(heights, edges, fill=True, alpha=0.22, color=color)
+                        ax.stairs(heights, edges, linewidth=1.6, color=color, label=label)
+                    ax.legend(fontsize=9, loc="upper right")
+                    export_figure(fig, "vs_baseline", name)
+                continue
 
             fig, axes = new_grid(len(categories), "Score distributions\n" + title, edges, ymax)
             try:
