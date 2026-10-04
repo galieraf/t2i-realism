@@ -87,6 +87,40 @@ class DistributionPlotTests(unittest.TestCase):
         self.assertEqual([path.name for path in paths], ["by_category.png"])
         self.assertGreater(paths[0].stat().st_size, 100)
 
+    def test_standalone_plots_keep_histograms_and_remove_technical_labels(self):
+        snapshots = {}
+
+        def capture(fig, path, **kwargs):
+            if Path(path).suffix == ".png":
+                self.assertEqual(len(fig.axes), 1)
+                ax = fig.axes[0]
+                self.assertNotIn("higher is better", ax.get_xlabel())
+                self.assertNotIn("n =", ax.get_title())
+                snapshots[Path(path)] = dict(
+                    title=ax.get_title(), histograms=[p.get_data() for p in ax.patches],
+                    xlim=ax.get_xlim(), ylim=ax.get_ylim())
+
+        data = self.data[self.data.generator.eq("a")].copy()
+        data["generator"] = "SD1.4_prompt_v2"
+        data["model"] = "CompVis/stable-diffusion-v1-4"
+        with patch.object(Figure, "savefig", capture):
+            paths = save_distribution_plots(data, ["quality"], self.root,
+                                            bins=4, standalone=True)
+        self.assertEqual(len(paths), 3)
+        baseline_path = next(p for p in paths if p.name == "none.png")
+        overlay_path = next(p for p in paths if p.parent.name == "vs_baseline")
+        baseline, overlay = snapshots[baseline_path], snapshots[overlay_path]
+        self.assertIn("Stable Diffusion 1.4", baseline["title"])
+        self.assertNotIn("prompt_v2", baseline["title"])
+        np.testing.assert_array_equal(baseline["histograms"][0].values,
+                                      overlay["histograms"][0].values)
+        self.assertEqual(np.count_nonzero(overlay["histograms"][0].values), 3)
+        self.assertEqual(baseline["xlim"], overlay["xlim"])
+        self.assertEqual(baseline["ylim"], overlay["ylim"])
+        for panel in snapshots.values():
+            for histogram in panel["histograms"]:
+                self.assertAlmostEqual(histogram.values.sum(), 100)
+
     def test_invalid_inputs_fail_before_exporting_figures(self):
         missing = self.data.loc[~(self.data.generator.eq("a") & self.data.modifier_name.eq("none"))]
         duplicate = pd.concat([self.data, self.data.iloc[:1]], ignore_index=True)
@@ -98,6 +132,20 @@ class DistributionPlotTests(unittest.TestCase):
             with self.subTest(bins=bins), self.assertRaises(ValueError):
                 save_distribution_plots(self.data, ["quality"], self.root, bins=bins)
         self.assertFalse(list(self.root.rglob("*.png")))
+
+    def test_m3_prompt_modes_are_saved_in_separate_folders(self):
+        data = self.data[self.data.generator.eq("a")].copy()
+        data["m3_quality_full_prompt"] = data.quality
+        data["m3_quality_base_prompt"] = data.quality + 0.5
+        with patch.object(Figure, "savefig"):
+            paths = save_distribution_plots(
+                data, ["m3_quality_full_prompt", "m3_quality_base_prompt"],
+                self.root, standalone=True)
+        self.assertEqual(len(paths), 6)
+        for mode in ("full_prompt", "base_prompt"):
+            selected = [p for p in paths if p.relative_to(self.root).parts[1] == mode]
+            self.assertEqual(len(selected), 3)
+            self.assertEqual({p.parent.name for p in selected}, {"by_category", "vs_baseline"})
 
 
 if __name__ == "__main__":

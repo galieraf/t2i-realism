@@ -30,9 +30,11 @@ The default directory is `outputs/image_scores/clip_correspondence`:
 - `summary.csv`: count, mean and sample standard deviation by generator, model
   and modifier. `full_count` is zero for `none`; standard deviation is empty
   when only one image is available. All splits and seeds are pooled.
-- `clip_sim_base_boxplot.png`: all modifiers and `none`.
-- `clip_sim_full_boxplot.png`: modifiers only. Each plot has one panel per
-  generator/model with a shared vertical scale.
+- `plots/<generator>/*_clip_sim_base_boxplot.png`: all modifiers and `none`,
+  one standalone figure per model.
+- `plots/<generator>/*_clip_sim_full_boxplot.png`: modifiers only, one figure per
+  model. Figures use readable model names and a common vertical scale within
+  each metric. Both 300 dpi PNG and vector PDF versions are saved.
 - `run_config.json` and two subdirectories with resumable batch caches.
 
 Images are encoded once each; unique required texts are encoded once per run.
@@ -49,6 +51,11 @@ process per output directory. Reports can be rebuilt without loading CLIP:
 ```bash
 .venv/bin/python src/evaluate_clip_correspondence.py --rebuild-reports-only
 ```
+
+This reads `per_image_scores.csv` without loading model weights or rescoring
+images. For a nondefault results folder, add `--output-dir <folder>`.
+Older combined plots in the output root are left untouched; use the separate
+figures under `plots/`.
 
 Checks without pretrained weights:
 

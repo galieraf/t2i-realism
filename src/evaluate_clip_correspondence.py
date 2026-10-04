@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from pathlib import Path
 
 
@@ -101,27 +102,42 @@ def save_reports(scored, output_dir, plots=True):
         import matplotlib.pyplot as plt
 
         groups = list(scored.groupby(["generator", "model"], sort=True))
+        model_titles = {
+            "black-forest-labs/FLUX.2-klein-9B": "FLUX.2 klein 9B",
+            "CompVis/stable-diffusion-v1-4": "Stable Diffusion 1.4",
+            "stabilityai/stable-diffusion-3.5-medium": "Stable Diffusion 3.5 Medium",
+        }
         modifiers = sorted(set(scored.modifier_name) - {"none"})
         for metric, labels in [("clip_sim_base", ["none", *modifiers]),
                                ("clip_sim_full", modifiers)]:
             valid = pd.to_numeric(scored[metric], errors="raise").dropna()
             if valid.empty:
                 continue
-            fig, axes = plt.subplots(1, len(groups), figsize=(max(7, 1.3 * len(labels)) * len(groups), 6),
-                                     sharey=True, squeeze=False)
-            for ax, ((generator, model), frame) in zip(axes[0], groups):
+            # Keep a common scale across the separate figures for this metric.
+            margin = max(float(valid.max() - valid.min()) * 0.05, 0.01)
+            limits = (float(valid.min()) - margin, float(valid.max()) + margin)
+            for (generator, model), frame in groups:
+                if frame[metric].dropna().empty:
+                    continue
+                fig, ax = plt.subplots(figsize=(8, 5))
                 for position, modifier in enumerate(labels, 1):
                     values = frame.loc[frame.modifier_name.eq(modifier), metric].dropna()
                     if not values.empty:
                         ax.boxplot([values.to_numpy()], positions=[position], widths=0.6)
-                ax.set_xticks(range(1, len(labels) + 1), labels, rotation=35, ha="right")
-                ax.set_title(f"{generator}\n{model}")
-                ax.set_ylabel("Cosine similarity (higher is better)")
+                display_labels = [label.replace("_", " ").capitalize() for label in labels]
+                ax.set_xticks(range(1, len(labels) + 1), display_labels, rotation=30, ha="right")
+                ax.set_title(model_titles.get(model, model.rsplit("/", 1)[-1]))
+                ax.set_ylabel("Cosine similarity")
+                ax.set_ylim(*limits)
                 ax.grid(axis="y", alpha=0.25)
-            fig.suptitle(f"OpenAI CLIP ViT-B/32 — {metric}")
-            fig.tight_layout()
-            fig.savefig(output_dir / f"{metric}_boxplot.png", dpi=160)
-            plt.close(fig)
+                fig.tight_layout()
+                model_slug = re.sub(r"[^A-Za-z0-9_.-]+", "_", model)
+                figure_dir = output_dir / "plots" / generator
+                figure_dir.mkdir(parents=True, exist_ok=True)
+                stem = figure_dir / f"{model_slug}_{metric}_boxplot"
+                fig.savefig(str(stem) + ".png", dpi=300, bbox_inches="tight")
+                fig.savefig(str(stem) + ".pdf", bbox_inches="tight")
+                plt.close(fig)
     return summary
 
 
