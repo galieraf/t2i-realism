@@ -61,7 +61,8 @@ class ClipTests(unittest.TestCase):
             baseline = summary.loc[summary.modifier_name.eq("none")].iloc[0]
             self.assertEqual(baseline.full_count, 0)
             self.assertTrue(pd.isna(baseline.clip_sim_full_mean))
-            self.assertEqual(len(list(root.glob("*_boxplot.png"))), 2)
+            self.assertEqual(len(list(root.rglob("*_boxplot.png"))), 2)
+            self.assertEqual(len(list(root.rglob("*_boxplot.pdf"))), 2)
 
     def test_overlong_text_is_not_truncated(self):
         import clip
