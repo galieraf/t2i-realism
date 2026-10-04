@@ -201,6 +201,27 @@ Use `--prompt-modes full_prompt base_prompt` for both text protocols and a new
 resolved against the project root. `--offline` uses already cached source/weights;
 the first online run needs network access on the compute node.
 
+Without an explicit `--output-dir`, full-prompt runs keep the existing paths above.
+Base-prompt runs use `outputs/image_scores/m3_agiqa_jobs/base_prompt/<aspect>/`,
+and runs with both modes use `m3_agiqa_jobs/full_prompt_base_prompt/<aspect>/`.
+For example, evaluate quality with base prompts without reusing the full-prompt cache:
+
+```bash
+sbatch scripts/evaluate_m3_agiqa.sbatch --aspect quality --prompt-modes base_prompt
+```
+
+Each results directory saves standalone category histograms and baseline overlays
+in PNG (300 dpi) and PDF under `plots/full_prompt/` or `plots/base_prompt/`.
+These folders contain generator/model/metric folders with `by_category/` and
+`vs_baseline/`. Titles omit technical dataset names and sample counts.
+Rebuild all existing M3 plots from saved CSVs using the main environment:
+
+```bash
+.venv/bin/python src/rebuild_m3_agiqa_plots.py
+```
+
+To select one run, add `--output-dir outputs/image_scores/m3_agiqa_jobs/quality`.
+
 Within an existing GPU allocation, run directly using the same environment:
 
 ```bash

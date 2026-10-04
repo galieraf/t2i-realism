@@ -32,7 +32,8 @@ def parse_args(argv=None):
     parser.add_argument("--generators", nargs="+")
     parser.add_argument("--max-base-prompts", type=positive_int)
     parser.add_argument("--output-dir", type=Path,
-                        help="Default: outputs/image_scores/m3_agiqa_jobs/<selected aspects>")
+                        help="Default: m3_agiqa_jobs/<aspects> for full_prompt; "
+                             "m3_agiqa_jobs/<prompt modes>/<aspects> for other modes")
     parser.add_argument("--cache-dir", type=Path)
     parser.add_argument("--m3-repo", type=Path)
     parser.add_argument("--offline", action="store_true")
@@ -119,7 +120,11 @@ def run(args):
     ASPECTS = args.aspects
     PROMPT_MODES = args.prompt_modes
     SCORE_COLUMNS = metric_columns(ASPECTS, PROMPT_MODES)
-    OUTPUT_DIR = rooted(args.output_dir or Path("outputs/image_scores/m3_agiqa_jobs") / "_".join(ASPECTS))
+    default_output = Path("outputs/image_scores/m3_agiqa_jobs")
+    if PROMPT_MODES != ["full_prompt"]:
+        default_output /= "_".join(PROMPT_MODES)
+    default_output /= "_".join(ASPECTS)
+    OUTPUT_DIR = rooted(args.output_dir or default_output)
     CACHE_DIR = rooted(args.cache_dir or Path("models/evaluation_cache"))
     M3_REPO = rooted(args.m3_repo or CACHE_DIR / "M3-AGIQA")
     os.environ.setdefault("HF_HOME", str(CACHE_DIR / "huggingface"))
@@ -170,7 +175,8 @@ def run(args):
         print(mean_scores.to_string(index=False))
         print(mean_deltas.to_string(index=False))
         if not args.no_plots:
-            paths = save_distribution_plots(scored, SCORE_COLUMNS, OUTPUT_DIR, bins=args.histogram_bins)
+            paths = save_distribution_plots(scored, SCORE_COLUMNS, OUTPUT_DIR,
+                                            bins=args.histogram_bins, dpi=300, standalone=True)
             print(f"Saved {len(paths)} distribution plots under {OUTPUT_DIR / 'plots'}")
         print("Finished:", OUTPUT_DIR, flush=True)
 
