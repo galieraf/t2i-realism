@@ -12,6 +12,7 @@ from tqdm.auto import tqdm
 
 PAIR_KEYS = ["generator", "model", "base_prompt_id", "seed", "split"]
 IMAGE_SCORE_COLUMNS = ["generator", "model", "image_path", "base_prompt_id", "seed", "modifier_name"]
+HPS_PROMPT_MODES = {"hps_full_prompt": "full_prompt", "hps_base_prompt": "base_prompt"}
 REQUIRED = ["image_path", "prompt_id", "seed", "split", "base_prompt_id",
             "modifier_name", "modifier_text", "base_prompt", "prompt", "model"]
 
@@ -270,6 +271,127 @@ def save_reports(scored, score_columns, paired_score_columns, output_dir):
     return means, mean_deltas
 
 
+def paired_score_deltas(scored, score_columns):
+    """Return individual modified-minus-none differences, matching model/base/seed.
+
+    Uses the compact per-image CSV as well as the full scoring DataFrame.
+    Extra baseline images do not enter the distribution unless a modifier matches.
+    """
+    columns = list(score_columns)
+    if not columns or len(set(columns)) != len(columns) or scored.empty:
+        raise ValueError("Nonempty data and distinct score columns are required")
+    data = scored[IMAGE_SCORE_COLUMNS + columns].copy()
+    keys = ["generator", "model", "base_prompt_id", "seed"]
+    if data.duplicated(keys + ["modifier_name"]).any():
+        raise ValueError("Duplicate generator/model/base_prompt_id/seed/modifier pair")
+    for column in columns:
+        data[column] = pd.to_numeric(data[column], errors="raise")
+        if not data[column].map(math.isfinite).all():
+            raise ValueError(f"Nonfinite scores in {column}")
+    baseline = data.loc[data.modifier_name.eq("none")]
+    modified = data.loc[data.modifier_name.ne("none")]
+    frames = []
+    for column in columns:
+        reference = baseline[keys + ["image_path", column]].rename(
+            columns={"image_path": "baseline_image_path", column: "baseline_score"})
+        pairs = modified[IMAGE_SCORE_COLUMNS + [column]].rename(
+            columns={column: "modified_score"}).merge(
+                reference, on=keys, how="left", validate="many_to_one")
+        if pairs.baseline_score.isna().any():
+            raise ValueError("Missing baseline score in paired distribution")
+        pairs["metric"] = column
+        pairs["delta"] = pairs.modified_score - pairs.baseline_score
+        if not pairs.delta.map(math.isfinite).all():
+            raise ValueError(f"Nonfinite deltas in {column}")
+        frames.append(pairs)
+    return pd.concat(frames, ignore_index=True)
+
+
+def save_delta_distribution_plots(scored, score_columns, output_dir, bins=30, dpi=300):
+    """Save one paired-delta histogram per generator/model/metric/modifier.
+
+    PNG and PDF figures use relative frequency (pairs per bin, summing to 100%),
+    zero and mean markers, and statistics computed from these exact pairs.
+    Bin edges and both axes are shared across categories within a model/metric;
+    the x range is symmetric about zero. All selected splits are pooled.
+    Returns PNG paths. No inference, source metadata, or summary CSV is needed.
+    """
+    import numpy as np
+    from matplotlib.backends.backend_agg import FigureCanvasAgg
+    from matplotlib.figure import Figure
+    from matplotlib.ticker import PercentFormatter
+    from urllib.parse import quote
+
+    if isinstance(bins, bool) or not isinstance(bins, int) or bins < 1:
+        raise ValueError("bins must be a positive integer")
+    paired = paired_score_deltas(scored, score_columns)
+    paths = []
+    for (generator, model, metric), group in paired.groupby(
+            ["generator", "model", "metric"], sort=True):
+        extent = float(group.delta.abs().max())
+        extent = extent * 1.05 if extent else 0.5
+        edges = np.linspace(-extent, extent, bins + 1)
+        categories = []
+        for category, pairs in group.groupby("modifier_name", sort=True):
+            counts, _ = np.histogram(pairs.delta.to_numpy(), bins=edges)
+            percentages = counts * (100.0 / len(pairs))
+            categories.append((category, pairs, percentages))
+        ymax = max(values.max() for _, _, values in categories) * 1.15
+        folder = Path(output_dir) / "plots"
+        prompt_mode = HPS_PROMPT_MODES.get(metric)
+        if prompt_mode:
+            folder /= prompt_mode
+        for label, value in [("generator", generator), ("model", model), ("metric", metric)]:
+            folder /= f"{label}={quote(str(value), safe='')}"
+        folder /= "deltas"
+        folder.mkdir(parents=True, exist_ok=True)
+        model_title = {
+            "black-forest-labs/FLUX.2-klein-9B": "FLUX.2 klein 9B",
+            "CompVis/stable-diffusion-v1-4": "Stable Diffusion 1.4",
+            "stabilityai/stable-diffusion-3.5-medium": "Stable Diffusion 3.5 Medium",
+        }.get(model, str(model).rsplit("/", 1)[-1])
+        metric_title = {"aesthetic_score": "LAION aesthetic score",
+                        "hps_full_prompt": "HPS v3 score",
+                        "hps_base_prompt": "HPS v3 score"}.get(
+            metric, str(metric).replace("_", " ").capitalize())
+        for category, pairs, percentages in categories:
+            fig = Figure(figsize=(7, 4.5), layout="constrained")
+            FigureCanvasAgg(fig)
+            ax = fig.subplots()
+            title = str(category).replace("_", " ").capitalize()
+            ax.set_title(f"{model_title} — {title} vs no modifier")
+            ax.stairs(percentages, edges, fill=True, alpha=0.55, color="#2874A6")
+            ax.axvline(0, color="#333333", linewidth=1.2, label="No change")
+            mean = pairs.delta.mean()
+            ax.axvline(mean, color="#D47721", linestyle="--", linewidth=1.6,
+                       label="Mean Δ")
+            ax.set_xlim(edges[0], edges[-1])
+            ax.set_ylim(0, ymax)
+            ax.set_xlabel(f"Δ {metric_title} (modifier − baseline)")
+            ax.set_ylabel("Pairs per bin (%)")
+            ax.yaxis.set_major_formatter(PercentFormatter(xmax=100))
+            ax.grid(axis="y", alpha=0.2)
+            ax.set_axisbelow(True)
+            ax.legend(loc="upper left", fontsize=9)
+            ax.text(0.98, 0.97,
+                    f"Mean Δ: {mean:+.3f}\nMedian Δ: {pairs.delta.median():+.3f}\n"
+                    f"Positive Δ: {pairs.delta.gt(0).mean():.1%}",
+                    transform=ax.transAxes, ha="right", va="top", fontsize=9,
+                    bbox=dict(facecolor="white", edgecolor="none", alpha=0.85))
+            if prompt_mode:
+                ax.text(0.98, 0.03, f"Prompt: {prompt_mode.split('_')[0]}",
+                        transform=ax.transAxes, ha="right", va="bottom", fontsize=9,
+                        bbox=dict(facecolor="white", edgecolor="none", alpha=0.85))
+            path = folder / f"{quote(str(category), safe='')}.png"
+            try:
+                fig.savefig(path, dpi=dpi)
+                fig.savefig(path.with_suffix(".pdf"))
+                paths.append(path)
+            finally:
+                fig.clear()
+    return paths
+
+
 def save_distribution_plots(scored, score_columns, output_dir, bins=30, dpi=160,
                             standalone=False):
     """Save category and full-baseline histogram grids for each generator/model/metric.
@@ -341,8 +463,10 @@ def save_distribution_plots(scored, score_columns, output_dir, bins=30, dpi=160,
             peaks = [values.max() for values, _ in histograms.values()]
             ymax = max(peaks) * 1.15
             folder = Path(output_dir) / "plots"
-            prompt_mode = None
+            prompt_mode = HPS_PROMPT_MODES.get(metric) if standalone else None
             aspect = None
+            if prompt_mode:
+                folder /= prompt_mode
             if standalone and str(metric).startswith("m3_"):
                 for mode in ("full_prompt", "base_prompt"):
                     if str(metric).endswith("_" + mode):
@@ -366,7 +490,7 @@ def save_distribution_plots(scored, score_columns, output_dir, bins=30, dpi=160,
                                 "hps_full_prompt": "HPS v3 score (full prompt)",
                                 "hps_base_prompt": "HPS v3 score (base prompt)"}.get(
                     metric, str(metric).replace("_", " ").capitalize())
-                if prompt_mode:
+                if aspect:
                     metric_title = f"M3-AGIQA {aspect} score"
 
                 def category_title(name):
@@ -384,6 +508,10 @@ def save_distribution_plots(scored, score_columns, output_dir, bins=30, dpi=160,
                     ax.yaxis.set_major_formatter(PercentFormatter(xmax=100))
                     ax.grid(axis="y", alpha=0.2)
                     ax.set_axisbelow(True)
+                    if metric in HPS_PROMPT_MODES:
+                        ax.text(0.98, 0.03, f"Prompt: {prompt_mode.split('_')[0]}",
+                                transform=ax.transAxes, ha="right", va="bottom", fontsize=9,
+                                bbox=dict(facecolor="white", edgecolor="none", alpha=0.85))
                     return fig, ax
 
                 def export_figure(fig, subfolder, name):

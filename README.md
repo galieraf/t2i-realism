@@ -326,8 +326,22 @@ For a small GPU trial, pass `--max-base-prompts 2` to the sbatch script.
 For an existing GPU allocation, run
 `bash scripts/kernel_hpsv3.sh --python src/evaluate_hpsv3.py`.
 Options include `--generators`, `--splits`, `--batch-size`, `--output-dir`,
-`--offline`, and `--no-plots`. Rebuilding an older full-only CSV reports only
-that metric; run inference to add base-prompt scores.
+`--offline`, and `--no-plots`. Rebuilding requires both full-prompt
+and base-prompt scores in the saved CSV; run scoring to completion first.
+
+HPSv3 also exports paired delta distributions by modifier, with the same layout
+as LAION (Mean Δ, Median Δ, Positive Δ). Full and base modes have separate
+folders under `plots/full_prompt/` and `plots/base_prompt/`, including the score
+distributions and `deltas/` figures. Each figure has a small `Prompt: full` or
+`Prompt: base` label. Full deltas compare each image against its own generation
+prompt; base deltas hold the scene description fixed for the paired images.
+The rebuild script requires both score columns in `per_image_scores.csv`
+and always builds both modes; missing columns cause an error. Old plots outside
+these prompt-mode folders are left in place. To rebuild manually without models:
+
+```bash
+.venv/bin/python src/rebuild_hpsv3_plots.py
+```
 
 ## FG-IAA and HPSv3 kernels in cluster Jupyter
 
@@ -384,3 +398,18 @@ In the final notebook cell, `SAVE_DISTRIBUTION_PLOTS` enables export,
 To plot existing results without running models, execute the path configuration
 cell and then the final cell with `REBUILD_REPORTS_ONLY = True`. An existing
 kernel without Matplotlib can install it using `%pip install "matplotlib==3.9.2"`.
+
+LAION also exports paired delta histograms by default (`SAVE_DELTA_PLOTS = True`).
+Each modifier image is matched to `none` on generator, model, `base_prompt_id`,
+and seed; delta is modifier score minus baseline score. The x axis is delta,
+and the y axis is pairs per bin (%). Positive values mean a higher aesthetic
+score. Each category has a PNG (300 dpi) and PDF under
+`plots/generator=.../model=.../metric=aesthetic_score/deltas/`, with shared bin
+edges and axes within each model. Figures mark zero and the mean, and show mean,
+median and positive-delta fraction computed from the same pairs as
+`mean_deltas.csv`. The distribution requires `per_image_scores.csv`, rather
+than just the summary table. Rebuild all LAION plots without inference:
+
+```bash
+.venv/bin/python src/rebuild_laion_aesthetic_plots.py
+```
