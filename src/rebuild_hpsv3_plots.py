@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from image_scoring_utils import save_distribution_plots
+from image_scoring_utils import save_distribution_plots, save_delta_distribution_plots
 
 
 def main():
@@ -17,11 +17,18 @@ def main():
     parser.add_argument("--dpi", type=int, default=300)
     args = parser.parse_args()
     scored = pd.read_csv(args.output_dir / "per_image_scores.csv", keep_default_na=False)
-    columns = [c for c in ["hps_full_prompt", "hps_base_prompt"] if c in scored.columns]
+    columns = ["hps_full_prompt", "hps_base_prompt"]
+    missing = set(columns) - set(scored.columns)
+    if missing:
+        raise ValueError(f"HPSv3 requires both prompt modes; missing columns: {sorted(missing)}")
     paths = save_distribution_plots(scored, columns, args.output_dir,
                                     bins=args.bins, dpi=args.dpi, standalone=True)
+    delta_paths = save_delta_distribution_plots(
+        scored, columns, args.output_dir, bins=args.bins, dpi=args.dpi)
+    paths.extend(delta_paths)
     print(f"Saved {len(paths)} standalone figures, each in PNG and PDF:")
     print(args.output_dir / "plots")
+    print(f"Includes {len(delta_paths)} paired delta distributions; prompt modes have separate folders.")
 
 
 if __name__ == "__main__":

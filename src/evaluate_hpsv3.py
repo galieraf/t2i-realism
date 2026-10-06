@@ -57,7 +57,10 @@ def output_lock(output_dir):
 
 
 def run(args):
-    from image_scoring_utils import load_metadata, score_dataset, save_reports, save_distribution_plots
+    from image_scoring_utils import (
+        load_metadata, score_dataset, save_reports, save_distribution_plots,
+        save_delta_distribution_plots,
+    )
 
     PROJECT_ROOT = args.project_root.expanduser().resolve()
 
@@ -94,9 +97,9 @@ def run(args):
         if args.rebuild_reports_only:
             import pandas as pd
             scored = pd.read_csv(OUTPUT_DIR / "per_image_scores.csv", keep_default_na=False)
-            if "hps_base_prompt" not in scored.columns:
-                print("Saved CSV has only full-prompt scores. Run inference to add base-prompt scores.")
-                SCORE_COLUMNS = ["hps_full_prompt"]
+            missing = set(SCORE_COLUMNS) - set(scored.columns)
+            if missing:
+                raise ValueError(f"HPSv3 requires both prompt modes; missing columns: {sorted(missing)}")
         else:
             import importlib.metadata
 
@@ -224,6 +227,9 @@ def run(args):
                 scored, SCORE_COLUMNS, OUTPUT_DIR, bins=args.histogram_bins,
                 dpi=300, standalone=True)
             print(f"Saved {len(paths)} distribution plots under {OUTPUT_DIR / 'plots'}")
+            delta_paths = save_delta_distribution_plots(
+                scored, SCORE_COLUMNS, OUTPUT_DIR, bins=args.histogram_bins, dpi=300)
+            print(f"Saved {len(delta_paths)} paired delta plots in prompt-mode subfolders")
         print("Finished:", OUTPUT_DIR, flush=True)
 
 

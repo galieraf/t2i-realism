@@ -3,6 +3,7 @@ import importlib.util
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import pandas as pd
 
@@ -13,6 +14,45 @@ spec.loader.exec_module(cli)
 
 
 class HpsCliTests(unittest.TestCase):
+    def test_plot_dispatch_uses_both_prompt_modes_without_rendering(self):
+        import sys
+        sys.path.insert(0, str(ROOT / "src"))
+        self.addCleanup(sys.path.remove, str(ROOT / "src"))
+        rebuild_spec = importlib.util.spec_from_file_location(
+            "rebuild_hpsv3_plots", ROOT / "src/rebuild_hpsv3_plots.py")
+        rebuild = importlib.util.module_from_spec(rebuild_spec)
+        rebuild_spec.loader.exec_module(rebuild)
+        from image_scoring_utils import HPS_PROMPT_MODES, paired_score_deltas
+        self.assertEqual(HPS_PROMPT_MODES,
+                         {"hps_full_prompt": "full_prompt", "hps_base_prompt": "base_prompt"})
+        with tempfile.TemporaryDirectory() as folder:
+            data = pd.DataFrame([
+                dict(generator="a", model="a", image_path=f"{modifier}.png",
+                     base_prompt_id=0, seed=1000, modifier_name=modifier,
+                     hps_full_prompt=full, hps_base_prompt=base)
+                for modifier, full, base in [("none", 10, 10), ("lighting", 14, 8)]
+            ])
+            for columns in (["hps_full_prompt", "hps_base_prompt"],):
+                saved = data.drop(columns="hps_base_prompt") if len(columns) == 1 else data
+                saved.to_csv(Path(folder) / "per_image_scores.csv", index=False)
+                pairs = paired_score_deltas(saved, columns)
+                self.assertEqual(pairs.set_index("metric").delta.to_dict(),
+                                 {c: 4 if c == "hps_full_prompt" else -2 for c in columns})
+                # Replace both plotting entrypoints: no figures are constructed or saved.
+                with patch.object(rebuild, "save_distribution_plots", return_value=[]) as scores, \
+                        patch.object(rebuild, "save_delta_distribution_plots", return_value=[]) as deltas, \
+                        patch.object(sys, "argv", ["rebuild", "--output-dir", folder]):
+                    rebuild.main()
+                    self.assertEqual(scores.call_args.args[1], columns)
+                    self.assertEqual(deltas.call_args.args[1], columns)
+                with patch("image_scoring_utils.save_distribution_plots", return_value=[]) as scores, \
+                        patch("image_scoring_utils.save_delta_distribution_plots", return_value=[]) as deltas:
+                    cli.run(cli.parse_args(["--output-dir", folder, "--rebuild-reports-only"]))
+                    self.assertEqual(scores.call_args.args[1], columns)
+                    self.assertEqual(deltas.call_args.args[1], columns)
+            self.assertFalse(list(Path(folder).rglob("*.png")))
+            self.assertFalse(list(Path(folder).rglob("*.pdf")))
+
     def test_defaults_and_invalid_options(self):
         args = cli.parse_args([])
         self.assertEqual(args.batch_size, 1)
@@ -22,7 +62,7 @@ class HpsCliTests(unittest.TestCase):
         with self.assertRaises(SystemExit):
             cli.parse_args(["--dry-run", "--rebuild-reports-only"])
 
-    def test_rebuild_both_protocols_and_legacy_without_gpu(self):
+    def test_rebuild_requires_both_protocols_without_gpu(self):
         import sys
         sys.path.insert(0, str(ROOT / "src"))
         self.addCleanup(sys.path.remove, str(ROOT / "src"))
@@ -34,18 +74,18 @@ class HpsCliTests(unittest.TestCase):
                      hps_full_prompt=full, hps_base_prompt=base)
                 for modifier, full, base in [("none", 10, 10), ("lighting", 14, 8)]
             ])
-            for legacy in (False, True):
-                saved = data.drop(columns="hps_base_prompt") if legacy else data
-                saved.to_csv(out / "per_image_scores.csv", index=False)
-                cli.run(cli.parse_args(["--output-dir", str(out), "--no-plots",
-                                        "--rebuild-reports-only"]))
-                deltas = pd.read_csv(out / "mean_deltas.csv").set_index("metric")
-                self.assertEqual(deltas.loc["hps_full_prompt", "mean_delta"], 4)
-                if legacy:
-                    self.assertEqual(len(deltas), 1)
-                else:
-                    self.assertEqual(deltas.loc["hps_base_prompt", "mean_delta"], -2)
-                self.assertFalse((out / "scores.jsonl").exists())
+            data.to_csv(out / "per_image_scores.csv", index=False)
+            cli.run(cli.parse_args(["--output-dir", str(out), "--no-plots",
+                                    "--rebuild-reports-only"]))
+            deltas = pd.read_csv(out / "mean_deltas.csv").set_index("metric")
+            self.assertEqual(deltas.loc["hps_full_prompt", "mean_delta"], 4)
+            self.assertEqual(deltas.loc["hps_base_prompt", "mean_delta"], -2)
+            for missing in ["hps_base_prompt", "hps_full_prompt"]:
+                data.drop(columns=missing).to_csv(out / "per_image_scores.csv", index=False)
+                with self.assertRaisesRegex(ValueError, "requires both prompt modes"):
+                    cli.run(cli.parse_args(["--output-dir", str(out), "--no-plots",
+                                            "--rebuild-reports-only"]))
+            self.assertFalse((out / "scores.jsonl").exists())
 
 
 if __name__ == "__main__":
