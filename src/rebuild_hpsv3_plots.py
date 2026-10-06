@@ -17,7 +17,8 @@ def main():
     parser.add_argument("--dpi", type=int, default=300)
     args = parser.parse_args()
     scored = pd.read_csv(args.output_dir / "per_image_scores.csv", keep_default_na=False)
-    paths = save_distribution_plots(scored, ["hps_full_prompt"], args.output_dir,
+    columns = [c for c in ["hps_full_prompt", "hps_base_prompt"] if c in scored.columns]
+    paths = save_distribution_plots(scored, columns, args.output_dir,
                                     bins=args.bins, dpi=args.dpi, standalone=True)
     print(f"Saved {len(paths)} standalone figures, each in PNG and PDF:")
     print(args.output_dir / "plots")

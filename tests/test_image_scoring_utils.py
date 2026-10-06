@@ -133,6 +133,42 @@ class ScoringPipelineTests(unittest.TestCase):
         exported = pd.read_csv(self.root / "report/per_image_scores.csv")
         self.assertNotIn("hps_base_prompt", exported.columns)
 
+    def test_notebook_base_pass_reuses_baselines_and_resumes_both_metrics(self):
+        notebook = json.loads((Path(__file__).resolve().parents[1] /
+                               "src/evaluate_hpsv3.ipynb").read_text())
+        source = "".join(notebook["cells"][5]["source"])
+        calls = []
+
+        def reward_mu(batch, prompt_column):
+            calls.append((prompt_column, batch.modifier_name.tolist()))
+            return [10 + (4 if prompt_column == "prompt" else -2) * int(modified)
+                    for modified in batch.has_modifier]
+
+        namespace = {"reward_mu": reward_mu}
+        exec(source[source.index("def score_batch(batch):"):], namespace)
+        data = self.load(max_base_prompts=1)
+        out = self.root / "hps"
+        config = {"scorer": "hpsv3", "text_protocols": ["prompt"]}
+        full = score_dataset(data, namespace["score_batch"], ["hps_full_prompt"],
+                             out, config, export_scores=False)
+        base_config = {**config, "text_protocols": ["base_prompt"]}
+        scored = score_dataset(full, namespace["score_base_batch"], ["hps_base_prompt"],
+                               out / "base_prompt_cache", base_config, export_scores=False)
+        self.assertEqual(calls[1], ("base_prompt", ["lighting"] * 4))
+        self.assertTrue(scored.loc[~scored.has_modifier, "hps_base_prompt"].eq(10).all())
+        columns = ["hps_full_prompt", "hps_base_prompt"]
+        _, deltas = save_reports(scored, columns, columns, out)
+        self.assertEqual(deltas.groupby("metric").mean_delta.first().to_dict(),
+                         {"hps_full_prompt": 4, "hps_base_prompt": -2})
+        saved = pd.read_csv(out / "per_image_scores.csv")
+        self.assertTrue(set(columns).issubset(saved.columns))
+        full = score_dataset(data, namespace["score_batch"], ["hps_full_prompt"],
+                             out, config, export_scores=False)
+        resumed = score_dataset(full, namespace["score_base_batch"], ["hps_base_prompt"],
+                                out / "base_prompt_cache", base_config, export_scores=False)
+        self.assertEqual(len(calls), 2)
+        pd.testing.assert_frame_equal(scored, resumed)
+
     def test_hps_drops_base_pass_and_resumes_full_scores_without_rescoring(self):
         data = self.load(max_base_prompts=1)
         out = self.root / "hps"

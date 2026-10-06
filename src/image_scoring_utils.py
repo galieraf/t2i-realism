@@ -363,7 +363,8 @@ def save_distribution_plots(scored, score_columns, output_dir, bins=30, dpi=160,
                 }.get(model, str(model).rsplit("/", 1)[-1])
                 metric_title = {"aesthetic_score": "LAION aesthetic score",
                                 "fg_iaa_score": "FG-IAA score",
-                                "hps_full_prompt": "HPS v3 score"}.get(
+                                "hps_full_prompt": "HPS v3 score (full prompt)",
+                                "hps_base_prompt": "HPS v3 score (base prompt)"}.get(
                     metric, str(metric).replace("_", " ").capitalize())
                 if prompt_mode:
                     metric_title = f"M3-AGIQA {aspect} score"

@@ -291,6 +291,44 @@ Per-image progress is saved to technical JSON logs under `.cache/`; only three
 combined result CSVs are exported after the selected passes finish.
 The notebook also supports rebuilding reports from saved scores without inference.
 
+## HPSv3 without Jupyter
+
+`src/evaluate_hpsv3.py` runs the same full-prompt and base-prompt scoring as
+`src/evaluate_hpsv3.ipynb`. Both columns are saved in
+`outputs/image_scores/hps_v3/per_image_scores.csv`; summary tables and plots
+include both protocols. Existing full-prompt batches are reused, and the new
+base-prompt pass resumes from `hps_v3/base_prompt_cache/`. Identical baseline
+prompts reuse the full-prompt score. Do not run the notebook and CLI concurrently
+against the same output directory.
+
+The prepared Slurm script requests one A100 in `amdgpulong`, 4 CPUs, 48 GB RAM,
+and two hours. Submit manually from the project root:
+
+```bash
+mkdir -p logs
+sbatch scripts/evaluate_hpsv3.sbatch
+```
+
+The job uses the existing `.venv-hpsv3-py312` via `scripts/kernel_hpsv3.sh`;
+it does not install dependencies. A time-limited run can be submitted again
+to resume completed scoring batches. Two hours is a job limit, not an estimate
+that the entire dataset will finish in that time.
+
+CPU-only validation and report rebuilding (no model downloads):
+
+```bash
+.venv/bin/python src/evaluate_hpsv3.py --help
+.venv/bin/python src/evaluate_hpsv3.py --dry-run --max-base-prompts 2
+.venv/bin/python src/evaluate_hpsv3.py --rebuild-reports-only
+```
+
+For a small GPU trial, pass `--max-base-prompts 2` to the sbatch script.
+For an existing GPU allocation, run
+`bash scripts/kernel_hpsv3.sh --python src/evaluate_hpsv3.py`.
+Options include `--generators`, `--splits`, `--batch-size`, `--output-dir`,
+`--offline`, and `--no-plots`. Rebuilding an older full-only CSV reports only
+that metric; run inference to add base-prompt scores.
+
 ## FG-IAA and HPSv3 kernels in cluster Jupyter
 
 For an FG-IAA kernel launched by the cluster Jupyter web portal, register the

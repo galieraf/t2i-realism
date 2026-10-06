@@ -48,6 +48,10 @@ spec_path.write_text(json.dumps(spec, indent=2) + "\n")
 print(f"Registered Python (HPSv3): {spec_path}")
 PY
         ;;
+    --python)
+        shift
+        exec "$HPS_ENV_DIR/bin/python" -u "$@"
+        ;;
     *)
         # Keep the GPU allocation and cache variables inherited from the Jupyter server.
         exec "$HPS_ENV_DIR/bin/python" -m ipykernel_launcher "$@"
