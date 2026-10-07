@@ -13,6 +13,12 @@ from tqdm.auto import tqdm
 PAIR_KEYS = ["generator", "model", "base_prompt_id", "seed", "split"]
 IMAGE_SCORE_COLUMNS = ["generator", "model", "image_path", "base_prompt_id", "seed", "modifier_name"]
 HPS_PROMPT_MODES = {"hps_full_prompt": "full_prompt", "hps_base_prompt": "base_prompt"}
+TEXT_PROMPT_MODES = {
+    **HPS_PROMPT_MODES,
+    **{f"m3_{aspect}_{mode}": mode
+       for aspect in ("quality", "correspondence", "authenticity")
+       for mode in ("full_prompt", "base_prompt")},
+}
 REQUIRED = ["image_path", "prompt_id", "seed", "split", "base_prompt_id",
             "modifier_name", "modifier_text", "base_prompt", "prompt", "model"]
 
@@ -338,7 +344,7 @@ def save_delta_distribution_plots(scored, score_columns, output_dir, bins=30, dp
             categories.append((category, pairs, percentages))
         ymax = max(values.max() for _, _, values in categories) * 1.15
         folder = Path(output_dir) / "plots"
-        prompt_mode = HPS_PROMPT_MODES.get(metric)
+        prompt_mode = TEXT_PROMPT_MODES.get(metric)
         if prompt_mode:
             folder /= prompt_mode
         for label, value in [("generator", generator), ("model", model), ("metric", metric)]:
@@ -354,11 +360,16 @@ def save_delta_distribution_plots(scored, score_columns, output_dir, bins=30, dp
                         "hps_full_prompt": "HPS v3 score",
                         "hps_base_prompt": "HPS v3 score"}.get(
             metric, str(metric).replace("_", " ").capitalize())
+        if str(metric).startswith("m3_") and prompt_mode:
+            aspect = str(metric)[3:-(len(prompt_mode) + 1)]
+            metric_title = f"M3-AGIQA {aspect} score"
         for category, pairs, percentages in categories:
             fig = Figure(figsize=(7, 4.5), layout="constrained")
             FigureCanvasAgg(fig)
             ax = fig.subplots()
             title = str(category).replace("_", " ").capitalize()
+            if prompt_mode:
+                title += f" ({prompt_mode.replace('_', ' ').capitalize()})"
             ax.set_title(f"{model_title} — {title} vs no modifier")
             ax.stairs(percentages, edges, fill=True, alpha=0.55, color="#2874A6")
             ax.axvline(0, color="#333333", linewidth=1.2, label="No change")
@@ -378,10 +389,6 @@ def save_delta_distribution_plots(scored, score_columns, output_dir, bins=30, dp
                     f"Positive Δ: {pairs.delta.gt(0).mean():.1%}",
                     transform=ax.transAxes, ha="right", va="top", fontsize=9,
                     bbox=dict(facecolor="white", edgecolor="none", alpha=0.85))
-            if prompt_mode:
-                ax.text(0.98, 0.03, f"Prompt: {prompt_mode.split('_')[0]}",
-                        transform=ax.transAxes, ha="right", va="bottom", fontsize=9,
-                        bbox=dict(facecolor="white", edgecolor="none", alpha=0.85))
             path = folder / f"{quote(str(category), safe='')}.png"
             try:
                 fig.savefig(path, dpi=dpi)
@@ -487,8 +494,8 @@ def save_distribution_plots(scored, score_columns, output_dir, bins=30, dpi=160,
                 }.get(model, str(model).rsplit("/", 1)[-1])
                 metric_title = {"aesthetic_score": "LAION aesthetic score",
                                 "fg_iaa_score": "FG-IAA score",
-                                "hps_full_prompt": "HPS v3 score (full prompt)",
-                                "hps_base_prompt": "HPS v3 score (base prompt)"}.get(
+                                "hps_full_prompt": "HPS v3 score",
+                                "hps_base_prompt": "HPS v3 score"}.get(
                     metric, str(metric).replace("_", " ").capitalize())
                 if aspect:
                     metric_title = f"M3-AGIQA {aspect} score"
@@ -500,6 +507,8 @@ def save_distribution_plots(scored, score_columns, output_dir, bins=30, dpi=160,
                     fig = Figure(figsize=(7, 4.5), layout="constrained")
                     FigureCanvasAgg(fig)
                     ax = fig.subplots()
+                    if metric in TEXT_PROMPT_MODES:
+                        label += f" ({prompt_mode.replace('_', ' ').capitalize()})"
                     ax.set_title(f"{model_title} — {label}")
                     ax.set_xlabel(metric_title)
                     ax.set_ylabel("Images per bin (%)")
@@ -508,10 +517,6 @@ def save_distribution_plots(scored, score_columns, output_dir, bins=30, dpi=160,
                     ax.yaxis.set_major_formatter(PercentFormatter(xmax=100))
                     ax.grid(axis="y", alpha=0.2)
                     ax.set_axisbelow(True)
-                    if metric in HPS_PROMPT_MODES:
-                        ax.text(0.98, 0.03, f"Prompt: {prompt_mode.split('_')[0]}",
-                                transform=ax.transAxes, ha="right", va="bottom", fontsize=9,
-                                bbox=dict(facecolor="white", edgecolor="none", alpha=0.85))
                     return fig, ax
 
                 def export_figure(fig, subfolder, name):

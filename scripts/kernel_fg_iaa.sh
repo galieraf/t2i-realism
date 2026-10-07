@@ -48,6 +48,10 @@ spec_path.write_text(json.dumps(spec, indent=2) + "\n")
 print(f"Registered Python (FG-IAA): {spec_path}")
 PY
         ;;
+    --python)
+        shift
+        exec "$FG_ENV_DIR/bin/python" -u "$@"
+        ;;
     *)
         # Keep the GPU allocation and cache variables inherited from the Jupyter server.
         exec "$FG_ENV_DIR/bin/python" -m ipykernel_launcher "$@"

@@ -239,6 +239,25 @@ These operations need no GPU and do not download or load models:
 `--no-plots` disables PNG export; `--histogram-bins` defaults to 30.
 Rebuilding reads the selected output directory's existing `per_image_scores.csv`.
 
+M3 exports paired delta histograms for quality, correspondence and authenticity,
+for each explicitly selected prompt mode. Files live under
+`plots/full_prompt/` or `plots/base_prompt/`, in the corresponding metric's
+`deltas/` folder. Titles include `(Full prompt)` or `(Base prompt)` after the
+category label. The layout matches LAION and HPSv3: zero and mean lines,
+with Mean Δ, Median Δ and Positive Δ on the right. Each pair matches generator,
+model, base-prompt ID and seed within a single aspect/mode. The y axis is pairs
+per bin (%); x is modified minus baseline score. Categories share axes and bins
+within each model/aspect/mode. No sample-size or zero-delta annotation is shown.
+`--no-plots` disables both ordinary distributions and delta plots.
+
+`rebuild_m3_agiqa_plots.py` defaults to requiring both modes for every aspect
+present in each CSV. It supports the existing separate per-aspect folders.
+For an explicit full-only rebuild, pass `--prompt-modes full_prompt`.
+Scoring settings and output-directory conventions are unchanged; to compute
+both modes, select `--prompt-modes full_prompt base_prompt` (or set the notebook's
+`PROMPT_MODES` accordingly) and use a new output directory as required by the
+existing scoring configuration checks.
+
 ### Notebook
 
 `src/evaluate_m3_agiqa.ipynb` scores all generators and modifier categories using
@@ -332,8 +351,8 @@ and base-prompt scores in the saved CSV; run scoring to completion first.
 HPSv3 also exports paired delta distributions by modifier, with the same layout
 as LAION (Mean Δ, Median Δ, Positive Δ). Full and base modes have separate
 folders under `plots/full_prompt/` and `plots/base_prompt/`, including the score
-distributions and `deltas/` figures. Each figure has a small `Prompt: full` or
-`Prompt: base` label. Full deltas compare each image against its own generation
+distributions and `deltas/` figures. Titles include `(Full prompt)` or
+`(Base prompt)` after the category label. Full deltas compare each image against its own generation
 prompt; base deltas hold the scene description fixed for the paired images.
 The rebuild script requires both score columns in `per_image_scores.csv`
 and always builds both modes; missing columns cause an error. Old plots outside
@@ -342,6 +361,90 @@ these prompt-mode folders are left in place. To rebuild manually without models:
 ```bash
 .venv/bin/python src/rebuild_hpsv3_plots.py
 ```
+
+## FG-IAA without Jupyter
+
+`src/evaluate_fg_iaa.py` runs the same solo and pairwise calculations as
+`src/evaluate_fg_iaa.ipynb`, without reading the notebook at runtime. The default
+`--mode both` scores images independently, then compares every modifier with its
+matching baseline once in the order `(modified, baseline)`. Pair preprocessing uses
+`src/fg_iaa_pairwise.py`; positive delta means the modifier has a higher aesthetic
+score. These are aesthetic assessments, not photorealism probabilities.
+
+Solo reports remain in `outputs/image_scores/fg_iaa/`. Pair scores, pair summaries,
+and a separate resumable cache are in its `pairwise/` subdirectory. Compatible
+notebook caches are reused; model/source hashes, package versions, device and
+sampling settings must match. A changed configuration requires a new output folder.
+Both image fingerprints enter each pair's cache key. CLI jobs lock their output
+folders; do not run the notebook against those folders while a CLI job is running.
+Plots are disabled by default. `--save-plots` enables matched score distributions
+and delta histograms for the selected modes; `--save-solo-plots` enables only solo
+figures. Notebook plotting flags also default to False.
+
+Submit from the project root after preparing `.venv-fg-iaa-py312` using the
+notebook installation instructions:
+
+```bash
+mkdir -p logs
+# Small trial, both protocols:
+sbatch scripts/evaluate_fg_iaa.sbatch --max-base-prompts 2
+# Full dataset, both protocols:
+sbatch scripts/evaluate_fg_iaa.sbatch
+# Only the new pairwise calculation:
+sbatch scripts/evaluate_fg_iaa.sbatch --mode pairwise
+```
+
+The script requests one A100 in `amdgpulong`, 4 CPUs, 48 GB RAM, and 24 hours,
+following this repository's cluster configuration. The time limit is not a runtime
+estimate; resubmit the same command to resume completed batches. Override resources
+with `sbatch` options before the script path. Create `logs/` before submission.
+The launcher loads `Python/3.12.3-GCCcore-13.3.0`; it does not install packages.
+For an existing GPU allocation:
+
+```bash
+bash scripts/kernel_fg_iaa.sh --python src/evaluate_fg_iaa.py --mode pairwise
+```
+
+CPU checks and report rebuilding require pandas/tqdm, but no model or GPU:
+
+```bash
+.venv/bin/python src/evaluate_fg_iaa.py --help
+.venv/bin/python src/evaluate_fg_iaa.py --dry-run --max-base-prompts 2
+.venv/bin/python src/evaluate_fg_iaa.py --rebuild-reports-only
+.venv/bin/python src/evaluate_fg_iaa.py --mode pairwise --rebuild-reports-only
+```
+
+Options include `--generators`, `--splits`, `--batch-size` (default 8),
+`--pair-batch-size` (pairs per batch; defaults to batch size), `--patch-seed`,
+`--output-dir`, `--pair-output-dir`, `--cache-dir`, `--fg-iaa-repo`,
+`--fgaesq-checkpoint`, `--clip-checkpoint`, and `--offline`. CPU inference is
+available explicitly with `--device cpu`. Offline inference requires a local
+source checkout and cached or explicitly supplied FGAesQ and CLIP checkpoints.
+
+### FG-IAA score and delta plots
+
+When ready, rebuild from saved CSVs without a model or GPU:
+
+```bash
+.venv/bin/python src/rebuild_fg_iaa_plots.py --mode both
+```
+
+Use `--mode solo` or `--mode pairwise` for one protocol; `--pair-output-dir`
+supports a custom pair CSV directory. The script writes PNG and PDF figures under
+`outputs/image_scores/fg_iaa/plots/{solo,pairwise}/generator=.../model=.../`:
+
+- `vs_baseline/<modifier>`: modifier and its matching baseline score distributions.
+- `deltas/<modifier>`: modified-minus-baseline deltas, with zero, Mean Δ,
+  Median Δ, and Positive Δ.
+
+Solo overlays exclude unmatched baseline images. Pairwise overlays use baseline
+scores from the exact modifier pairs, since the baseline score depends on its
+comparison partner. Frequencies sum to 100%. Bins and axes are shared across loaded
+modes and modifiers within each generator/model; delta axes are symmetric about
+zero. All selected splits are pooled. When plotting one mode alone, shared axes
+are computed from that mode alone. Existing older plots are retained.
+The notebook's final plotting cell offers the same CSV-based rebuild, disabled
+by default. Plotting does not modify scoring caches or require new inference.
 
 ## FG-IAA and HPSv3 kernels in cluster Jupyter
 
