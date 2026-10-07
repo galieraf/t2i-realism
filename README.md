@@ -178,7 +178,7 @@ the V100 `gpulong` partition. Logs are `logs/m3_agiqa_<jobid>.out` / `.err` unde
 the submission directory. Create `logs/` before submitting: Slurm opens these
 files before running the script. Jobs still wait in the queue but need no manual start.
 
-Results are isolated under `outputs/image_scores/m3_agiqa_jobs/quality/`,
+Results are isolated under `outputs/image_scores/m3_agiqa_jobs/full_prompts/quality/`,
 `correspondence/`, and `authenticity/`. Each has the notebook's three CSV reports,
 plots, provenance and resumable score cache. Repeat the same command after a
 timeout to continue saved progress. Source-checkout initialization is serialized
@@ -202,6 +202,7 @@ resolved against the project root. `--offline` uses already cached source/weight
 the first online run needs network access on the compute node.
 
 Without an explicit `--output-dir`, full-prompt runs keep the existing paths above.
+Full-prompt runs use `outputs/image_scores/m3_agiqa_jobs/full_prompts/<aspect>/`.
 Base-prompt runs use `outputs/image_scores/m3_agiqa_jobs/base_prompt/<aspect>/`,
 and runs with both modes use `m3_agiqa_jobs/full_prompt_base_prompt/<aspect>/`.
 For example, evaluate quality with base prompts without reusing the full-prompt cache:
@@ -220,7 +221,7 @@ Rebuild all existing M3 plots from saved CSVs using the main environment:
 .venv/bin/python src/rebuild_m3_agiqa_plots.py
 ```
 
-To select one run, add `--output-dir outputs/image_scores/m3_agiqa_jobs/quality`.
+To select one run, add `--output-dir outputs/image_scores/m3_agiqa_jobs/full_prompts/quality`.
 
 Within an existing GPU allocation, run directly using the same environment:
 
@@ -242,16 +243,19 @@ Rebuilding reads the selected output directory's existing `per_image_scores.csv`
 M3 exports paired delta histograms for quality, correspondence and authenticity,
 for each explicitly selected prompt mode. Files live under
 `plots/full_prompt/` or `plots/base_prompt/`, in the corresponding metric's
-`deltas/` folder. Titles include `(Full prompt)` or `(Base prompt)` after the
-category label. The layout matches LAION and HPSv3: zero and mean lines,
+`deltas/` folder. A small `Full prompt` or `Base prompt` badge appears in the lower-right
+corner; titles contain only model/category labels. The layout matches LAION and HPSv3: zero and mean lines,
 with Mean Δ, Median Δ and Positive Δ on the right. Each pair matches generator,
 model, base-prompt ID and seed within a single aspect/mode. The y axis is pairs
 per bin (%); x is modified minus baseline score. Categories share axes and bins
 within each model/aspect/mode. No sample-size or zero-delta annotation is shown.
 `--no-plots` disables both ordinary distributions and delta plots.
 
-`rebuild_m3_agiqa_plots.py` defaults to requiring both modes for every aspect
-present in each CSV. It supports the existing separate per-aspect folders.
+`rebuild_m3_agiqa_plots.py` searches the results tree and requires both modes
+for every model/aspect across the discovered files. Full results may be in
+`full_prompts/<aspect>/` and base results in `base_prompt/<aspect>/`; each CSV
+is plotted independently using its own baselines. Both-column CSVs also work.
+All scores, pairs and mode coverage are checked before any figures are exported.
 For an explicit full-only rebuild, pass `--prompt-modes full_prompt`.
 Scoring settings and output-directory conventions are unchanged; to compute
 both modes, select `--prompt-modes full_prompt base_prompt` (or set the notebook's
@@ -351,8 +355,7 @@ and base-prompt scores in the saved CSV; run scoring to completion first.
 HPSv3 also exports paired delta distributions by modifier, with the same layout
 as LAION (Mean Δ, Median Δ, Positive Δ). Full and base modes have separate
 folders under `plots/full_prompt/` and `plots/base_prompt/`, including the score
-distributions and `deltas/` figures. Titles include `(Full prompt)` or
-`(Base prompt)` after the category label. Full deltas compare each image against its own generation
+distributions and `deltas/` figures. Each figure has a small `Full prompt` or `Base prompt` badge in the lower-right corner. Full deltas compare each image against its own generation
 prompt; base deltas hold the scene description fixed for the paired images.
 The rebuild script requires both score columns in `per_image_scores.csv`
 and always builds both modes; missing columns cause an error. Old plots outside
@@ -477,6 +480,35 @@ from older two-protocol caches can be reused without repeating inference.
 
 Both launchers preserve the server's GPU allocation and back up the previous
 kernel specification when registering the new launcher.
+
+## CLIP correspondence plots
+
+CLIP uses the same score and paired-delta histograms as the other evaluators,
+instead of boxplots. Rebuild from the saved scores without a model or GPU:
+
+```bash
+.venv/bin/python src/rebuild_clip_correspondence_plots.py
+```
+
+PNG (300 dpi) and PDF figures are separated into
+`outputs/image_scores/clip_correspondence/plots/full_prompt/` and `base_prompt/`.
+Each generator/model/metric folder contains `by_category/`, `vs_baseline/`,
+and `deltas/`. A small `Full prompt` or `Base prompt` badge appears in the lower-right corner.
+Delta plots show modified-minus-baseline cosine similarity, pairing on generator,
+model, base-prompt ID and seed. The y axis is pairs per bin (%); the annotations
+are Mean Δ, Median Δ and Positive Δ. Bins and axes are shared across categories
+within each model/mode. Full and base scores are kept separate.
+
+The saved full score is blank for `none`; for analysis only, its base score is
+reused because the baseline's full and base prompts are identical. Missing
+modifier scores are rejected. Rebuilding plots preserves the saved scores and
+does not modify scoring caches. Old boxplot files remain but are no longer generated.
+Use `--bins` and `--output-dir` to customize the rebuild.
+
+`evaluate_clip_correspondence.py` automatically saves these plots after scoring,
+unless `--no-plots` is set. Its `--rebuild-reports-only` also writes the shared
+`mean_scores.csv` and `mean_deltas.csv`, preserving the original per-image CSV
+and `summary.csv` format. `--histogram-bins` controls the bin count (default 30).
 
 ## Score distribution plots
 

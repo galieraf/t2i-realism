@@ -15,12 +15,22 @@ IMAGE_SCORE_COLUMNS = ["generator", "model", "image_path", "base_prompt_id", "se
 HPS_PROMPT_MODES = {"hps_full_prompt": "full_prompt", "hps_base_prompt": "base_prompt"}
 TEXT_PROMPT_MODES = {
     **HPS_PROMPT_MODES,
+    "clip_sim_full": "full_prompt", "clip_sim_base": "base_prompt",
     **{f"m3_{aspect}_{mode}": mode
        for aspect in ("quality", "correspondence", "authenticity")
        for mode in ("full_prompt", "base_prompt")},
 }
 REQUIRED = ["image_path", "prompt_id", "seed", "split", "base_prompt_id",
             "modifier_name", "modifier_text", "base_prompt", "prompt", "model"]
+
+
+def _add_prompt_mode_label(ax, metric):
+    """Use the same compact mode badge for CLIP, HPSv3 and M3 figures."""
+    mode = TEXT_PROMPT_MODES.get(metric)
+    if mode:
+        ax.text(0.98, 0.03, mode.replace("_", " ").capitalize(),
+                transform=ax.transAxes, ha="right", va="bottom", fontsize=9,
+                bbox=dict(facecolor="white", edgecolor="none", alpha=0.85))
 
 
 def load_metadata(project_root, generated_root, generators=None, splits=None,
@@ -208,12 +218,13 @@ def score_dataset(data, scorer, score_columns, output_dir, config, batch_size=16
     return result
 
 
-def save_reports(scored, score_columns, paired_score_columns, output_dir):
+def save_reports(scored, score_columns, paired_score_columns, output_dir, export_scores=True):
     """Save per-image scores and two summary tables pooled across all splits.
 
     A difference is always modified minus its own baseline, in the original score
     units. Each selected metric/prompt protocol gets its own difference statistics.
     Accept both the full scoring DataFrame and the compact saved per-image CSV.
+    Set export_scores=False to preserve an existing per-image CSV with extra metadata.
     """
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -271,7 +282,8 @@ def save_reports(scored, score_columns, paired_score_columns, output_dir):
         mean_deltas = pd.DataFrame(columns=group_keys + [
             "pair_count", "mean_delta", "median_delta", "std_delta", "win_rate", "tie_rate"])
 
-    data.to_csv(output_dir / "per_image_scores.csv", index=False)
+    if export_scores:
+        data.to_csv(output_dir / "per_image_scores.csv", index=False)
     means.to_csv(output_dir / "mean_scores.csv", index=False)
     mean_deltas.to_csv(output_dir / "mean_deltas.csv", index=False)
     return means, mean_deltas
@@ -357,6 +369,8 @@ def save_delta_distribution_plots(scored, score_columns, output_dir, bins=30, dp
             "stabilityai/stable-diffusion-3.5-medium": "Stable Diffusion 3.5 Medium",
         }.get(model, str(model).rsplit("/", 1)[-1])
         metric_title = {"aesthetic_score": "LAION aesthetic score",
+                        "clip_sim_full": "CLIP cosine similarity",
+                        "clip_sim_base": "CLIP cosine similarity",
                         "hps_full_prompt": "HPS v3 score",
                         "hps_base_prompt": "HPS v3 score"}.get(
             metric, str(metric).replace("_", " ").capitalize())
@@ -368,8 +382,6 @@ def save_delta_distribution_plots(scored, score_columns, output_dir, bins=30, dp
             FigureCanvasAgg(fig)
             ax = fig.subplots()
             title = str(category).replace("_", " ").capitalize()
-            if prompt_mode:
-                title += f" ({prompt_mode.replace('_', ' ').capitalize()})"
             ax.set_title(f"{model_title} — {title} vs no modifier")
             ax.stairs(percentages, edges, fill=True, alpha=0.55, color="#2874A6")
             ax.axvline(0, color="#333333", linewidth=1.2, label="No change")
@@ -383,6 +395,7 @@ def save_delta_distribution_plots(scored, score_columns, output_dir, bins=30, dp
             ax.yaxis.set_major_formatter(PercentFormatter(xmax=100))
             ax.grid(axis="y", alpha=0.2)
             ax.set_axisbelow(True)
+            _add_prompt_mode_label(ax, metric)
             ax.legend(loc="upper left", fontsize=9)
             ax.text(0.98, 0.97,
                     f"Mean Δ: {mean:+.3f}\nMedian Δ: {pairs.delta.median():+.3f}\n"
@@ -470,7 +483,7 @@ def save_distribution_plots(scored, score_columns, output_dir, bins=30, dpi=160,
             peaks = [values.max() for values, _ in histograms.values()]
             ymax = max(peaks) * 1.15
             folder = Path(output_dir) / "plots"
-            prompt_mode = HPS_PROMPT_MODES.get(metric) if standalone else None
+            prompt_mode = TEXT_PROMPT_MODES.get(metric) if standalone else None
             aspect = None
             if prompt_mode:
                 folder /= prompt_mode
@@ -479,7 +492,6 @@ def save_distribution_plots(scored, score_columns, output_dir, bins=30, dpi=160,
                     if str(metric).endswith("_" + mode):
                         prompt_mode = mode
                         aspect = str(metric)[3:-(len(mode) + 1)]
-                        folder /= mode
                         break
             for label, value in [("generator", generator), ("model", model), ("metric", metric)]:
                 folder /= f"{label}={quote(str(value), safe='')}"
@@ -493,6 +505,8 @@ def save_distribution_plots(scored, score_columns, output_dir, bins=30, dpi=160,
                     "stabilityai/stable-diffusion-3.5-medium": "Stable Diffusion 3.5 Medium",
                 }.get(model, str(model).rsplit("/", 1)[-1])
                 metric_title = {"aesthetic_score": "LAION aesthetic score",
+                                "clip_sim_full": "CLIP cosine similarity",
+                                "clip_sim_base": "CLIP cosine similarity",
                                 "fg_iaa_score": "FG-IAA score",
                                 "hps_full_prompt": "HPS v3 score",
                                 "hps_base_prompt": "HPS v3 score"}.get(
@@ -507,8 +521,6 @@ def save_distribution_plots(scored, score_columns, output_dir, bins=30, dpi=160,
                     fig = Figure(figsize=(7, 4.5), layout="constrained")
                     FigureCanvasAgg(fig)
                     ax = fig.subplots()
-                    if metric in TEXT_PROMPT_MODES:
-                        label += f" ({prompt_mode.replace('_', ' ').capitalize()})"
                     ax.set_title(f"{model_title} — {label}")
                     ax.set_xlabel(metric_title)
                     ax.set_ylabel("Images per bin (%)")
@@ -517,6 +529,7 @@ def save_distribution_plots(scored, score_columns, output_dir, bins=30, dpi=160,
                     ax.yaxis.set_major_formatter(PercentFormatter(xmax=100))
                     ax.grid(axis="y", alpha=0.2)
                     ax.set_axisbelow(True)
+                    _add_prompt_mode_label(ax, metric)
                     return fig, ax
 
                 def export_figure(fig, subfolder, name):
