@@ -12,6 +12,46 @@ import evaluate_m3_agiqa as cli
 
 
 class BatchTests(unittest.TestCase):
+    def test_rebuild_separate_mode_and_aspect_folders_without_rendering(self):
+        import rebuild_m3_agiqa_plots as rebuild
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for folder, mode in [("full_prompts", "full_prompt"), ("base_prompt", "base_prompt")]:
+                for aspect in cli.ASPECTS:
+                    output = root / folder / aspect
+                    output.mkdir(parents=True)
+                    pd.DataFrame([
+                        dict(generator="g", model="model", image_path=f"{modifier}.png",
+                             base_prompt_id=0, seed=1, modifier_name=modifier,
+                             **{f"m3_{aspect}_{mode}": 2 + (modifier != "none")})
+                        for modifier in ["none", "lighting"]
+                    ]).to_csv(output / "per_image_scores.csv", index=False)
+            with patch.object(rebuild, "save_distribution_plots", return_value=[]) as scores, \
+                    patch.object(rebuild, "save_delta_distribution_plots", return_value=[]) as deltas, \
+                    patch.object(sys, "argv", ["rebuild", "--output-dir", tmp]):
+                rebuild.main()
+                self.assertEqual(scores.call_count, 6)
+                self.assertEqual(deltas.call_count, 6)
+                for call in deltas.call_args_list:
+                    self.assertEqual(len(call.args[1]), 1)
+                    mode = "full_prompt" if call.args[2].parent.name == "full_prompts" else "base_prompt"
+                    self.assertTrue(call.args[1][0].endswith(mode))
+            (root / "base_prompt/quality/per_image_scores.csv").unlink()
+            with patch.object(rebuild, "save_distribution_plots") as scores, \
+                    patch.object(sys, "argv", ["rebuild", "--output-dir", tmp]), \
+                    self.assertRaisesRegex(ValueError, "Missing requested M3 prompt modes"):
+                rebuild.main()
+            scores.assert_not_called()
+            with patch.object(rebuild, "save_distribution_plots", return_value=[]) as scores, \
+                    patch.object(rebuild, "save_delta_distribution_plots", return_value=[]) as deltas, \
+                    patch.object(sys, "argv", ["rebuild", "--output-dir", tmp,
+                                               "--prompt-modes", "full_prompt"]):
+                rebuild.main()
+                self.assertEqual(scores.call_count, 3)
+                self.assertEqual(deltas.call_count, 3)
+            self.assertFalse(list(root.rglob("*.png")))
+            self.assertFalse(list(root.rglob("*.pdf")))
+
     def test_all_aspects_and_prompt_modes_dispatch_without_plotting(self):
         import rebuild_m3_agiqa_plots as rebuild
         from image_scoring_utils import paired_score_deltas, TEXT_PROMPT_MODES
@@ -48,7 +88,7 @@ class BatchTests(unittest.TestCase):
                 Path(tmp) / "per_image_scores.csv", index=False)
             with patch.object(rebuild, "save_distribution_plots") as scores, \
                     patch.object(sys, "argv", ["rebuild", "--output-dir", tmp]), \
-                    self.assertRaisesRegex(ValueError, "missing requested M3 prompt modes"):
+                    self.assertRaisesRegex(ValueError, "Missing requested M3 prompt modes"):
                 rebuild.main()
             scores.assert_not_called()
             self.assertFalse(list(Path(tmp).rglob("*.png")))
@@ -88,7 +128,7 @@ class BatchTests(unittest.TestCase):
                     previous_calls = len(calls)
                     cli.run(args)
                     self.assertEqual(len(calls), previous_calls)
-                output = root / "outputs/image_scores/m3_agiqa_jobs" / aspect
+                output = root / "outputs/image_scores/m3_agiqa_jobs/full_prompts" / aspect
                 self.assertEqual({p.name for p in output.glob("*.csv")},
                                  {"per_image_scores.csv", "mean_scores.csv", "mean_deltas.csv"})
                 scores = pd.read_csv(output / "per_image_scores.csv")

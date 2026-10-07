@@ -32,7 +32,7 @@ def parse_args(argv=None):
     parser.add_argument("--generators", nargs="+")
     parser.add_argument("--max-base-prompts", type=positive_int)
     parser.add_argument("--output-dir", type=Path,
-                        help="Default: m3_agiqa_jobs/<aspects> for full_prompt; "
+                        help="Default: m3_agiqa_jobs/full_prompts/<aspects> for full_prompt; "
                              "m3_agiqa_jobs/<prompt modes>/<aspects> for other modes")
     parser.add_argument("--cache-dir", type=Path)
     parser.add_argument("--m3-repo", type=Path)
@@ -124,7 +124,9 @@ def run(args):
     PROMPT_MODES = args.prompt_modes
     SCORE_COLUMNS = metric_columns(ASPECTS, PROMPT_MODES)
     default_output = Path("outputs/image_scores/m3_agiqa_jobs")
-    if PROMPT_MODES != ["full_prompt"]:
+    if PROMPT_MODES == ["full_prompt"]:
+        default_output /= "full_prompts"
+    else:
         default_output /= "_".join(PROMPT_MODES)
     default_output /= "_".join(ASPECTS)
     OUTPUT_DIR = rooted(args.output_dir or default_output)
