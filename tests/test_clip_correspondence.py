@@ -3,14 +3,17 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import pandas as pd
 import torch
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from evaluate_clip_correspondence import CorrespondenceScorer, save_reports, tokenize_texts
-from image_scoring_utils import score_dataset
+from evaluate_clip_correspondence import (
+    CorrespondenceScorer, save_reports, tokenize_texts, paired_report_scores, SCORE_COLUMNS,
+)
+from image_scoring_utils import score_dataset, paired_score_deltas
 
 
 class FakeModel:
@@ -32,7 +35,8 @@ class ClipTests(unittest.TestCase):
             Image.new("RGB", (8, 8)).save(image)
             data = pd.DataFrame([
                 dict(generator="g", model="m", modifier_name=modifier, base_prompt="base",
-                     prompt=prompt, sample_key=modifier, resolved_image_path=str(image))
+                     prompt=prompt, sample_key=modifier, resolved_image_path=str(image),
+                     image_path=f"{modifier}.png", base_prompt_id=0, seed=1)
                 for modifier, prompt in [("none", "base"), ("lighting", "full")]
             ])
             seen = []
@@ -57,12 +61,40 @@ class ClipTests(unittest.TestCase):
             self.assertAlmostEqual(scored.loc[0, "clip_sim_base"], 0.6)
             self.assertTrue(pd.isna(scored.loc[0, "clip_sim_full"]))
             self.assertAlmostEqual(scored.loc[1, "clip_sim_full"], 0.8)
-            summary = save_reports(scored, root)
+            with patch("image_scoring_utils.save_distribution_plots", return_value=[]) as scores, \
+                    patch("image_scoring_utils.save_delta_distribution_plots", return_value=[]) as deltas:
+                summary = save_reports(scored, root)
+                self.assertEqual(scores.call_args.args[1], SCORE_COLUMNS)
+                self.assertEqual(deltas.call_args.args[1], SCORE_COLUMNS)
             baseline = summary.loc[summary.modifier_name.eq("none")].iloc[0]
             self.assertEqual(baseline.full_count, 0)
             self.assertTrue(pd.isna(baseline.clip_sim_full_mean))
-            self.assertEqual(len(list(root.rglob("*_boxplot.png"))), 2)
-            self.assertEqual(len(list(root.rglob("*_boxplot.pdf"))), 2)
+            paired = paired_report_scores(scored)
+            self.assertAlmostEqual(paired.loc[0, "clip_sim_full"], 0.6)
+            differences = paired_score_deltas(paired, SCORE_COLUMNS).set_index("metric")
+            self.assertAlmostEqual(differences.loc["clip_sim_base", "delta"], 0)
+            self.assertAlmostEqual(differences.loc["clip_sim_full", "delta"], 0.2, places=6)
+            self.assertTrue(pd.isna(scored.loc[0, "clip_sim_full"]))
+            self.assertTrue((root / "mean_deltas.csv").exists())
+            self.assertFalse(list((root / "plots").rglob("*.png")))
+            self.assertFalse(list((root / "plots").rglob("*.pdf")))
+
+    def test_missing_modifier_score_is_rejected_and_csv_preserved(self):
+        data = pd.DataFrame([
+            dict(generator="g", model="m", image_path=f"{modifier}.png",
+                 base_prompt_id=0, seed=1, modifier_name=modifier,
+                 clip_sim_base=0.6, clip_sim_full=full)
+            for modifier, full in [("none", ""), ("lighting", "")]
+        ])
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            original = out / "per_image_scores.csv"
+            data.to_csv(original, index=False)
+            before = original.read_bytes()
+            with self.assertRaisesRegex(ValueError, "Nonfinite"):
+                save_reports(data.assign(clip_sim_full=float("nan")), out, plots=False)
+            self.assertEqual(original.read_bytes(), before)
+
 
     def test_overlong_text_is_not_truncated(self):
         import clip

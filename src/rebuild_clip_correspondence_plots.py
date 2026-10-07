@@ -1,0 +1,31 @@
+#!/usr/bin/env python3
+"""Rebuild CLIP score and paired-delta histograms from saved scores; no inference."""
+import argparse
+from pathlib import Path
+
+import pandas as pd
+
+from evaluate_clip_correspondence import SCORE_COLUMNS, paired_report_scores, positive_int
+from image_scoring_utils import save_distribution_plots, save_delta_distribution_plots
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output-dir", type=Path,
+                        default=Path(__file__).resolve().parents[1] /
+                        "outputs/image_scores/clip_correspondence")
+    parser.add_argument("--bins", type=positive_int, default=30)
+    parser.add_argument("--dpi", type=positive_int, default=300)
+    args = parser.parse_args()
+    scored = pd.read_csv(args.output_dir / "per_image_scores.csv", keep_default_na=False)
+    paired = paired_report_scores(scored)
+    paths = save_distribution_plots(
+        paired, SCORE_COLUMNS, args.output_dir, bins=args.bins, dpi=args.dpi, standalone=True)
+    deltas = save_delta_distribution_plots(
+        paired, SCORE_COLUMNS, args.output_dir, bins=args.bins, dpi=args.dpi)
+    print(f"Saved {len(paths)} score distributions and {len(deltas)} delta distributions "
+          f"in PNG and PDF under {args.output_dir / 'plots'}")
+
+
+if __name__ == "__main__":
+    main()

@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 from pathlib import Path
 
 
@@ -29,6 +28,7 @@ def parse_args(argv=None):
     parser.add_argument("--dry-run", action="store_true", help="Check metadata, images and token lengths only")
     parser.add_argument("--rebuild-reports-only", action="store_true")
     parser.add_argument("--no-plots", action="store_true")
+    parser.add_argument("--histogram-bins", type=positive_int, default=30)
     return parser.parse_args(argv)
 
 
@@ -83,7 +83,26 @@ class CorrespondenceScorer:
         return values
 
 
-def save_reports(scored, output_dir, plots=True):
+SCORE_COLUMNS = ["clip_sim_full", "clip_sim_base"]
+
+
+def paired_report_scores(scored):
+    """Reuse base similarity for missing full baseline scores: the text is identical.
+
+    The original saved CSV and legacy summary keep their original schema/values.
+    Missing modifier scores are never filled.
+    """
+    import pandas as pd
+
+    data = scored.copy()
+    for column in SCORE_COLUMNS:
+        data[column] = pd.to_numeric(data[column].replace("", float("nan")), errors="raise")
+    baseline = data.modifier_name.eq("none") & data.clip_sim_full.isna()
+    data.loc[baseline, "clip_sim_full"] = data.loc[baseline, "clip_sim_base"]
+    return data
+
+
+def save_reports(scored, output_dir, plots=True, bins=30, dpi=300):
     import pandas as pd
 
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -96,48 +115,19 @@ def save_reports(scored, output_dir, plots=True):
         clip_sim_full_std=("clip_sim_full", "std"),
     )
     summary.to_csv(output_dir / "summary.csv", index=False)
+    from image_scoring_utils import (
+        save_reports as save_paired_reports,
+        save_distribution_plots, save_delta_distribution_plots,
+    )
+    paired = paired_report_scores(scored)
+    save_paired_reports(paired, SCORE_COLUMNS, SCORE_COLUMNS, output_dir, export_scores=False)
     if plots:
-        import matplotlib
-        matplotlib.use("Agg")
-        import matplotlib.pyplot as plt
-
-        groups = list(scored.groupby(["generator", "model"], sort=True))
-        model_titles = {
-            "black-forest-labs/FLUX.2-klein-9B": "FLUX.2 klein 9B",
-            "CompVis/stable-diffusion-v1-4": "Stable Diffusion 1.4",
-            "stabilityai/stable-diffusion-3.5-medium": "Stable Diffusion 3.5 Medium",
-        }
-        modifiers = sorted(set(scored.modifier_name) - {"none"})
-        for metric, labels in [("clip_sim_base", ["none", *modifiers]),
-                               ("clip_sim_full", modifiers)]:
-            valid = pd.to_numeric(scored[metric], errors="raise").dropna()
-            if valid.empty:
-                continue
-            # Keep a common scale across the separate figures for this metric.
-            margin = max(float(valid.max() - valid.min()) * 0.05, 0.01)
-            limits = (float(valid.min()) - margin, float(valid.max()) + margin)
-            for (generator, model), frame in groups:
-                if frame[metric].dropna().empty:
-                    continue
-                fig, ax = plt.subplots(figsize=(8, 5))
-                for position, modifier in enumerate(labels, 1):
-                    values = frame.loc[frame.modifier_name.eq(modifier), metric].dropna()
-                    if not values.empty:
-                        ax.boxplot([values.to_numpy()], positions=[position], widths=0.6)
-                display_labels = [label.replace("_", " ").capitalize() for label in labels]
-                ax.set_xticks(range(1, len(labels) + 1), display_labels, rotation=30, ha="right")
-                ax.set_title(model_titles.get(model, model.rsplit("/", 1)[-1]))
-                ax.set_ylabel("Cosine similarity")
-                ax.set_ylim(*limits)
-                ax.grid(axis="y", alpha=0.25)
-                fig.tight_layout()
-                model_slug = re.sub(r"[^A-Za-z0-9_.-]+", "_", model)
-                figure_dir = output_dir / "plots" / generator
-                figure_dir.mkdir(parents=True, exist_ok=True)
-                stem = figure_dir / f"{model_slug}_{metric}_boxplot"
-                fig.savefig(str(stem) + ".png", dpi=300, bbox_inches="tight")
-                fig.savefig(str(stem) + ".pdf", bbox_inches="tight")
-                plt.close(fig)
+        paths = save_distribution_plots(
+            paired, SCORE_COLUMNS, output_dir, bins=bins, dpi=dpi, standalone=True)
+        deltas = save_delta_distribution_plots(
+            paired, SCORE_COLUMNS, output_dir, bins=bins, dpi=dpi)
+        print(f"Saved {len(paths)} score distributions and {len(deltas)} delta distributions "
+              f"in PNG and PDF under {output_dir / 'plots'}")
     return summary
 
 
@@ -156,7 +146,7 @@ def run(args):
         scored = pd.read_csv(output / "per_image_scores.csv", keep_default_na=False)
         for column in ["clip_sim_base", "clip_sim_full"]:
             scored[column] = pd.to_numeric(scored[column].replace("", float("nan")), errors="raise")
-        print(save_reports(scored, output, not args.no_plots).to_string(index=False))
+        print(save_reports(scored, output, not args.no_plots, bins=args.histogram_bins).to_string(index=False))
         return
 
     data = load_metadata(root, rooted(args.generated_root), args.generators,
@@ -216,7 +206,7 @@ def run(args):
                "split", "modifier_name", "base_prompt", "prompt", "clip_sim_base", "clip_sim_full"]
     scored[columns].to_csv(output / "per_image_scores.csv", index=False)
     (output / "run_config.json").write_text(json.dumps(config, indent=2) + "\n")
-    print(save_reports(scored, output, not args.no_plots).to_string(index=False))
+    print(save_reports(scored, output, not args.no_plots, bins=args.histogram_bins).to_string(index=False))
     print(f"Finished: {output}")
 
 
