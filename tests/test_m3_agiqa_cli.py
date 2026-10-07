@@ -12,6 +12,48 @@ import evaluate_m3_agiqa as cli
 
 
 class BatchTests(unittest.TestCase):
+    def test_all_aspects_and_prompt_modes_dispatch_without_plotting(self):
+        import rebuild_m3_agiqa_plots as rebuild
+        from image_scoring_utils import paired_score_deltas, TEXT_PROMPT_MODES
+        columns = cli.metric_columns(cli.ASPECTS, ["full_prompt", "base_prompt"])
+        data = pd.DataFrame([
+            dict(generator="g", model="model", image_path=f"{modifier}.png",
+                 base_prompt_id=0, seed=1, modifier_name=modifier,
+                 **{column: 2.0 + (0 if modifier == "none" else
+                                  (1 if column.endswith("full_prompt") else -1))
+                    for column in columns})
+            for modifier in ("none", "lighting")
+        ])
+        paired = paired_score_deltas(data, columns)
+        self.assertEqual(len(paired), 6)
+        for row in paired.itertuples():
+            self.assertEqual(row.delta, 1 if row.metric.endswith("full_prompt") else -1)
+            self.assertIn(TEXT_PROMPT_MODES[row.metric], ["full_prompt", "base_prompt"])
+        with tempfile.TemporaryDirectory() as tmp:
+            data.to_csv(Path(tmp) / "per_image_scores.csv", index=False)
+            with patch.object(rebuild, "save_distribution_plots", return_value=[]) as scores, \
+                    patch.object(rebuild, "save_delta_distribution_plots", return_value=[]) as deltas, \
+                    patch.object(sys, "argv", ["rebuild", "--output-dir", tmp]):
+                rebuild.main()
+                self.assertEqual(scores.call_args.args[1], columns)
+                self.assertEqual(deltas.call_args.args[1], columns)
+            args = cli.parse_args(["--output-dir", tmp, "--prompt-modes", "full_prompt",
+                                   "base_prompt", "--rebuild-reports-only"])
+            with patch("image_scoring_utils.save_distribution_plots", return_value=[]) as scores, \
+                    patch("image_scoring_utils.save_delta_distribution_plots", return_value=[]) as deltas:
+                cli.run(args)
+                self.assertEqual(scores.call_args.args[1], columns)
+                self.assertEqual(deltas.call_args.args[1], columns)
+            data.drop(columns="m3_quality_base_prompt").to_csv(
+                Path(tmp) / "per_image_scores.csv", index=False)
+            with patch.object(rebuild, "save_distribution_plots") as scores, \
+                    patch.object(sys, "argv", ["rebuild", "--output-dir", tmp]), \
+                    self.assertRaisesRegex(ValueError, "missing requested M3 prompt modes"):
+                rebuild.main()
+            scores.assert_not_called()
+            self.assertFalse(list(Path(tmp).rglob("*.png")))
+            self.assertFalse(list(Path(tmp).rglob("*.pdf")))
+
     def test_independent_aspects_resume_and_rebuild_without_models(self):
         data = pd.DataFrame([
             dict(generator="g", model="model", image_path=f"{modifier}.png",

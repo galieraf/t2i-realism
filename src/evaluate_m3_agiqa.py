@@ -110,7 +110,10 @@ def prepare_source(M3_REPO, OFFLINE):
 
 
 def run(args):
-    from image_scoring_utils import file_sha256, load_metadata, save_reports, save_distribution_plots
+    from image_scoring_utils import (
+        file_sha256, load_metadata, save_reports, save_distribution_plots,
+        save_delta_distribution_plots,
+    )
 
     PROJECT_ROOT = args.project_root.expanduser().resolve()
     def rooted(path):
@@ -178,6 +181,9 @@ def run(args):
             paths = save_distribution_plots(scored, SCORE_COLUMNS, OUTPUT_DIR,
                                             bins=args.histogram_bins, dpi=300, standalone=True)
             print(f"Saved {len(paths)} distribution plots under {OUTPUT_DIR / 'plots'}")
+            delta_paths = save_delta_distribution_plots(
+                scored, SCORE_COLUMNS, OUTPUT_DIR, bins=args.histogram_bins, dpi=300)
+            print(f"Saved {len(delta_paths)} paired delta plots in prompt-mode subfolders")
         print("Finished:", OUTPUT_DIR, flush=True)
 
 
