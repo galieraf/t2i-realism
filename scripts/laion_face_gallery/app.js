@@ -2,18 +2,93 @@
 
 const $ = (id) => document.getElementById(id);
 const svgNS = "http://www.w3.org/2000/svg";
-const labels = { all: "Все фотографии", unreviewed: "Без решения", keep: "Подходят", exclude: "Не подходят", later: "На потом" };
-const singular = { unreviewed: "Без решения", keep: "✓ Подходит", exclude: "✕ Не подходит", later: "На потом" };
+const statuses = ["all", "unreviewed", "keep", "exclude", "later"];
+const statusLabel = (status) => t(`status_${status}`);
+const decisionLabel = (decision) => t(`decision_${decision}`);
 const pageSize = 48;
-const format = (value) => new Intl.NumberFormat("ru-RU").format(value);
-const percent = (value) => `${(value * 100).toFixed(1)}%`;
+const locale = () => state.language === "en" ? "en-US" : "ru-RU";
+const format = (value) => new Intl.NumberFormat(locale()).format(value);
+const percent = (value) => `${new Intl.NumberFormat(locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(value * 100)}%`;
 const copyReview = (review) => ({ ...review, tags: [...review.tags] });
 const state = {
   items: [], byId: new Map(), filtered: [], status: "all", page: 0, token: "", goal: 1000,
   snapshot: [], index: -1, detail: null, detailRequest: 0, loadingDetail: false,
   showBoxes: true, zoom: false, busy: false, imageReady: false, history: [], saveQueue: Promise.resolve(),
   draftTimer: null, toastTimer: null, error: false, thumbnails: true,
+  language: "ru", loaded: false, saveStatus: "loading", noteStatus: "", toastMessage: null, detailFailed: false, loadError: null,
 };
+
+function t(key, values = {}) {
+  const template = messages[key] && messages[key][state.language];
+  if (template === undefined) throw new Error(`Missing interface translation: ${key}`);
+  return template.replace(/\{(\w+)\}/g, (match, name) => values[name] === undefined ? match : String(values[name]));
+}
+
+function localizedError(key, values = {}) {
+  const error = new Error(t(key, values));
+  error.translationKey = key;
+  error.translationValues = values;
+  return error;
+}
+
+function setSaveStatus(key, error = false) {
+  state.saveStatus = key;
+  state.error = error;
+  $("save-status").textContent = t(key);
+  $("save-status").classList.toggle("error", error);
+}
+
+function setNoteStatus(key) {
+  state.noteStatus = key;
+  $("note-status").textContent = key ? t(key) : "";
+}
+
+function renderViewerLabels() {
+  const item = currentItem();
+  if (!item || !$("viewer").open) return;
+  $("viewer-counter").textContent = t("viewer_count", { index: format(state.index + 1), total: format(state.snapshot.length) });
+  $("viewer-image").alt = item.caption || t("photo_alt", { id: item.sample_id });
+  $("detail-caption").textContent = item.caption || t("missing_caption");
+  $("detail-faces").textContent = format(item.face_count);
+  $("detail-area").textContent = percent(item.max_face_area_ratio);
+  refreshReviewBadge();
+  setNoteStatus(state.noteStatus);
+  if (state.detail) {
+    const confidences = state.detail.faces.map((face) => face.confidence).filter(Number.isFinite);
+    $("detail-confidence").textContent = confidences.length ? `${Math.round(Math.min(...confidences) * 100)}–${Math.round(Math.max(...confidences) * 100)}%` : t("no_data");
+  } else {
+    $("raw-metadata").textContent = t(state.detailFailed ? "metadata_failed" : "loading");
+  }
+}
+
+function setLanguage(language) {
+  state.language = language === "en" ? "en" : "ru";
+  savePref("language", state.language);
+  document.documentElement.lang = state.language;
+  document.title = t("title");
+  $("language").value = state.language;
+  $("viewer-language").value = state.language;
+  document.querySelectorAll("[data-i18n]").forEach((node) => { node.textContent = t(node.dataset.i18n); });
+  ["placeholder", "title", "aria-label"].forEach((attr) => {
+    document.querySelectorAll(`[data-i18n-${attr}]`).forEach((node) => { node.setAttribute(attr, t(node.getAttribute(`data-i18n-${attr}`))); });
+  });
+  setSaveStatus(state.saveStatus, state.error);
+  if (state.loaded) renderCollection();
+  if (state.loadError) renderLoadError();
+  renderViewerLabels();
+  updateQuickTags();
+  if (state.toastMessage && !$("toast").hidden) $("toast").textContent = typeof state.toastMessage === "string" ? state.toastMessage : t(state.toastMessage.key, state.toastMessage.values);
+}
+
+function renderLoadError() {
+  $("collection-subtitle").textContent = t("unavailable_collection");
+  $("error-banner").hidden = false;
+  const error = state.loadError;
+  $("error-banner").textContent = error.translationKey ? t(error.translationKey, error.translationValues) : error.message || t("connection_failed");
+  const retry = element("button", "button", t("retry"));
+  retry.addEventListener("click", () => location.reload());
+  $("error-banner").append(retry);
+}
 
 function pref(key, fallback) {
   try { const value = localStorage.getItem(`laion-review:${key}`); return value === null ? fallback : JSON.parse(value); }
@@ -36,11 +111,13 @@ function photoUrl(id, thumbnail = false) { return `/media/${encodeURIComponent(i
 function editable(target) { return target && (target.closest("input, textarea, select") || target.isContentEditable); }
 
 async function api(url, options = {}) {
-  const response = await fetch(url, { cache: "no-store", ...options });
+  let response;
+  try { response = await fetch(url, { cache: "no-store", ...options }); }
+  catch (_) { throw localizedError("connection_failed"); }
   let body;
-  try { body = await response.json(); } catch (_) { throw new Error("Сервер вернул неожиданный ответ. Проверьте, запущена ли галерея."); }
+  try { body = await response.json(); } catch (_) { throw localizedError("unexpected_response"); }
   if (!response.ok) {
-    const error = new Error(body.error || `Ошибка сервера ${response.status}`);
+    const error = messages[body.error_code] ? localizedError(body.error_code) : new Error(body.error || t("server_error", { status: response.status }));
     error.body = body;
     error.status = response.status;
     throw error;
@@ -52,7 +129,8 @@ function toast(message, error = false) {
   // A modal dialog is in the browser's top layer, so move the toast into it while reviewing.
   const node = $("toast");
   if ($("viewer").open) $("viewer").append(node); else document.body.append(node);
-  node.textContent = message;
+  state.toastMessage = message;
+  node.textContent = typeof message === "string" ? message : t(message.key, message.values);
   node.classList.toggle("error", error);
   node.hidden = false;
   clearTimeout(state.toastTimer);
@@ -61,9 +139,8 @@ function toast(message, error = false) {
 
 function report(error) {
   state.error = true;
-  $("save-status").textContent = "Не сохранено";
-  $("save-status").classList.add("error");
-  toast(error.message || "Нет связи с сервером. Решение не сохранено — повторите попытку.", true);
+  setSaveStatus("not_saved", true);
+  toast(error.translationKey ? { key: error.translationKey, values: error.translationValues } : error.message || { key: "connection_failed" }, true);
 }
 
 function updateCounts() {
@@ -71,11 +148,11 @@ function updateCounts() {
   state.items.forEach((item) => { counts[item.review.decision] += 1; });
   Object.entries(counts).forEach(([key, value]) => { $(`count-${key}`).textContent = format(value); });
   $("goal-text").textContent = `${format(counts.keep)} / ${format(state.goal)}`;
-  $("goal-label").textContent = counts.keep >= state.goal ? "Цель достигнута ✓" : "подходящих фото";
+  $("goal-label").textContent = t(counts.keep >= state.goal ? "goal_reached" : "goal_label");
   $("goal-progress").max = state.goal;
   $("goal-progress").value = Math.min(counts.keep, state.goal);
   $("start-review").disabled = state.filtered.length === 0;
-  $("start-review").textContent = `${counts.unreviewed < counts.all ? "Продолжить просмотр" : "Начать просмотр"} →`;
+  $("start-review").textContent = `${t(counts.unreviewed < counts.all ? "continue_review" : "start_review")} →`;
   $("undo-button").disabled = state.history.length === 0 || state.busy;
 }
 
@@ -130,7 +207,7 @@ function buildCard(item) {
   card.dataset.id = item.sample_id;
   const open = element("button", "photo-open");
   open.type = "button";
-  open.setAttribute("aria-label", `Открыть фото ${item.sample_id}: ${item.caption.slice(0, 120)}`);
+  open.setAttribute("aria-label", t("photo_label", { id: item.sample_id, caption: item.caption.slice(0, 120) }));
   const stage = element("div", "thumbnail-stage");
   const frame = element("div", "thumbnail-frame");
   const image = element("img");
@@ -139,7 +216,7 @@ function buildCard(item) {
   image.alt = "";
   image.src = photoUrl(item.sample_id, true);
   image.addEventListener("error", () => {
-    frame.replaceChildren(element("span", "broken-thumbnail", "Фото недоступно"));
+    frame.replaceChildren(element("span", "broken-thumbnail", t("unavailable_photo")));
   }, { once: true });
   const overlay = document.createElementNS(svgNS, "svg");
   overlay.classList.add("face-overlay");
@@ -148,25 +225,25 @@ function buildCard(item) {
   drawBoxes(overlay, item.boxes || [], item.width, item.height);
   frame.append(image, overlay);
   stage.append(frame, element("span", "thumbnail-number", `#${format(item.order + 1)}`));
-  if (item.review.decision !== "unreviewed") stage.append(element("span", `thumbnail-badge decision-badge ${item.review.decision}`, singular[item.review.decision]));
+  if (item.review.decision !== "unreviewed") stage.append(element("span", `thumbnail-badge decision-badge ${item.review.decision}`, decisionLabel(item.review.decision)));
   const info = element("div", "card-info");
-  info.append(element("p", "card-caption", item.caption || "Без описания"));
+  info.append(element("p", "card-caption", item.caption || t("no_caption")));
   const metadata = element("div", "card-metadata");
-  metadata.append(element("span", "", `${item.width} × ${item.height}`), element("span", "", `Лиц: ${item.face_count}`), element("span", "", percent(item.max_face_area_ratio)));
+  metadata.append(element("span", "", `${item.width} × ${item.height}`), element("span", "", t("card_faces", { count: format(item.face_count) })), element("span", "", percent(item.max_face_area_ratio)));
   info.append(metadata);
   if (item.review.tags.length) info.append(element("p", "card-tags", item.review.tags.map((tag) => `#${tag}`).join(" ")));
   open.append(stage, info);
   open.addEventListener("click", () => openViewer(state.filtered.map((row) => row.sample_id), item.sample_id));
   const actions = element("div", "card-actions");
-  [["keep", "✓ Подходит", "keep-action"], ["exclude", "✕ Нет", "exclude-action"], ["later", "…", "later-action"]].forEach(([decision, text, cls]) => {
+  [["keep", decisionLabel("keep"), "keep-action"], ["exclude", t("card_reject"), "exclude-action"], ["later", "…", "later-action"]].forEach(([decision, text, cls]) => {
     const button = element("button", `${cls}${item.review.decision === decision ? " selected" : ""}`, text);
     button.type = "button";
-    button.title = decision === "later" ? "Отложить на потом" : singular[decision];
+    button.title = decision === "later" ? t("defer_title") : decisionLabel(decision);
     button.setAttribute("aria-pressed", String(item.review.decision === decision));
     button.addEventListener("click", () => {
       button.disabled = true;
       saveReview(item, { decision: item.review.decision === decision ? "unreviewed" : decision })
-        .then(() => { renderCollection(); toast("Решение сохранено"); })
+        .then(() => { renderCollection(); toast({ key: "saved" }); })
         .catch(report).finally(() => { button.disabled = false; });
     });
     actions.append(button);
@@ -182,13 +259,13 @@ function renderCollection() {
     button.classList.toggle("active", button.dataset.status === state.status);
     button.setAttribute("aria-current", button.dataset.status === state.status ? "true" : "false");
   });
-  $("collection-title").textContent = labels[state.status];
-  $("collection-subtitle").textContent = `${format(state.filtered.length)} фото в выборке · ${format(state.items.length)} в коллекции`;
+  $("collection-title").textContent = statusLabel(state.status);
+  $("collection-subtitle").textContent = t("collection_count", { filtered: format(state.filtered.length), total: format(state.items.length) });
   const start = state.page * pageSize;
   $("grid").replaceChildren(...state.filtered.slice(start, start + pageSize).map(buildCard));
   $("empty-state").hidden = state.filtered.length > 0;
   $("pagination").hidden = state.filtered.length === 0;
-  $("page-info").textContent = `${format(start + 1)}–${format(Math.min(start + pageSize, state.filtered.length))} из ${format(state.filtered.length)}`;
+  $("page-info").textContent = t("page_range", { start: format(start + 1), end: format(Math.min(start + pageSize, state.filtered.length)), total: format(state.filtered.length) });
   $("page-number").textContent = `${state.page + 1} / ${Math.max(1, Math.ceil(state.filtered.length / pageSize))}`;
   $("prev-page").disabled = state.page === 0;
   $("next-page").disabled = start + pageSize >= state.filtered.length;
@@ -213,7 +290,7 @@ function resetFilters() {
 function saveReview(item, changes, recordHistory = true) {
   const task = state.saveQueue.then(async () => {
     const before = copyReview(item.review);
-    $("save-status").textContent = "Сохраняем…";
+    setSaveStatus("saving");
     try {
       const body = await api("/api/review", { method: "POST", headers: { "Content-Type": "application/json", "X-Gallery-Token": state.token },
         body: JSON.stringify({ sample_id: item.sample_id, expected_revision: item.review.revision, ...changes }) });
@@ -221,8 +298,7 @@ function saveReview(item, changes, recordHistory = true) {
       if (recordHistory) state.history.push({ id: item.sample_id, before, after: copyReview(item.review) });
       if (state.history.length > 200) state.history.shift();
       state.error = false;
-      $("save-status").textContent = "Все изменения сохранены";
-      $("save-status").classList.remove("error");
+      setSaveStatus("all_saved");
       updateCounts();
       if (currentItem() && currentItem().sample_id === item.sample_id) refreshReviewBadge();
       return body.review;
@@ -253,7 +329,7 @@ function refreshReviewBadge() {
   const item = currentItem();
   if (!item) return;
   $("detail-status").className = `decision-badge ${item.review.decision}`;
-  $("detail-status").textContent = singular[item.review.decision];
+  $("detail-status").textContent = decisionLabel(item.review.decision);
   ["keep-button", "reject-button", "later-button", "clear-button"].forEach((id, i) => {
     $(id).setAttribute("aria-pressed", String(item.review.decision === ["keep", "exclude", "later", "unreviewed"][i]));
   });
@@ -276,15 +352,17 @@ function fitImage() {
 
 function updateQuickTags() {
   const tags = parseTags();
-  document.querySelectorAll("#quick-tags button").forEach((button) => { button.classList.toggle("selected", tags.includes(button.dataset.tag)); });
+  document.querySelectorAll("#quick-tags button").forEach((button) => { button.classList.toggle("selected", tagAliases(button).some((tag) => tags.includes(tag))); });
 }
+
+function tagAliases(button) { return Object.values(messages[button.dataset.tagKey]); }
 
 function parseTags() { return [...new Set($("tags").value.split(",").map((tag) => tag.trim()).filter(Boolean))]; }
 
 function loadDraft(item) {
   $("note").value = item.review.note;
   $("tags").value = item.review.tags.join(", ");
-  $("note-status").textContent = item.review.updated_at ? "Сохранено" : "";
+  setNoteStatus(item.review.updated_at ? "note_saved" : "");
   updateQuickTags();
 }
 
@@ -300,18 +378,18 @@ async function saveDraft() {
   if (!item || state.loadingDetail) return;
   const changes = draftChanges(item);
   if (!changes) return;
-  $("note-status").textContent = "Сохраняем…";
+  setNoteStatus("saving");
   try {
     await saveReview(item, changes);
-    if (currentItem() && currentItem().sample_id === item.sample_id) $("note-status").textContent = "Сохранено";
+    if (currentItem() && currentItem().sample_id === item.sample_id) setNoteStatus("note_saved");
   } catch (error) {
-    $("note-status").textContent = "Не сохранено — повторите";
+    setNoteStatus("note_failed");
     throw error;
   }
 }
 
 function markDraft() {
-  $("note-status").textContent = "Есть изменения…";
+  setNoteStatus("note_dirty");
   updateQuickTags();
   clearTimeout(state.draftTimer);
   state.draftTimer = setTimeout(() => { saveDraft().catch(report); }, 900);
@@ -322,27 +400,28 @@ async function showPhoto(index) {
   clearTimeout(state.draftTimer);
   state.index = index;
   state.detail = null;
+  state.detailFailed = false;
   state.loadingDetail = true;
   state.imageReady = false;
   state.zoom = false;
   const item = currentItem();
   savePref("last-id", item.sample_id);
-  $("viewer-counter").textContent = `${format(index + 1)} / ${format(state.snapshot.length)} фото`;
+  $("viewer-counter").textContent = t("viewer_count", { index: format(index + 1), total: format(state.snapshot.length) });
   $("zoom-toggle").setAttribute("aria-pressed", "false");
   $("image-error").hidden = true;
-  $("viewer-image").alt = item.caption || `Фото ${item.sample_id}`;
+  $("viewer-image").alt = item.caption || t("photo_alt", { id: item.sample_id });
   $("viewer-image").src = photoUrl(item.sample_id);
   $("face-overlay").style.display = state.showBoxes ? "" : "none";
   drawBoxes($("face-overlay"), item.boxes || [], item.width, item.height);
   $("image-dimensions").textContent = `${item.width} × ${item.height} px`;
   $("original-link").href = photoUrl(item.sample_id);
   $("detail-id").textContent = `ID ${item.sample_id}`;
-  $("detail-caption").textContent = item.caption || "Описание отсутствует";
+  $("detail-caption").textContent = item.caption || t("missing_caption");
   $("detail-resolution").textContent = `${item.width} × ${item.height}`;
   $("detail-faces").textContent = format(item.face_count);
   $("detail-area").textContent = percent(item.max_face_area_ratio);
   $("detail-confidence").textContent = "…";
-  $("raw-metadata").textContent = "Загружаем…";
+  $("raw-metadata").textContent = t("loading");
   $("source-link").hidden = true;
   $("note").disabled = true;
   $("tags").disabled = true;
@@ -364,7 +443,7 @@ async function showPhoto(index) {
     refreshReviewBadge();
     drawBoxes($("face-overlay"), detail.faces || [], item.width, item.height, true);
     const confidences = detail.faces.map((face) => face.confidence).filter(Number.isFinite);
-    $("detail-confidence").textContent = confidences.length ? `${Math.round(Math.min(...confidences) * 100)}–${Math.round(Math.max(...confidences) * 100)}%` : "Нет данных";
+    $("detail-confidence").textContent = confidences.length ? `${Math.round(Math.min(...confidences) * 100)}–${Math.round(Math.max(...confidences) * 100)}%` : t("no_data");
     $("raw-metadata").textContent = JSON.stringify(detail.original, null, 2);
     const source = detail.original.url;
     if (source && /^https?:\/\//i.test(source)) { $("source-link").href = source; $("source-link").hidden = false; }
@@ -372,8 +451,9 @@ async function showPhoto(index) {
     updateCounts();
   } catch (error) {
     if (request !== state.detailRequest) return;
-    $("raw-metadata").textContent = "Не удалось загрузить метаданные. Перейдите к другому фото и вернитесь, чтобы повторить.";
-    toast(error.message, true);
+    state.detailFailed = true;
+    $("raw-metadata").textContent = t("metadata_failed");
+    toast(error.translationKey ? { key: error.translationKey, values: error.translationValues } : error.message, true);
   }
   // Warm up the next thumbnail; original files are loaded only when opened.
   const next = state.snapshot[index + 1];
@@ -406,9 +486,9 @@ async function decide(decision) {
   setBusy(true);
   try {
     await saveReview(item, changes);
-    $("note-status").textContent = "Сохранено";
+    setNoteStatus("note_saved");
     if ($("auto-next").checked && decision !== "unreviewed" && state.index < state.snapshot.length - 1) await showPhoto(state.index + 1);
-    else toast(state.index === state.snapshot.length - 1 && decision !== "unreviewed" ? "Решение сохранено. Это последнее фото в текущей выборке." : "Решение сохранено");
+    else toast({ key: state.index === state.snapshot.length - 1 && decision !== "unreviewed" ? "saved_last" : "saved" });
   } catch (error) { report(error); }
   finally { setBusy(false); }
 }
@@ -421,14 +501,14 @@ async function undo() {
     const change = state.history[state.history.length - 1];
     const item = state.byId.get(change.id);
     if (["decision", "note", "tags"].some((key) => JSON.stringify(item.review[key]) !== JSON.stringify(change.after[key]))) {
-      throw new Error("Это фото изменилось после последней отметки. Отмену остановили, чтобы сохранить новое решение.");
+      throw localizedError("undo_conflict");
     }
     await saveReview(item, { decision: change.before.decision, note: change.before.note, tags: change.before.tags }, false);
     state.history.pop();
     const index = state.snapshot.indexOf(change.id);
     if ($("viewer").open && index !== -1) await showPhoto(index);
     else renderCollection();
-    toast("Последнее изменение отменено");
+    toast({ key: "undone" });
   } catch (error) { report(error); }
   finally { setBusy(false); }
 }
@@ -461,6 +541,7 @@ function toggleZoom() {
 }
 
 function bindEvents() {
+  ["language", "viewer-language"].forEach((id) => $(id).addEventListener("change", () => setLanguage($(id).value)));
   document.querySelectorAll(".nav-item").forEach((button) => button.addEventListener("click", () => setStatus(button.dataset.status)));
   ["face-filter", "area-filter", "resolution-filter", "sort"].forEach((id) => $(id).addEventListener("change", () => { state.page = 0; renderCollection(); }));
   let searchTimer;
@@ -497,12 +578,12 @@ function bindEvents() {
   [["keep-button", "keep"], ["reject-button", "exclude"], ["later-button", "later"], ["clear-button", "unreviewed"]].forEach(([id, decision]) => $(id).addEventListener("click", () => decide(decision)));
   $("undo-button").addEventListener("click", undo);
   ["note", "tags"].forEach((id) => $(id).addEventListener("input", markDraft));
-  $("save-note").addEventListener("click", () => saveDraft().then(() => toast("Заметка сохранена")).catch(report));
+  $("save-note").addEventListener("click", () => saveDraft().then(() => toast({ key: "note_saved_toast" })).catch(report));
   document.querySelectorAll("#quick-tags button").forEach((button) => button.addEventListener("click", () => {
     if (state.loadingDetail || state.busy) return;
     const tags = parseTags();
-    const tag = button.dataset.tag;
-    $("tags").value = (tags.includes(tag) ? tags.filter((value) => value !== tag) : [...tags, tag]).join(", ");
+    const aliases = tagAliases(button);
+    $("tags").value = (aliases.some((tag) => tags.includes(tag)) ? tags.filter((value) => !aliases.includes(value)) : [...tags, t(button.dataset.tagKey)]).join(", ");
     markDraft();
   }));
   $("help-button").addEventListener("click", () => $("help-dialog").showModal());
@@ -515,7 +596,7 @@ function bindEvents() {
       await state.saveQueue;
       const decision = $("export-decision").value;
       const response = await fetch(`/api/export?decision=${encodeURIComponent(decision)}&format=${type}`);
-      if (!response.ok) throw new Error("Экспорт не удался. Проверьте сервер и повторите.");
+      if (!response.ok) throw localizedError("export_failed");
       const blob = await response.blob();
       const url = URL.createObjectURL(blob);
       const link = element("a");
@@ -549,6 +630,7 @@ function bindEvents() {
 }
 
 async function init() {
+  setLanguage(pref("language", "ru"));
   bindEvents();
   try {
     const catalog = await api("/api/catalog");
@@ -558,23 +640,20 @@ async function init() {
     state.token = catalog.token;
     state.thumbnails = catalog.thumbnails;
     const status = pref("status", "all");
-    state.status = Object.hasOwn(labels, status) ? status : "all";
+    state.status = statuses.includes(status) ? status : "all";
     state.showBoxes = pref("viewer-boxes", true);
     $("viewer-box-toggle").setAttribute("aria-pressed", String(state.showBoxes));
     $("grid-boxes").checked = pref("grid-boxes", true);
     $("auto-next").checked = pref("auto-next", true);
-    $("save-status").textContent = "Все изменения сохранены";
+    state.loaded = true;
+    setSaveStatus("all_saved");
     renderCollection();
   } catch (error) {
     $("grid").replaceChildren();
-    $("collection-subtitle").textContent = "Коллекция недоступна";
-    $("error-banner").hidden = false;
-    $("error-banner").textContent = error.message || "Не удалось подключиться к серверу.";
-    const retry = element("button", "button", "Попробовать снова");
-    retry.addEventListener("click", () => location.reload());
-    $("error-banner").append(retry);
-    $("save-status").textContent = "Нет связи";
-    $("save-status").classList.add("error");
+    state.loadError = error;
+    renderLoadError();
+    state.error = true;
+    setSaveStatus("offline", true);
   }
 }
 

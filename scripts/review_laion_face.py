@@ -280,7 +280,7 @@ class GalleryHandler(BaseHTTPRequestHandler):
         hostname = urlsplit("//" + self.headers.get("Host", "")).hostname
         if self.server.any_host or hostname in self.server.allowed_hosts:
             return True
-        self.respond({"error": "Unsupported Host header"}, status=403)
+        self.respond({"error": "Unsupported Host header", "error_code": "forbidden_host"}, status=403)
         return False
 
     def do_GET(self):
@@ -305,19 +305,19 @@ class GalleryHandler(BaseHTTPRequestHandler):
                 record = gallery.by_id[path[len("/media/"):]]
                 file = gallery.thumbnail(record) if query.get("size", [""])[0] == "thumb" else record["path"]
                 self.send_file(file, "private, max-age=3600")
-            elif path in ("/", "/index.html", "/app.js", "/style.css"):
+            elif path in ("/", "/index.html", "/app.js", "/i18n.js", "/style.css"):
                 self.send_file(ASSETS / ("index.html" if path == "/" else path[1:]), "no-cache")
             else:
-                self.respond({"error": "Not found"}, status=404)
+                self.respond({"error": "Not found", "error_code": "not_found"}, status=404)
         except (KeyError, FileNotFoundError):
-            self.respond({"error": "Фото или файл не найден"}, status=404)
+            self.respond({"error": "Фото или файл не найден", "error_code": "media_not_found"}, status=404)
         except ValueError as error:
-            self.respond({"error": str(error)}, status=400)
+            self.respond({"error": str(error), "error_code": "invalid_request"}, status=400)
         except (BrokenPipeError, ConnectionResetError):
             pass
         except Exception as error:
             print("Gallery request failed: {}".format(error), file=sys.stderr)
-            self.respond({"error": "Не удалось прочитать данные. Подробности в терминале сервера."}, status=500)
+            self.respond({"error": "Не удалось прочитать данные. Подробности в терминале сервера.", "error_code": "read_failed"}, status=500)
 
     def send_file(self, file, cache):
         with file.open("rb") as stream:
@@ -341,12 +341,12 @@ class GalleryHandler(BaseHTTPRequestHandler):
         if not self.allowed_host():
             return
         if self.path != "/api/review":
-            self.respond({"error": "Not found"}, status=404)
+            self.respond({"error": "Not found", "error_code": "not_found"}, status=404)
             return
         token = self.headers.get("X-Gallery-Token", "")
         origin = self.headers.get("Origin")
         if not secrets.compare_digest(token, self.server.gallery.token) or (origin and urlsplit(origin).netloc != self.headers.get("Host")):
-            self.respond({"error": "Откройте галерею заново перед сохранением"}, status=403)
+            self.respond({"error": "Откройте галерею заново перед сохранением", "error_code": "session_expired"}, status=403)
             return
         try:
             if self.headers.get("Content-Type", "").split(";")[0].strip() != "application/json":
@@ -357,12 +357,12 @@ class GalleryHandler(BaseHTTPRequestHandler):
             payload = json.loads(self.rfile.read(length).decode("utf-8"))
             self.respond({"review": self.server.gallery.update(payload)})
         except ConflictError as error:
-            self.respond({"error": str(error), "review": error.review}, status=409)
+            self.respond({"error": str(error), "error_code": "review_conflict", "review": error.review}, status=409)
         except (ValueError, TypeError) as error:
-            self.respond({"error": str(error)}, status=400)
+            self.respond({"error": str(error), "error_code": "invalid_request"}, status=400)
         except sqlite3.Error as error:
             print("Review save failed: {}".format(error), file=sys.stderr)
-            self.respond({"error": "Не удалось сохранить решение. Проверьте доступ к базе и повторите."}, status=500)
+            self.respond({"error": "Не удалось сохранить решение. Проверьте доступ к базе и повторите.", "error_code": "save_failed"}, status=500)
 
 
 def main():

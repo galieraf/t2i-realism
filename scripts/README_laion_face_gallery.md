@@ -23,7 +23,7 @@ To open a server running on the cluster in your computer's browser, keep the
 server terminal open and run this **on your computer**, in another terminal:
 
 ```bash
-ssh -N -L 8765:127.0.0.1:8765 galieraf@login4.rci.cvut.cz
+ssh -N -L 8765:127.0.0.1:8765 galieraf@login3.rci.cvut.cz
 ```
 
 Then open **http://127.0.0.1:8765** on your computer. Use the actual SSH hostname
@@ -36,6 +36,11 @@ Ctrl+C stops the server. Start it again with the same command to resume.
 
 ## Review
 
+- Select **English / Русский** in the gallery header, or **EN / RU** in the
+  photo viewer. The interface updates immediately and remembers the language
+  in this browser. Captions, notes, saved tags and exported data stay unchanged.
+  Quick-tag labels use the selected language; adding one creates a tag in that
+  language, and its equivalent in either language is recognized when toggling.
 - Click any photo for a large view, the original LAION caption, detected face
   boxes and detector confidence. Source URL, license/NSFW fields, hashes and the
   full metadata are available under “Источник и все метаданные”.
