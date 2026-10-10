@@ -12,7 +12,8 @@ env/
 
 # Data / outputs / models
 data/generated/
-data/laion_face_5k/
+data/laion_face
+data/laion_face_reviews.sqlite3*
 outputs/
 models/
 .cache/

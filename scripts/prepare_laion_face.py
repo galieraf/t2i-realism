@@ -15,9 +15,12 @@ import heapq
 import importlib.util
 import io
 import json
+import os
 from pathlib import Path
 import sqlite3
+import sys
 import time
+import traceback
 import warnings
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -43,6 +46,43 @@ def sha256_file(path):
         for block in iter(lambda: file.read(1024 * 1024), b""):
             digest.update(block)
     return digest.hexdigest()
+
+
+def clean_output(output, keep_candidates=False):
+    """Remove recognized generated files only; call while holding .prepare.lock."""
+    if output.is_symlink():
+        raise ValueError("Refusing to clean a symlinked output directory.")
+    names = ["metadata.csv", "metadata.jsonl", "failures.jsonl", "download_status.json", "run_error.json",
+             "selection_config.json", "download.sqlite3", "download.sqlite3-journal",
+             "download.sqlite3-wal", "download.sqlite3-shm"]
+    if not keep_candidates:
+        names += ["candidates.json", "candidate_records.jsonl", "source.json"]
+    paths = [output / name for name in names]
+    paths += [output / (name + ".tmp") for name in names]
+    images, prompts_dir = output / "images", output / "prompts"
+    for directory in (images, prompts_dir):
+        if directory.is_symlink() or (directory.exists() and not directory.is_dir()):
+            raise ValueError(f"Refusing to clean unexpected output directory: {directory}")
+    if images.exists():
+        paths += [path for path in images.iterdir()
+                  if path.name.removesuffix(".tmp").endswith(".png")
+                  and path.name.removesuffix(".tmp").removesuffix(".png").isascii()
+                  and path.name.removesuffix(".tmp").removesuffix(".png").isdigit()]
+    for name in ("base_prompts.json", "prompts_v2.json", "prompt_splits_v2.json", "components.json"):
+        paths += [prompts_dir / name, prompts_dir / (name + ".tmp")]
+    # Validate the whole list before removing anything; never recursively delete.
+    for path in paths:
+        if path.exists() and not path.is_file() and not path.is_symlink():
+            raise ValueError(f"Refusing to remove unexpected generated-file path: {path}")
+    removed = 0
+    for path in paths:
+        if path.exists() or path.is_symlink():
+            path.unlink()
+            removed += 1
+    for directory in (images, prompts_dir):
+        if directory.exists() and not any(directory.iterdir()):
+            directory.rmdir()
+    print(f"Cleaned {removed} generated files from {output}; unrelated files and caches retained.", flush=True)
 
 
 def metadata(args):
@@ -248,6 +288,7 @@ def fetch_image(row, timeout, max_bytes, min_side):
     import requests
     from PIL import Image, ImageOps
 
+    dimensions = {"width": None, "height": None}
     try:
         started = time.monotonic()
         with requests.get(row["url"], stream=True, timeout=(timeout, timeout),
@@ -261,43 +302,166 @@ def fetch_image(row, timeout, max_bytes, min_side):
                 if time.monotonic() - started > timeout * 3:
                     raise ValueError("image exceeds total transfer time limit")
         raw_sha = hashlib.sha256(data).hexdigest()
-        with warnings.catch_warnings():
-            warnings.simplefilter("error", Image.DecompressionBombWarning)
-            with Image.open(io.BytesIO(data)) as original:
-                if getattr(original, "is_animated", False):
-                    raise ValueError("animated image")
-                original.load()
-                rgb = ImageOps.exif_transpose(original).convert("RGB")
-                width, height = rgb.size
-                if min(width, height) < min_side:
-                    raise ValueError(f"image smaller than min-side={min_side}")
-                pixel_sha = hashlib.sha256(
-                    f"{width}x{height}:RGB:".encode() + rgb.tobytes()).hexdigest()
-                buffer = io.BytesIO()
-                rgb.save(buffer, format="PNG")
+        # Warning filters are process-global on Python 3.12: do not change them
+        # inside concurrent workers. Enforce Pillow's limit explicitly before decoding.
+        with Image.open(io.BytesIO(data)) as checked:
+            dimensions = {"width": checked.width, "height": checked.height}
+            if Image.MAX_IMAGE_PIXELS is not None and checked.width * checked.height > Image.MAX_IMAGE_PIXELS:
+                raise ValueError(f"image {checked.width}x{checked.height} exceeds decoder pixel limit={Image.MAX_IMAGE_PIXELS}")
+            checked.verify()
+        with Image.open(io.BytesIO(data)) as original:
+            dimensions = {"width": original.width, "height": original.height}
+            if getattr(original, "is_animated", False):
+                raise ValueError("animated image")
+            original.load()
+            rgb = ImageOps.exif_transpose(original).convert("RGB")
+            width, height = rgb.size
+            dimensions = {"width": width, "height": height}
+            if min(width, height) < min_side:
+                raise ValueError(f"image {width}x{height} smaller than min-side={min_side}")
+            pixel_sha = hashlib.sha256(
+                f"{width}x{height}:RGB:".encode() + rgb.tobytes()).hexdigest()
+            buffer = io.BytesIO()
+            rgb.save(buffer, format="PNG")
         png = buffer.getvalue()
         return {"width": width, "height": height, "source_sha256": raw_sha,
                 "pixel_sha256": pixel_sha, "sha256": hashlib.sha256(png).hexdigest()}, png, None
-    except (requests.RequestException, OSError, ValueError, Image.DecompressionBombError,
+    except (requests.RequestException, OSError, ValueError, SyntaxError, EOFError, OverflowError, MemoryError, Image.DecompressionBombError,
             Image.DecompressionBombWarning) as error:
-        return None, None, f"{type(error).__name__}: {error}"
+        return dimensions, None, f"{type(error).__name__}: {error}"
+
+
+def ensure_cuda_library_path():
+    """Restart the CLI once with this environment's NVIDIA libraries on the loader path."""
+    directories = []
+    for entry in sys.path:
+        base = Path(entry)
+        directories.extend(sorted((base / "nvidia").glob("*/lib")))
+        directories.append(base / "torch/lib")
+    existing = [entry for entry in os.environ.get("LD_LIBRARY_PATH", "").split(":") if entry]
+    missing = []
+    for directory in directories:
+        path = str(directory.resolve())
+        if directory.is_dir() and path not in existing and path not in missing:
+            missing.append(path)
+    if missing:
+        # LD_LIBRARY_PATH must be set before process startup for Linux dlopen.
+        environment = {**os.environ, "LD_LIBRARY_PATH": ":".join(missing + existing)}
+        os.execve(sys.executable, [sys.executable, *sys.argv], environment)
+
+
+def load_face_detector(args):
+    """Load only SCRFD detection, with explicit local weights and CPU/CUDA."""
+    model_path = getattr(args, "face_model", None)
+    if model_path is None:
+        return None, None
+    if not model_path.is_file():
+        raise ValueError(f"SCRFD ONNX model does not exist: {model_path}")
+    try:
+        from importlib.metadata import version
+        import onnxruntime as ort
+        from insightface.model_zoo.scrfd import SCRFD
+    except ImportError as error:
+        raise RuntimeError("Install optional detector dependencies: python -m pip install -r requirements-laion-face-detector.txt") from error
+    device = getattr(args, "face_device", "cpu")
+    provider = "CUDAExecutionProvider" if device == "cuda" else "CPUExecutionProvider"
+    providers = [provider]
+    if device == "cuda":
+        if provider not in ort.get_available_providers():
+            raise RuntimeError("ONNX Runtime has no CUDA provider. Install requirements-laion-face-detector.txt in this Python environment.")
+        # Reuse CUDA/cuDNN libraries bundled with the project's PyTorch.
+        import torch
+        if not torch.cuda.is_available():
+            raise RuntimeError("No CUDA GPU is available. Run inside a GPU allocation and use a CUDA-enabled PyTorch environment.")
+        providers = [(provider, {"device_id": 0}), "CPUExecutionProvider"]
+    session_options = ort.SessionOptions()
+    # Slurm restricts CPU affinity; explicit thread counts disable ORT's automatic pinning.
+    session_options.intra_op_num_threads = 1
+    session_options.inter_op_num_threads = 1
+    session = ort.InferenceSession(str(model_path), sess_options=session_options, providers=providers)
+    if device == "cuda":
+        if provider not in session.get_providers():
+            raise RuntimeError("SCRFD CUDA provider failed to initialize; refusing CPU fallback. Check CUDA/cuDNN compatibility.")
+        session.disable_fallback()
+    detector = SCRFD(model_file=str(model_path), session=session)
+    size = args.face_input_size
+    detector.prepare(ctx_id=0 if device == "cuda" else -1,
+                     input_size=(size, size), det_thresh=args.face_threshold)
+    if device == "cuda":
+        import numpy as np
+        # Exercise actual kernels before --clean can remove any previous data.
+        width, height = detector.input_size
+        detector.detect(np.zeros((height, width, 3), dtype=np.uint8), max_num=0)
+    print(f"SCRFD inference provider: {provider}", flush=True)
+    config = {"detector": "SCRFD", "model_sha256": sha256_file(model_path),
+              "insightface_version": version("insightface"), "onnxruntime_version": ort.__version__,
+              "threshold": args.face_threshold, "input_size": list(detector.input_size),
+              "nms_threshold": detector.nms_thresh, "provider": provider,
+              "acceptance": "at least one detected face; no face-size threshold",
+              "bbox_coordinates": "xyxy pixels in saved EXIF-oriented image, clipped to bounds"}
+    return detector, config
+
+
+class ImageProcessingError(ValueError):
+    """An individual image cannot be decoded or prepared for face detection."""
+
+
+def detect_faces(detector, png):
+    import cv2
+    import numpy as np
+    from PIL import Image
+
+    try:
+        with Image.open(io.BytesIO(png)) as image:
+            width, height = image.size
+            bgr = np.asarray(image.convert("RGB"))[:, :, ::-1].copy()
+        boxes, landmarks = detector.detect(bgr, max_num=0)
+    except (OSError, ValueError, OverflowError, MemoryError, Image.DecompressionBombError,
+            Image.DecompressionBombWarning, cv2.error) as error:
+        raise ImageProcessingError(f"{type(error).__name__}: {error}") from error
+    faces = []
+    for index, box in enumerate(boxes):
+        x1, y1, x2, y2, confidence = map(float, box[:5])
+        if not all(np.isfinite(value) for value in (x1, y1, x2, y2, confidence)):
+            raise ValueError("SCRFD returned non-finite coordinates or confidence")
+        x1, x2 = max(0.0, min(width, x1)), max(0.0, min(width, x2))
+        y1, y2 = max(0.0, min(height, y1)), max(0.0, min(height, y2))
+        if x2 <= x1 or y2 <= y1:
+            continue
+        face = {"bbox_xyxy": [x1, y1, x2, y2], "confidence": confidence,
+                "bbox_normalized": [x1 / width, y1 / height, x2 / width, y2 / height],
+                "area_ratio": (x2 - x1) * (y2 - y1) / (width * height)}
+        if landmarks is not None:
+            face["landmarks"] = np.asarray(landmarks[index]).tolist()
+        faces.append(face)
+    return {"faces": faces, "face_count": len(faces),
+            "max_face_area_ratio": max((face["area_ratio"] for face in faces), default=0.0)}
 
 
 def export_download(output, connection, count):
-    records = [json.loads(row[0]) for row in connection.execute(
+    records = [{**json.loads(row[0]), "status": "ok"} for row in connection.execute(
         "SELECT record FROM attempts WHERE status='ok' ORDER BY position")]
     keys = ["base_prompt_id", "sample_id", "url", "caption", "image_path", "width", "height",
-            "sha256", "source_sha256", "pixel_sha256", "nsfw", "license"]
+            "sha256", "source_sha256", "pixel_sha256", "nsfw", "license", "status",
+            "face_count", "max_face_area_ratio", "faces"]
     temporary = output / "metadata.csv.tmp"
     with temporary.open("w", newline="", encoding="utf-8") as file:
         writer = csv.DictWriter(file, fieldnames=keys)
         writer.writeheader()
-        writer.writerows(records)
+        writer.writerows({**record, "faces": json.dumps(record["faces"], ensure_ascii=False)
+                          if "faces" in record else ""} for record in records)
     temporary.replace(output / "metadata.csv")
+    temporary = output / "metadata.jsonl.tmp"
+    with temporary.open("w", encoding="utf-8") as file:
+        for record in records:
+            file.write(json.dumps(record, ensure_ascii=False) + "\n")
+    temporary.replace(output / "metadata.jsonl")
     with (output / "failures.jsonl").open("w", encoding="utf-8") as file:
         for position, record in connection.execute(
                 "SELECT position,record FROM attempts WHERE status!='ok' ORDER BY position"):
-            file.write(json.dumps({"position": position, **json.loads(record)}, ensure_ascii=False) + "\n")
+            file.write(json.dumps({"position": position, "status": "failed", "image_path": None,
+                                   "width": None, "height": None, **json.loads(record)},
+                                  ensure_ascii=False) + "\n")
     attempted = connection.execute("SELECT COUNT(*) FROM attempts").fetchone()[0]
     failed = connection.execute("SELECT COUNT(*) FROM attempts WHERE status!='ok'").fetchone()[0]
     atomic_json(output / "download_status.json", {
@@ -307,7 +471,8 @@ def export_download(output, connection, count):
     return records
 
 
-def download(args):
+def download(args, face_setup=None):
+    detector, face_config = load_face_detector(args) if face_setup is None else face_setup
     output = args.output_dir
     candidates_path = output / "candidates.json"
     candidates = json.loads(candidates_path.read_text())
@@ -318,13 +483,15 @@ def download(args):
               "image_processing": "EXIF orientation, RGB, lossless PNG; no resize or crop",
               "duplicates": "same SAMPLE_ID, URL or decoded RGB pixel hash",
               "failed_urls": "recorded once; skipped on resume"}
+    if face_config is not None:
+        config["face_detection"] = face_config
     config_path = output / "selection_config.json"
     if config_path.exists():
         previous = json.loads(config_path.read_text())
         # The count is intentionally mutable so the documented 10-image smoke
         # test can resume in the same directory at 5,000 images.
         if {k: v for k, v in previous.items() if k != "count"} != {k: v for k, v in config.items() if k != "count"}:
-            raise ValueError("Selection settings changed. Restore them or use a new directory.")
+            raise ValueError("Selection settings changed. Restore them, use --clean, or use a new directory.")
     atomic_json(config_path, config)
     (output / "images").mkdir(exist_ok=True)
     with sqlite3.connect(output / "download.sqlite3") as connection:
@@ -358,8 +525,19 @@ def download(args):
                         if error is None and (row["sample_id"] in seen_ids or row["url"] in seen_urls
                                               or info["pixel_sha256"] in seen_pixels):
                             error = "duplicate ID, URL or decoded image"
+                        if error is None and detector is not None:
+                            # Run inference in the main thread, in candidate order.
+                            # Runtime failures abort without marking the candidate rejected.
+                            try:
+                                info.update(detect_faces(detector, png))
+                                if info["face_count"] == 0:
+                                    error = "no_face_detected"
+                            except ImageProcessingError as image_error:
+                                error = f"face_processing_error: {image_error}"
                         if error:
-                            status, record = "failed", {**row, "error": error}
+                            status = "failed"
+                            record = {**row, "image_path": None, "width": None, "height": None,
+                                      **(info or {}), "status": status, "error": error}
                         else:
                             relative = f"images/{row['sample_id']}.png"
                             temporary = output / (relative + ".tmp")
@@ -367,7 +545,7 @@ def download(args):
                             temporary.replace(output / relative)
                             status = "ok"
                             record = {**row, **info, "image_path": relative,
-                                      "base_prompt_id": successes}
+                                      "base_prompt_id": successes, "status": status}
                             seen_ids.add(row["sample_id"])
                             seen_urls.add(row["url"])
                             seen_pixels.add(info["pixel_sha256"])
@@ -432,7 +610,10 @@ def parse_args():
     sub = parser.add_subparsers(dest="command", required=True)
     for name in ("metadata", "download", "prompts"):
         command = sub.add_parser(name)
-        command.add_argument("--output-dir", type=Path, default=ROOT / "data/laion_face_5k")
+        command.add_argument("--output-dir", type=Path, default=ROOT / "data/laion_face")
+        if name in ("metadata", "download"):
+            command.add_argument("--clean", action="store_true",
+                                 help="Remove recognized generated outputs before running; download keeps candidates/source, metadata resets those too")
         if name == "metadata":
             command.add_argument("--cache-dir", type=Path, default=ROOT / ".cache/laion_face")
             command.add_argument("--parquet", type=Path, help="Local original shard with SAMPLE_ID/URL/TEXT")
@@ -447,8 +628,17 @@ def parse_args():
             command.add_argument("--workers", type=int, default=8)
             command.add_argument("--timeout", type=float, default=10)
             command.add_argument("--max-mb", type=int, default=20)
-            command.add_argument("--min-side", type=int, default=256)
+            command.add_argument("--min-side", type=int, default=512,
+                                 help="Minimum width AND height, at least 512 (default: 512)")
             command.add_argument("--max-attempts", type=int, help="Bound attempts this run; resume later")
+            command.add_argument("--face-model", type=Path,
+                                 help="Local SCRFD ONNX model; enable detection and require at least one face")
+            command.add_argument("--face-device", choices=("cpu", "cuda"), default="cpu",
+                                 help="SCRFD inference device; cuda requires an allocated GPU and onnxruntime-gpu (default: cpu)")
+            command.add_argument("--face-threshold", type=float, default=0.5,
+                                 help="SCRFD confidence threshold (default: 0.5)")
+            command.add_argument("--face-input-size", type=int, default=640,
+                                 help="SCRFD inference input side, a multiple of 32 (default: 640)")
         else:
             command.add_argument("--components", type=Path, default=ROOT / "data/prompts/prompt_components_v2.json")
     args = parser.parse_args()
@@ -456,15 +646,38 @@ def parse_args():
         value = getattr(args, key, None)
         if value is not None and value <= 0:
             parser.error(f"--{key.replace('_', '-')} must be positive")
+    if args.command == "download" and args.min_side < 512:
+        parser.error("--min-side must be at least 512 (both width and height)")
+    if args.command == "download":
+        if not 0 < args.face_threshold <= 1:
+            parser.error("--face-threshold must be in (0, 1]")
+        if args.face_input_size <= 0 or args.face_input_size % 32:
+            parser.error("--face-input-size must be a positive multiple of 32")
     return args
 
 
 def main():
     args = parse_args()
+    if args.command == "download" and args.face_model is not None and args.face_device == "cuda":
+        ensure_cuda_library_path()
     args.output_dir.mkdir(parents=True, exist_ok=True)
     with (args.output_dir / ".prepare.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        globals()[args.command](args)
+        try:
+            # Validate weights/dependencies before an explicit --clean can delete data.
+            face_setup = load_face_detector(args) if args.command == "download" else None
+            if getattr(args, "clean", False):
+                clean_output(args.output_dir, keep_candidates=args.command == "download")
+            if args.command == "download":
+                download(args, face_setup=face_setup)
+            else:
+                globals()[args.command](args)
+        except Exception as error:
+            atomic_json(args.output_dir / "run_error.json", {
+                "command": args.command, "error_type": type(error).__name__,
+                "error": str(error), "traceback": traceback.format_exc(),
+            })
+            raise
 
 
 if __name__ == "__main__":

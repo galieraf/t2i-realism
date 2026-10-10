@@ -1,0 +1,6 @@
+# Optional SCRFD detection on CPU or CUDA, using one ONNX Runtime package.
+# Matches the project's PyTorch 2.5.1+cu124 and cuDNN 9 environment.
+# InsightFace 2.x requires the conflicting CPU onnxruntime package.
+insightface==0.7.3
+onnxruntime-gpu==1.20.2
+opencv-python-headless

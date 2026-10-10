@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>LAION-Face · Отбор фотографий</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="LAION-Face, главная"><span class="brand-mark">lf<span>•</span></span><span>LAION-Face<small>Личная коллекция / отбор</small></span></a>
+    <div class="goal"><div><span id="goal-text">0 / 1 000</span><span id="goal-label">подходящих фото</span></div><progress id="goal-progress" value="0" max="1000"></progress></div>
+    <div class="header-actions"><span id="save-status" class="save-status" role="status">Загружаем…</span><button id="help-button" class="icon-button" title="Горячие клавиши" aria-label="Горячие клавиши">?</button><button id="export-button" class="button primary">Экспорт отбора <span aria-hidden="true">↗</span></button></div>
+  </header>
+
+  <main class="workspace">
+    <aside class="sidebar">
+      <p class="eyebrow">Библиотека</p>
+      <nav id="status-filters" aria-label="Фильтр по решению">
+        <button class="nav-item active" data-status="all"><span><i class="status-dot all"></i>Все фотографии</span><b id="count-all">—</b></button>
+        <button class="nav-item" data-status="unreviewed"><span><i class="status-dot unreviewed"></i>Без решения</span><b id="count-unreviewed">—</b></button>
+        <button class="nav-item" data-status="keep"><span><i class="status-dot keep"></i>Подходят</span><b id="count-keep">—</b></button>
+        <button class="nav-item" data-status="exclude"><span><i class="status-dot exclude"></i>Не подходят</span><b id="count-exclude">—</b></button>
+        <button class="nav-item" data-status="later"><span><i class="status-dot later"></i>На потом</span><b id="count-later">—</b></button>
+      </nav>
+      <div class="sidebar-divider"></div>
+      <p class="eyebrow">Уточнить выборку</p>
+      <label class="field">Лица на фото<select id="face-filter"><option value="all">Любое количество</option><option value="1">Одно лицо</option><option value="2">Два лица</option><option value="3+">Три и больше</option><option value="0">Без детекций</option></select></label>
+      <label class="field">Минимальная доля лица<select id="area-filter"><option value="0">Любой размер</option><option value="0.02">От 2% изображения</option><option value="0.05">От 5% изображения</option><option value="0.1">От 10% изображения</option><option value="0.2">От 20% изображения</option></select></label>
+      <label class="field">Минимальная сторона<select id="resolution-filter"><option value="0">Любое разрешение</option><option value="768">От 768 px</option><option value="1024">От 1 024 px</option><option value="1536">От 1 536 px</option></select></label>
+      <button id="reset-filters" class="text-button">Сбросить фильтры</button>
+      <div class="sidebar-footer"><span class="status-dot keep"></span><p>Выбор сохраняется автоматически.<br>Можно продолжить в любой момент.</p></div>
+    </aside>
+
+    <section class="collection" aria-label="Галерея кандидатов">
+      <div class="collection-heading"><div><p class="eyebrow">Ручная проверка</p><h1 id="collection-title">Все фотографии</h1><p id="collection-subtitle">Загружаем коллекцию…</p></div><button id="start-review" class="button dark" disabled>Начать просмотр <span aria-hidden="true">→</span></button></div>
+      <div class="toolbar"><label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Описание, ID, заметка или тег…" aria-label="Поиск по фотографиям"><kbd>/</kbd></label><label class="sort-control">Порядок<select id="sort"><option value="original">Исходный</option><option value="face">Крупные лица</option><option value="resolution">Высокое разрешение</option><option value="recent">Недавно отмеченные</option></select></label><label class="box-switch"><input id="grid-boxes" type="checkbox" checked>Рамки лиц</label></div>
+      <div id="error-banner" class="error-banner" role="alert" hidden></div>
+      <div id="grid" class="photo-grid" aria-live="polite"><div class="loading-state"><span class="spinner"></span>Читаем фотографии и сохранённые решения…</div></div>
+      <div id="empty-state" class="empty-state" hidden><span>⌕</span><h2>Здесь пока нет фотографий</h2><p>Попробуйте другой фильтр или отметьте подходящие фото в общей коллекции.</p><button id="empty-reset" class="button">Показать все</button></div>
+      <footer id="pagination" class="pagination" hidden><span id="page-info"></span><div><button id="prev-page" class="button">← Назад</button><span id="page-number"></span><button id="next-page" class="button">Дальше →</button></div></footer>
+    </section>
+  </main>
+
+  <dialog id="viewer" class="viewer">
+    <div class="viewer-header"><div><span class="eyebrow">Просмотр</span><span id="viewer-counter"></span></div><div class="viewer-tools"><label><input id="auto-next" type="checkbox" checked>После отметки — дальше</label><button id="viewer-box-toggle" class="button" aria-pressed="true">Рамки <kbd>B</kbd></button><button id="zoom-toggle" class="button" aria-pressed="false">1:1 <kbd>Z</kbd></button><button id="close-viewer" class="icon-button" aria-label="Закрыть просмотр" title="Закрыть · Esc">×</button></div></div>
+    <div class="viewer-body">
+      <section class="photo-stage" aria-label="Просмотр фотографии"><button id="previous-photo" class="stage-arrow previous" aria-label="Предыдущее фото">‹</button><div id="image-scroll" class="image-scroll"><div id="image-frame" class="image-frame"><img id="viewer-image" alt=""><svg id="face-overlay" class="face-overlay" aria-hidden="true"></svg></div></div><div id="image-error" class="image-error" hidden>Не удалось загрузить фото. Проверьте доступ к хранилищу.</div><button id="next-photo" class="stage-arrow next" aria-label="Следующее фото">›</button><div class="stage-footer"><span id="image-dimensions"></span><a id="original-link" href="#" target="_blank" rel="noopener">Открыть оригинал ↗</a></div></section>
+      <aside class="inspector">
+        <div class="inspector-top"><span id="detail-status" class="decision-badge"></span><span id="detail-id" class="mono"></span></div>
+        <p class="eyebrow">Описание из LAION</p><p id="detail-caption" class="caption"></p>
+        <dl class="metadata-grid"><div><dt>Разрешение</dt><dd id="detail-resolution"></dd></div><div><dt>Лиц найдено</dt><dd id="detail-faces"></dd></div><div><dt>Крупнейшее лицо</dt><dd id="detail-area"></dd></div><div><dt>Уверенность</dt><dd id="detail-confidence"></dd></div></dl>
+        <div class="inspector-divider"></div>
+        <label class="field">Заметка<textarea id="note" rows="3" maxlength="10000" placeholder="Что важно при повторной проверке…"></textarea></label>
+        <label class="field">Теги<input id="tags" maxlength="2400" placeholder="портрет, группа, водяной знак…"><small>Разделяйте запятыми</small></label>
+        <div id="quick-tags" class="quick-tags"><button data-tag="портрет">портрет</button><button data-tag="группа">группа</button><button data-tag="иллюстрация">иллюстрация</button><button data-tag="размыто">размыто</button><button data-tag="водяной знак">водяной знак</button></div>
+        <div class="note-save-row"><span id="note-status" role="status"></span><button id="save-note" class="text-button">Сохранить заметку</button></div>
+        <details class="extra-metadata"><summary>Источник и все метаданные</summary><a id="source-link" target="_blank" rel="noopener noreferrer" hidden>Исходная ссылка ↗</a><pre id="raw-metadata"></pre></details>
+      </aside>
+    </div>
+    <footer class="viewer-footer"><button id="undo-button" class="button" disabled title="Отменить последнее изменение · Ctrl+Z">↶ Отменить</button><div class="decision-actions"><button id="reject-button" class="button reject">✕ Не подходит <kbd>R</kbd></button><button id="later-button" class="button later">На потом <kbd>L</kbd></button><button id="clear-button" class="button">Сбросить <kbd>U</kbd></button><button id="keep-button" class="button accept">✓ Подходит <kbd>A</kbd></button></div><span class="navigation-hint"><kbd>←</kbd><kbd>→</kbd> листать</span></footer>
+  </dialog>
+
+  <dialog id="help-dialog" class="small-dialog"><div class="dialog-heading"><h2>Быстрый отбор</h2><button class="icon-button" data-close="help-dialog" aria-label="Закрыть">×</button></div><p>Откройте фото и отмечайте его одним нажатием. Решение сохранится перед переходом дальше.</p><dl class="shortcuts"><div><dt><kbd>A</kbd></dt><dd>Подходит</dd></div><div><dt><kbd>R</kbd></dt><dd>Не подходит</dd></div><div><dt><kbd>L</kbd></dt><dd>На потом</dd></div><div><dt><kbd>U</kbd></dt><dd>Сбросить решение</dd></div><div><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Предыдущее / следующее</dd></div><div><dt><kbd>B</kbd> / <kbd>Z</kbd></dt><dd>Рамки лиц / оригинальный размер</dd></div><div><dt><kbd>Ctrl</kbd> + <kbd>Z</kbd></dt><dd>Отменить последнее изменение</dd></div><div><dt><kbd>Esc</kbd></dt><dd>Закрыть просмотр</dd></div></dl><p class="muted">Горячие клавиши не срабатывают при вводе заметок. Заметки сохраняются при переходе к другому фото или закрытии просмотра.</p></dialog>
+  <dialog id="export-dialog" class="small-dialog"><div class="dialog-heading"><h2>Экспорт коллекции</h2><button class="icon-button" data-close="export-dialog" aria-label="Закрыть">×</button></div><p>Скачайте список фото с исходными подписями, рамками лиц, метаданными и вашими отметками.</p><label class="field">Какие фотографии<select id="export-decision"><option value="keep">Подходят</option><option value="exclude">Не подходят</option><option value="later">На потом</option><option value="unreviewed">Без решения</option><option value="all">Вся коллекция с решениями</option></select></label><div class="export-actions"><button id="export-csv" class="button primary">Скачать CSV ↓</button><button id="export-jsonl" class="button">Скачать JSONL ↓</button></div><p class="muted">Экспорт включает все фото выбранного статуса. Поиск и фильтры по лицам на него не влияют. Изображения остаются в хранилище.</p></dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>
