@@ -1,3 +1,20 @@
+## Supervisor review package
+
+Build an English PDF atlas from the original CLIP, FG-IAA, LAION, HPSv3, and M3-AGIQA
+distribution and delta PDF plots, plus a separate classifier result table:
+
+```bash
+.venv/bin/python -m pip install -r requirements-report.txt
+MPLCONFIGDIR=/tmp/t2i-report-matplotlib .venv/bin/python scripts/build_evaluation_atlas.py --date 2026-10-11
+```
+
+The shareable archive is `reports/supervisor_review/evaluation_review_package.zip`.
+It contains a 148-page atlas with 699 original vector figures, a graph-reading
+guide, short evaluator descriptions, clickable contents,
+and bookmarks, plus the classifier table in separate PDF and CSV files.
+No inference or plots are rerun; evaluation outputs are preserved. See
+[the package notes](reports/supervisor_review/README.md) for scope and usage.
+
 ## Prompt-component classifier
 
 `scripts/train_prompt_component_classifier.py` trains a six-output multi-label
