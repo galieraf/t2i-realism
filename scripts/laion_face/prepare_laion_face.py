@@ -23,7 +23,7 @@ import time
 import traceback
 import warnings
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 OFFICIAL = "FacePerceiver/laion-face"
 OFFICIAL_REVISION = "main"
 LAION_META_BASE = "https://the-eye.eu/public/AI/cah/laion400m-met-release/laion400m-meta"
@@ -362,13 +362,13 @@ def load_face_detector(args):
         import onnxruntime as ort
         from insightface.model_zoo.scrfd import SCRFD
     except ImportError as error:
-        raise RuntimeError("Install optional detector dependencies: python -m pip install -r requirements-laion-face-detector.txt") from error
+        raise RuntimeError("Install LAION-Face dependencies: python -m pip install -r scripts/laion_face/requirements.txt") from error
     device = getattr(args, "face_device", "cpu")
     provider = "CUDAExecutionProvider" if device == "cuda" else "CPUExecutionProvider"
     providers = [provider]
     if device == "cuda":
         if provider not in ort.get_available_providers():
-            raise RuntimeError("ONNX Runtime has no CUDA provider. Install requirements-laion-face-detector.txt in this Python environment.")
+            raise RuntimeError("ONNX Runtime has no CUDA provider. Install scripts/laion_face/requirements.txt in this Python environment.")
         # Reuse CUDA/cuDNN libraries bundled with the project's PyTorch.
         import torch
         if not torch.cuda.is_available():

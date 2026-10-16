@@ -1,3 +1,11 @@
+## LAION-Face
+
+All LAION-Face scripts, gallery assets, Slurm jobs, and additional dependencies
+are in `scripts/laion_face/`. The [single guide](scripts/laion_face/README.md)
+covers downloading, manual review, freezing the first 1,000 `keep` records,
+generating 7,000 images per model at 512x512, and running FID/KID separately.
+Install its dependencies from `scripts/laion_face/requirements.txt`.
+
 ## Supervisor review package
 
 Build an English PDF atlas from the original CLIP, FG-IAA, LAION, HPSv3, and M3-AGIQA

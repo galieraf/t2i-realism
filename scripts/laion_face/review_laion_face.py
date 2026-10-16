@@ -28,8 +28,8 @@ try:
 except ImportError:
     Image = ImageOps = None
 
-ROOT = Path(__file__).resolve().parents[1]
-ASSETS = Path(__file__).resolve().with_name("laion_face_gallery")
+ROOT = Path(__file__).resolve().parents[2]
+ASSETS = Path(__file__).resolve().with_name("gallery")
 DECISIONS = ("unreviewed", "keep", "exclude", "later")
 EMPTY_REVIEW = {"decision": "unreviewed", "note": "", "tags": [], "revision": 0, "updated_at": None}
 

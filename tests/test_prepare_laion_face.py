@@ -15,11 +15,11 @@ import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-spec = importlib.util.spec_from_file_location("prepare_laion_face", ROOT / "scripts/prepare_laion_face.py")
+spec = importlib.util.spec_from_file_location("prepare_laion_face", ROOT / "scripts/laion_face/prepare_laion_face.py")
 module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
 sys.modules["prepare_laion_face"] = module
-evaluator = module.load_module("evaluate_laion_face_fid", ROOT / "scripts/evaluate_laion_face_fid.py")
+evaluator = module.load_module("evaluate_laion_face_fid", ROOT / "scripts/laion_face/evaluate_laion_face_fid.py")
 
 
 class LaionPreparationTests(unittest.TestCase):
@@ -472,7 +472,7 @@ class LaionPreparationTests(unittest.TestCase):
             torch_lib = root / "torch/lib"
             cudnn.mkdir(parents=True)
             torch_lib.mkdir(parents=True)
-            argv = ["scripts/prepare_laion_face.py", "download", "--face-device", "cuda"]
+            argv = ["scripts/laion_face/prepare_laion_face.py", "download", "--face-device", "cuda"]
             execute = MagicMock()
             with patch.object(sys, "path", [str(root)]), patch.object(sys, "argv", argv):
                 with patch.dict(module.os.environ, {"LD_LIBRARY_PATH": "/system/lib", "PRESERVE": "yes"}, clear=True):

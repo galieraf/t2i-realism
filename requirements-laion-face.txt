@@ -1,2 +1,0 @@
-# Existing project environment already supplies torch, Pillow, requests and huggingface_hub.
-pyarrow==23.0.1

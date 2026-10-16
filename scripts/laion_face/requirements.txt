@@ -1,0 +1,15 @@
+# LAION-Face additions to the project's existing .venv.
+# torch/torchvision, Pillow, requests, huggingface_hub, numpy and scipy are supplied there.
+
+# Original LAION metadata.
+pyarrow==23.0.1
+
+# SCRFD detection on CPU or CUDA. Use one ONNX Runtime distribution.
+# These pins match the existing PyTorch 2.5.1+cu124 / cuDNN 9 environment.
+# InsightFace 2.x requires the conflicting CPU onnxruntime distribution.
+insightface==0.7.3
+onnxruntime-gpu==1.20.2
+opencv-python-headless
+
+# Inception features and KID for FID/KID evaluation.
+clean-fid==0.1.35
