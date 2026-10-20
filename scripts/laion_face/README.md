@@ -16,6 +16,9 @@ go directly to [generation](#generate-images-separately).
 | `laion_face_experiment.py` | Shared experiment storage and validation |
 | `generate_laion_face.py` | Run one of the three existing generation engines |
 | `evaluate_laion_face_fid.py` | Validate complete groups and calculate FID/KID |
+| `evaluate_laion_face_clip_distances.py` | Save CLIP embeddings and paired image/image and image/caption distances |
+| `plot_laion_face_clip_distances.py` | Build scatter plots and regression summaries from the saved distance CSV |
+| `clip_distance_utils.py` | Shared embedding cache, paired cosine distances, and regression statistics |
 | `safety_tracking.py` | Record pipeline NSFW flags, summarize blocks, and filter complete caption groups |
 | `*.sbatch`, `env.sh` | Independent Slurm jobs and their environment setup |
 | `requirements.txt` | Combined LAION-Face dependencies |
@@ -510,6 +513,152 @@ alongside it. Both measure full-image distribution similarity, including
 background and composition; neither directly measures caption adherence or
 isolated face realism. Generation resolution and the real images' varying
 aspect ratios remain part of this fixed protocol.
+
+## Paired CLIP distances: calculate first, plot later
+
+This is a separate experiment from FID/KID and CLIP prompt correspondence.
+For each generated image, join its `base_prompt_id` to **its own** real photo
+and original LAION caption. Encode all three using OpenAI CLIP ViT-B/32:
+both photos use the image encoder, and the original caption uses the text
+encoder. Modifier-expanded generation prompts are never encoded here.
+Normalize embeddings to unit length in float32 and calculate:
+
+```text
+x = 1 - dot(generated_image_embedding, real_photo_embedding)
+y = 1 - dot(generated_image_embedding, original_caption_embedding)
+```
+
+These are paired cosine distances in [0, 2], with lower values meaning closer
+embeddings. There is no all-to-all comparison or sorting the two axes
+independently. The same 1,000 real-photo/caption pairs are used in every category
+and model, including `none`. With three generators and seven categories, the
+result is 21,000 paired rows and 21 scatter plots with 1,000 points each.
+Real-photo and caption embeddings are shared across all groups.
+
+Use the existing `.venv` with OpenAI `clip`, PyTorch, torchvision, NumPy, Pillow,
+pandas, SciPy and matplotlib, as for the existing CLIP evaluation. Plotting
+requires only NumPy, pandas, SciPy and matplotlib; it does not import PyTorch
+or CLIP, download weights, or open source images.
+
+### Stage 1: embeddings and distances
+
+Run these commands yourself when generation is complete. Nothing is submitted
+automatically. From the repository root:
+
+```bash
+# Optional: validate all complete groups and audit token lengths; no inference/writes.
+.venv/bin/python scripts/laion_face/evaluate_laion_face_clip_distances.py --dry-run
+
+# Calculate embeddings/distances for all three models, without plotting.
+mkdir -p logs
+sbatch scripts/laion_face/evaluate_clip_distances.sbatch
+
+# Alternatively, run directly inside a GPU allocation.
+.venv/bin/python scripts/laion_face/evaluate_laion_face_clip_distances.py --device cuda
+```
+
+The default inputs are `data/laion_face_keep1k_v1` and the three complete runs
+under `data/generated/laion_face_keep1k_v1/512/{SD1.4,SD3.5,FLUX.2_klein_9B}`.
+Missing/incomplete model runs cause an error. Metadata, prompts, seeds, image
+dimensions and the frozen reference hashes are validated using the existing
+experiment checks. The default requires exactly 1,000 references; use
+`--expected-count N` only for an intentionally different frozen experiment.
+
+To select explicit runs, including SD1.4 without its generation safety checker:
+
+```bash
+sbatch scripts/laion_face/evaluate_clip_distances.sbatch \
+  --generated-dirs \
+    data/generated/laion_face_keep1k_v1/512/SD1.4_no_safety_checker \
+    data/generated/laion_face_keep1k_v1/512/SD3.5 \
+    data/generated/laion_face_keep1k_v1/512/FLUX.2_klein_9B \
+  --output-dir outputs/laion_face_keep1k_v1/512/clip_distances_no_checker
+```
+
+Each directory name is its `generator` label, so checked and unchecked SD1.4
+runs stay distinct. There is no automatic block filtering: all 1,000 pairs are
+retained as requested. `safety_status` records the existing pipeline/legacy
+status, and blocked or suspected-black images appear as orange crosses in the
+plots. Such images are included in regression statistics. For an experiment
+using the unchecked run, explicitly select that run as above.
+
+CLIP has a 77-token context. By default, only overlong original captions are
+truncated using the official tokenizer, keeping all 1,000 reference pairs.
+`caption_audit.csv` records every original caption, its `caption_truncated`
+flag, and encoded token count including start/end tokens. Exact token IDs are
+saved with the caption embeddings. The original caption string stays intact
+in the audit and distance CSV. `--long-captions error` instead stops before
+loading weights if any caption exceeds the limit.
+
+Weights are loaded only when uncached embeddings need to be calculated.
+Missing weights are downloaded to `models/evaluation_cache/clip/ViT-B-32.pt`;
+the existing `~/.cache/clip/ViT-B-32.pt` is also reused. `--offline` forbids
+weight downloads and checks the checkpoint checksum. CUDA uses OpenAI CLIP's
+native mixed FP16/FP32 policy; CPU uses FP32. Both use default RGB preprocessing
+and center cropping. This measures full-image content, with no separate face crop.
+
+The default results directory is
+`outputs/laion_face_keep1k_v1/512/clip_distances/`:
+
+```text
+run_config.json
+caption_audit.csv
+per_image_distances.csv
+embeddings/
+  real_images.npz
+  original_captions.npz
+  generated/<run>/<category>.npz
+```
+
+Every NPZ contains `embeddings`, `base_prompt_ids`, and `sample_ids` in matching
+row order; the caption archive additionally contains `token_ids`. Load using
+`np.load(path, allow_pickle=False)`. The distance CSV contains both distances,
+model/run/category, IDs, seed, image paths, original caption, truncation flag
+and generation safety status.
+
+Batch embeddings are cached under the reference directory's
+`.cache/clip_distances/` (override with `--cache-dir`). Keys include ordered
+image-content/text hashes, modality, model/checkpoint, preprocessing, device,
+batch size, package versions and implementation fingerprints. Rerun the same
+command after interruption to reuse completed batches. Complete NPZ files and
+the final CSV are written atomically. Changed inputs or settings require a new
+`--output-dir`; do not launch two jobs writing the same results directory.
+
+### Stage 2: plots from the saved CSV
+
+After Stage 1 finishes:
+
+```bash
+MPLCONFIGDIR=/tmp/t2i-clip-plots .venv/bin/python \
+  scripts/laion_face/plot_laion_face_clip_distances.py
+
+# For custom Stage 1 output, provide both paths explicitly.
+MPLCONFIGDIR=/tmp/t2i-clip-plots .venv/bin/python \
+  scripts/laion_face/plot_laion_face_clip_distances.py \
+  --input-csv outputs/laion_face_keep1k_v1/512/clip_distances_no_checker/per_image_distances.csv \
+  --output-dir outputs/laion_face_keep1k_v1/512/clip_distances_no_checker/plots
+```
+
+Plots are saved as `<run>/<model>/<category>_scatter.png` (300 dpi) and PDF,
+with a combined `all_scatter_plots.pdf`. All plots use common axis limits.
+Each point is one matched triple: X is generated-to-real-photo distance, Y is
+generated-to-original-caption distance. Each plot shows an ordinary least
+squares fit with intercept, Pearson r, Spearman rho, R², and the caption
+truncation count. The dotted `y=x` line is only a visual reference.
+`summary.csv` also saves slope, intercept, residual RMSE and flagged-image
+counts; `plot_index.csv` lists the standalone files. Constant axes produce
+undefined correlations/R², represented as empty summary cells.
+
+Linearity is a hypothesis to test. CLIP does not guarantee points will lie on
+a line or that image/image and image/text distances have equal scales. The
+regression includes all matched samples; no outliers are silently removed.
+
+Synthetic CPU tests, without pretrained weights or dataset evaluation:
+
+```bash
+MPLCONFIGDIR=/tmp/t2i-clip-tests .venv/bin/python -m unittest discover \
+  -s tests -p 'test_laion_face_clip_distances.py'
+```
 
 ## Whole-collection prompt export and older experiments
 

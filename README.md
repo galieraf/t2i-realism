@@ -5,6 +5,9 @@ are in `scripts/laion_face/`. The [single guide](scripts/laion_face/README.md)
 covers downloading, manual review, freezing the first 1,000 `keep` records,
 generating 7,000 images per model at 512x512, and running FID/KID separately.
 Install its dependencies from `scripts/laion_face/requirements.txt`.
+The guide also covers [paired CLIP distances](scripts/laion_face/README.md#paired-clip-distances-calculate-first-plot-later):
+first save embeddings and generated-to-real-photo/caption distances, then build
+one scatter plot per generator/category from the saved CSV.
 
 ## Thesis score tables
 
