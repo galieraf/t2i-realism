@@ -22,6 +22,7 @@ models/
 .cache/
 hf_cache/
 torch_cache/
+reports/
 
 # Model weights
 *.ckpt
