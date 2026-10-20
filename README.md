@@ -63,6 +63,17 @@ counterpart. There are no gaps, borders, or embedded labels. At 12 cm wide,
 the square-image matrix is 24 cm high. Sampling uses four distinct scenes and
 matched generation seeds, without filtering on quality scores.
 
+To build ten matrices per generator/category (180 total) in a separate folder:
+
+```bash
+MPLCONFIGDIR=/tmp/t2i-report-matplotlib .venv/bin/python scripts/build_image_pair_matrices.py --seed 20261018 --matrices-per-category 10 --output-dir reports/image_pair_matrices_10
+```
+
+The expanded set uses 40 distinct scenes in each generator/category, with no
+repeated scenes across its ten matrices. The first matrix preserves the earlier
+sample. Individual PNGs and PDFs are grouped by generator and category;
+`INDEX.csv` maps all matrices to pages in the combined PDF. Notes are in English.
+
 ## Supervisor review package
 
 Build an English PDF atlas from the original CLIP, FG-IAA, LAION, HPSv3, and M3-AGIQA
