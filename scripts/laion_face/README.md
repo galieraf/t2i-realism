@@ -341,11 +341,13 @@ truncations, while its T5 stream retains the full prompts. Captions stay verbati
 the audit does not automatically exclude long prompts from evaluation.
 
 `run_config.json` freezes input hashes, engine source hash, model, dimensions,
-steps, guidance, batch size, dtype, offload, seed offset, and package versions.
+steps, guidance, batch size, dtype, offload, seed offset, package versions, and
+SD1.4's safety-checker setting.
 Changing these settings requires a new output directory. The smoke-test limit
 is deliberately excluded from the configuration. CLI options include
 `--experiment-dir`, `--output-dir`, `--batch-size`, `--width`, `--height`,
-`--num-inference-steps`, `--guidance-scale`, and `--seed-offset`.
+`--num-inference-steps`, `--guidance-scale`, `--seed-offset`, and SD1.4-only
+`--disable-safety-checker`.
 
 ### NSFW flags and blocking reports
 
@@ -358,6 +360,41 @@ Statuses are `blocked` (pipeline flag true), `passed` (pipeline flag false), and
 `not_available` (the pipeline did not supply a flag). In the current setup SD1.4
 has an internal safety checker; SD3.5 and FLUX do not return this flag. A missing
 flag stays null and is not treated as a negative classification.
+
+To generate SD1.4 images without its post-generation NSFW checker, use the
+explicit option below. The checker is enabled by default. With this option the
+default output is a separate `512/SD1.4_no_safety_checker/` run, keeping the
+existing checked images and scores available. No directory deletion is needed.
+
+```bash
+# Check inputs and the destination without generating images.
+.venv/bin/python scripts/laion_face/generate_laion_face.py \
+  --generator SD1.4 --disable-safety-checker --dry-run
+
+# Submit a trial, then submit the full run after the trial finishes.
+sbatch scripts/laion_face/generate_sd14.sbatch --disable-safety-checker --max-base-prompts 10
+sbatch scripts/laion_face/generate_sd14.sbatch --disable-safety-checker
+```
+
+This loads the pipeline with `safety_checker=None` and
+`requires_safety_checker=False`. Captions, seeds, steps, guidance, and dimensions
+are unchanged. The run records `safety_checker: "disabled"` in `run_config.json`.
+Image records have status `disabled`, `nsfw_detected: null`, and source
+`pipeline_safety_checker_disabled`; these images are not counted as checked or
+passed. The summary includes `n_safety_checker_disabled`. Disabling the checker
+does not restore old black PNGs, so the separate run generates all seven variants
+again. Resuming with a different checker setting in the same directory is rejected.
+
+When that run is complete, evaluate it separately:
+
+```bash
+sbatch scripts/laion_face/evaluate_fid.sbatch SD1.4 \
+  --generated-dir data/generated/laion_face_keep1k_v1/512/SD1.4_no_safety_checker \
+  --output-dir outputs/laion_face_keep1k_v1/512/SD1.4_no_safety_checker
+```
+
+The usual full-group FID validation remains in place. With a disabled checker,
+there are no automatic NSFW exclusions or claims that images passed a check.
 
 The summary includes the number/fraction of observed blocked or suspected-blocked
 images overall and by category, confirmed pipeline blocks, flag coverage, and
@@ -385,7 +422,8 @@ tokenizers are already cached in this project. `--reports-only` requires an
 existing run, takes the usual run locks, and does not load generation weights.
 Ordinary generation also refreshes reports automatically. The three known
 pre-tracking engine fingerprints can migrate to the observer-only update while
-preserving every sampling setting; `previous_generator_script_sha256` records
+preserving every sampling setting; the known native-flag SD1.4 revision also
+migrates as checker-enabled. `previous_generator_script_sha256` records
 the old engine fingerprint in `run_config.json`. Other setting/version changes
 still require a new output directory.
 

@@ -10,7 +10,7 @@ from PIL import Image
 from laion_face_experiment import atomic_json, csv_bytes, sha256_file
 
 BLOCKED_STATUSES = {"blocked", "legacy_black"}
-STATUSES = BLOCKED_STATUSES | {"passed", "not_available", "legacy_unrecorded"}
+STATUSES = BLOCKED_STATUSES | {"passed", "not_available", "disabled", "legacy_unrecorded"}
 IDENTITY_FIELDS = ("image_path", "prompt_id", "base_prompt_id", "modifier_name", "seed", "model")
 
 
@@ -91,12 +91,14 @@ def summarize(records):
             "pipeline_block_fraction": counts["blocked"] / (counts["blocked"] + counts["passed"])
                 if counts["blocked"] + counts["passed"] else None,
             "n_legacy_black": counts["legacy_black"], "n_legacy_unrecorded": counts["legacy_unrecorded"],
-            "n_no_pipeline_flag": counts["not_available"]}
+            "n_no_pipeline_flag": counts["not_available"] + counts["disabled"],
+            "n_safety_checker_disabled": counts["disabled"]}
 
 
 class SafetyTracker:
-    def __init__(self, output):
+    def __init__(self, output, safety_checker_disabled=False):
         self.output = Path(output)
+        self.safety_checker_disabled = safety_checker_disabled
         self.records = load_events(self.output, repair=True)
 
     def append(self, record):
@@ -105,11 +107,16 @@ class SafetyTracker:
         self.records[(int(record["prompt_id"]), int(record["seed"]), record["model"])] = record
 
     def record(self, row, nsfw_detected):
+        if self.safety_checker_disabled and nsfw_detected is not None:
+            raise ValueError("A disabled safety checker unexpectedly returned an NSFW flag.")
+        status = "not_available" if nsfw_detected is None else "blocked" if nsfw_detected else "passed"
+        if self.safety_checker_disabled:
+            status = "disabled"
         self.append({**{key: row[key] for key in IDENTITY_FIELDS},
                      "image_sha256": sha256_file(self.output / row["image_path"]),
                      "nsfw_detected": nsfw_detected,
-                     "status": "not_available" if nsfw_detected is None else "blocked" if nsfw_detected else "passed",
-                     "source": "pipeline"})
+                     "status": status,
+                     "source": "pipeline_safety_checker_disabled" if self.safety_checker_disabled else "pipeline"})
 
     def report(self, rows, n_expected, variants):
         records = safety_snapshot(self.output, rows, self.records)

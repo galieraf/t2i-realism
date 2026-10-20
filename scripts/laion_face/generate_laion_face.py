@@ -21,6 +21,8 @@ LEGACY_ENGINE_HASHES = {
     "SD3.5": "d93645c9bf20eb3fd2244252b0f7f234675e1f7157ab1a4e80523cc1fac80c93",
     "FLUX.2_klein_9B": "c8657e247cc2bc4cf48479b5eb2a53a6124c037b6237f3613bbb352feb4c37f3",
 }
+# This revision recorded native flags and always used SD1.4's default checker.
+SD14_CHECKED_ENGINE_HASH = "df718c288112274cf849ef438365d315113dc411bef338acce556e684ac0ce72"
 
 
 def package_versions():
@@ -97,12 +99,16 @@ def check_existing(output, config, engine, prompts):
         saved = json.loads(path.read_text(encoding="utf-8"))
         comparable = dict(saved)
         previous = comparable.pop("previous_generator_script_sha256", None)
-        legacy_hash = LEGACY_ENGINE_HASHES[config["generator"]]
-        if previous is not None and previous != legacy_hash:
+        compatible_hashes = {LEGACY_ENGINE_HASHES[config["generator"]]}
+        if config["generator"] == "SD1.4":
+            compatible_hashes.add(SD14_CHECKED_ENGINE_HASH)
+        if previous is not None and previous not in compatible_hashes:
             raise ValueError("Unknown previous generation engine fingerprint.")
-        if comparable.get("generator_script_sha256") == legacy_hash:
-            # This known revision gained only an observer callback; sampling is unchanged.
+        if comparable.get("generator_script_sha256") in compatible_hashes:
+            # Known revisions retain their sampling behavior with default options.
             comparable["generator_script_sha256"] = config["generator_script_sha256"]
+            if config["generator"] == "SD1.4":
+                comparable.setdefault("safety_checker", "enabled")
         if comparable != config:
             raise ValueError("Generation settings changed; use a new --output-dir to avoid mixing runs.")
     elif (output / "metadata.csv").exists() or (
@@ -139,8 +145,9 @@ def generate(args):
     splits = json.loads((experiment / "prompts/prompt_splits_v2.json").read_text())
     engine.validate_splits(splits, prompts)
     resolution = str(args.width) if args.width == args.height else f"{args.width}x{args.height}"
+    run_name = args.generator + ("_no_safety_checker" if args.disable_safety_checker else "")
     output = project_path(args.output_dir) if args.output_dir else (
-        ROOT / "data/generated" / experiment.name / resolution / args.generator)
+        ROOT / "data/generated" / experiment.name / resolution / run_name)
     config = {
         "schema_version": 1, "generator": args.generator, "model": engine.MODEL_ID,
         "experiment_dir": str(experiment.resolve()),
@@ -156,6 +163,8 @@ def generate(args):
         "n_references": len(references), "n_prompts": len(prompts),
         "package_versions": package_versions(),
     }
+    if args.generator == "SD1.4":
+        config["safety_checker"] = "disabled" if args.disable_safety_checker else "enabled"
     # A smoke test selects whole baseline/modifier groups; its size is not a run setting.
     variants = len(prompts) // len(references)
     limit = None if args.max_base_prompts is None else min(len(references), args.max_base_prompts) * variants
@@ -164,6 +173,8 @@ def generate(args):
     print(f"Generator: {args.generator}; references: {len(references)}; variants: {variants}")
     print(f"Images this invocation: {requested}/{len(prompts)}; metadata rows already saved: {len(rows)}")
     print(f"Resolution: {args.width}x{args.height}; output: {output}")
+    if args.generator == "SD1.4":
+        print(f"Pipeline safety checker: {config['safety_checker']}")
     if args.dry_run:
         print("Dry run complete; no model/tokenizer downloads or output writes.")
         return
@@ -184,7 +195,7 @@ def generate(args):
         if (not (output / "token_lengths.csv").exists() or token_summary.get("schema_version") != 2
                 or token_summary.get("run_config_sha256") != sha256_file(output / "run_config.json")):
             token_audit(prompts, args.generator, engine.MODEL_ID, output)
-        tracker = SafetyTracker(output)
+        tracker = SafetyTracker(output, safety_checker_disabled=args.disable_safety_checker)
         if args.reports_only:
             refresh_reports(output, config, engine, prompts, variants, tracker)
             return
@@ -211,6 +222,7 @@ def generate(args):
             guidance_scale=config["guidance_scale"],
             image_result_callback=tracker.record,
             force_prompt_ids=force_ids,
+            disable_safety_checker=args.disable_safety_checker,
         )
         try:
             engine.generate_dataset(engine_args)
@@ -233,11 +245,15 @@ def parse_args(argv=None):
     parser.add_argument("--seed-offset", type=int, default=1000)
     parser.add_argument("--num-inference-steps", type=int)
     parser.add_argument("--guidance-scale", type=float)
+    parser.add_argument("--disable-safety-checker", action="store_true",
+                        help="SD1.4 only: disable the checker; default output gets _no_safety_checker suffix.")
     parser.add_argument("--max-base-prompts", type=int, help="Smoke test: first N complete groups of seven.")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--reports-only", action="store_true",
                         help="Refresh token/safety reports for saved images without generating images.")
     args = parser.parse_args(argv)
+    if args.disable_safety_checker and args.generator != "SD1.4":
+        parser.error("--disable-safety-checker is only supported for SD1.4")
     for key in ("batch_size", "num_inference_steps", "max_base_prompts"):
         if getattr(args, key) is not None and getattr(args, key) < 1:
             parser.error(f"--{key.replace('_', '-')} must be positive")

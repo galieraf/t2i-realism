@@ -222,6 +222,8 @@ def parse_args():
     parser.add_argument("--height", type=int, default=512)
     parser.add_argument("--num-inference-steps", type=int, default=50)
     parser.add_argument("--guidance-scale", type=float, default=7.5)
+    parser.add_argument("--disable-safety-checker", action="store_true",
+                        help="Save generated images without the pipeline's NSFW checker.")
     return parser.parse_args()
 
 
@@ -307,9 +309,13 @@ def generate_dataset(args):
         from diffusers import StableDiffusionPipeline
 
         load_started = perf_counter()
+        load_options = {"torch_dtype": torch.float16}
+        if getattr(args, "disable_safety_checker", False):
+            load_options.update(safety_checker=None, requires_safety_checker=False)
+            print("Pipeline safety checker: disabled")
         pipe = StableDiffusionPipeline.from_pretrained(
             args.model,
-            torch_dtype=torch.float16,
+            **load_options,
         ).to("cuda")
         print(f"Pipeline loaded in {perf_counter() - load_started:.2f}s")
 

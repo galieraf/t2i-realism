@@ -34,6 +34,77 @@ class FlaggedPipelines(FakePipelines):
 
 
 class SafetyTests(unittest.TestCase):
+    def test_disabled_checker_load_options_flags_resume_and_fid_inputs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            fixture = Fixture(Path(tmp))
+            fixture.prepare()
+            harness = FakePipelines()
+            args = fixture.generate_args("SD1.4", "--disable-safety-checker", "--max-base-prompts", "1")
+            harness.run(args)
+            options = harness.factory.from_pretrained.call_args.kwargs
+            self.assertIsNone(options["safety_checker"])
+            self.assertIs(options["requires_safety_checker"], False)
+            output = fixture.root / "SD1.4"
+            config = json.loads((output / "run_config.json").read_text())
+            self.assertEqual(config["safety_checker"], "disabled")
+            harness.calls.clear()
+            harness.run(fixture.generate_args("SD1.4", "--disable-safety-checker"))
+            self.assertEqual(sum(len(c["prompt"]) for c in harness.calls), 14)
+            self.assertEqual([g.seed for c in harness.calls for g in c["generator"]], [1042] * 7 + [1009] * 7)
+            records = list(safety.load_events(output).values())
+            self.assertEqual(len(records), 21)
+            self.assertEqual({r["status"] for r in records}, {"disabled"})
+            self.assertTrue(all(r["nsfw_detected"] is None for r in records))
+            summary = json.loads((output / "safety_summary.json").read_text())
+            self.assertEqual(summary["n_safety_checker_disabled"], 21)
+            self.assertEqual(summary["n_pipeline_checked"], 0)
+            self.assertEqual(summary["n_no_pipeline_flag"], 21)
+            self.assertIsNone(summary["pipeline_block_fraction"])
+            refs, groups = evaluation.validate_groups(fixture.output, output, 1000)
+            retained, filtered, excluded = safety.filter_blocked_groups(refs, groups, records)
+            self.assertEqual(len(retained), 3)
+            self.assertTrue(all(len(images) == 3 for images in filtered.values()))
+            self.assertFalse(excluded)
+            harness.calls.clear()
+            harness.run(fixture.generate_args("SD1.4", "--disable-safety-checker"))
+            self.assertFalse(harness.calls)
+            with self.assertRaisesRegex(ValueError, "settings changed"):
+                harness.run(fixture.generate_args())
+
+    def test_cannot_disable_checker_in_existing_checked_run(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            fixture = Fixture(Path(tmp))
+            fixture.prepare()
+            harness = FlaggedPipelines()
+            harness.run(fixture.generate_args())
+            output = fixture.root / "SD1.4"
+            before = {p.relative_to(output): p.read_bytes() for p in output.rglob("*") if p.is_file()}
+            with self.assertRaisesRegex(ValueError, "settings changed"):
+                harness.run(fixture.generate_args("SD1.4", "--disable-safety-checker"))
+            self.assertEqual(before, {p.relative_to(output): p.read_bytes() for p in output.rglob("*") if p.is_file()})
+
+    def test_existing_native_checked_run_migrates_as_enabled(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            fixture = Fixture(Path(tmp))
+            fixture.prepare()
+            harness = FlaggedPipelines()
+            harness.run(fixture.generate_args())
+            output = fixture.root / "SD1.4"
+            config = json.loads((output / "run_config.json").read_text())
+            config.pop("safety_checker")
+            config["generator_script_sha256"] = generation.SD14_CHECKED_ENGINE_HASH
+            common.atomic_json(output / "run_config.json", config)
+            original = {p.name: p.read_bytes() for p in (output / "images").glob("*.png")}
+            with self.assertRaisesRegex(ValueError, "settings changed"):
+                harness.run(fixture.generate_args("SD1.4", "--disable-safety-checker"))
+            harness.calls.clear()
+            harness.run(fixture.generate_args("SD1.4", "--reports-only"))
+            self.assertFalse(harness.calls)
+            migrated = json.loads((output / "run_config.json").read_text())
+            self.assertEqual(migrated["safety_checker"], "enabled")
+            self.assertEqual(migrated["previous_generator_script_sha256"], generation.SD14_CHECKED_ENGINE_HASH)
+            self.assertEqual(original, {p.name: p.read_bytes() for p in (output / "images").glob("*.png")})
+
     def test_native_flags_summary_and_whole_group_exclusion(self):
         with tempfile.TemporaryDirectory() as tmp:
             fixture = Fixture(Path(tmp))
