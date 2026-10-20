@@ -16,6 +16,7 @@ go directly to [generation](#generate-images-separately).
 | `laion_face_experiment.py` | Shared experiment storage and validation |
 | `generate_laion_face.py` | Run one of the three existing generation engines |
 | `evaluate_laion_face_fid.py` | Validate complete groups and calculate FID/KID |
+| `safety_tracking.py` | Record pipeline NSFW flags, summarize blocks, and filter complete caption groups |
 | `*.sbatch`, `env.sh` | Independent Slurm jobs and their environment setup |
 | `requirements.txt` | Combined LAION-Face dependencies |
 
@@ -301,6 +302,9 @@ data/generated/laion_face_keep1k_v1/512/<MODEL>/
   token_lengths.csv
   token_summary.json
   generation_status.json
+  safety_events.jsonl
+  safety_flags.csv
+  safety_summary.json
 ```
 
 `MODEL` is `SD1.4`, `SD3.5`, or `FLUX.2_klein_9B`. The existing `data/generated`
@@ -326,12 +330,64 @@ SD3.5 CLIP stream. None exceed the SD3.5 T5 or FLUX limits. The generation
 pipeline applies its normal truncation; inspect `token_lengths.csv` when
 interpreting modifier effects on these long captions.
 
+`token_lengths.csv` now includes `modifier_token_count`, `modifier_tokens_kept`,
+`modifier_tokens_dropped`, and `modifier_status` (`none`, `full`, `partial`, or
+`missing`). Counts use offsets from the actual full and truncated tokenizer
+inputs, including FLUX chat formatting. For the current SD1.4 selection, the
+137 truncations comprise 10 baselines, 67 partially retained modifiers, and
+60 completely missing modifiers. These numbers describe all 7,000 planned
+prompts; none of the first 70 prompts is truncated. SD3.5 has the same CLIP
+truncations, while its T5 stream retains the full prompts. Captions stay verbatim;
+the audit does not automatically exclude long prompts from evaluation.
+
 `run_config.json` freezes input hashes, engine source hash, model, dimensions,
 steps, guidance, batch size, dtype, offload, seed offset, and package versions.
 Changing these settings requires a new output directory. The smoke-test limit
 is deliberately excluded from the configuration. CLI options include
 `--experiment-dir`, `--output-dir`, `--batch-size`, `--width`, `--height`,
 `--num-inference-steps`, `--guidance-scale`, and `--seed-offset`.
+
+### NSFW flags and blocking reports
+
+After every newly saved image, `safety_events.jsonl` records the pipeline's
+`nsfw_content_detected` flag and the saved image hash. On completion, interruption,
+or resume, this journal produces one current record per completed image in
+`safety_flags.csv` and aggregate statistics in `safety_summary.json`.
+
+Statuses are `blocked` (pipeline flag true), `passed` (pipeline flag false), and
+`not_available` (the pipeline did not supply a flag). In the current setup SD1.4
+has an internal safety checker; SD3.5 and FLUX do not return this flag. A missing
+flag stays null and is not treated as a negative classification.
+
+The summary includes the number/fraction of observed blocked or suspected-blocked
+images overall and by category, confirmed pipeline blocks, flag coverage, and
+the number/fraction of observed caption groups excluded from FID. Rates use the
+images actually completed, rather than the full 7,000 planned images. A separate
+pipeline block fraction uses only images with explicit true/false flags; it is
+null when no such flags are available.
+
+The old smoke-test images predate flag recording. Their exact model flags cannot
+be recovered from PNGs. Reports label an old all-black image `legacy_black` and
+conservatively exclude its caption group; other old images are
+`legacy_unrecorded`. Both keep the original flag null. These inferred cases are
+counted separately from confirmed pipeline flags. Existing images are preserved.
+
+Refresh reports for the existing SD1.4 smoke test without GPU generation:
+
+```bash
+export HF_HOME="$HOME/hf_cache"
+export HF_HUB_CACHE="$HF_HOME/hub"
+.venv/bin/python scripts/laion_face/generate_laion_face.py --generator SD1.4 --reports-only
+```
+
+The token audit uses cached tokenizer files or downloads them if needed. Complete
+tokenizers are already cached in this project. `--reports-only` requires an
+existing run, takes the usual run locks, and does not load generation weights.
+Ordinary generation also refreshes reports automatically. The three known
+pre-tracking engine fingerprints can migrate to the observer-only update while
+preserving every sampling setting; `previous_generator_script_sha256` records
+the old engine fingerprint in `run_config.json`. Other setting/version changes
+still require a new output directory.
 
 ## Calculate FID/KID later
 
@@ -359,6 +415,34 @@ The evaluator reads exactly the selected 1,000 full reference images and checks
 that every category has exactly one generated image per reference ID, matching
 the prompts, model, seed, and dimensions. It calculates seven separate FID/KID
 comparisons per model. It does not combine categories into one distribution.
+
+Before extracting features, any blocked variant (including baseline) excludes
+its entire `base_prompt_id` group: all seven synthetic images and the associated
+real photograph. Old `legacy_black` images trigger the same conservative
+exclusion. Every category is evaluated against the same retained real set and
+the same retained base IDs, with at least two images per set required. Images
+are not deleted. Complete generation coverage is checked before filtering;
+missing outputs cannot be hidden by an excluded group.
+
+`excluded_groups.json` records the excluded IDs and triggering categories/statuses.
+`scores.csv` adds `n_reference_before_filter` and `n_excluded_groups` beside the
+actual `n_real`/`n_generated` counts. This is a conditional FID/KID on groups that
+survived the block filter, so retain the blocking statistics alongside the metric.
+Separate model runs can exclude different groups. For direct cross-model
+comparison, pass the other complete model directories with repeatable
+`--safety-peer-dir` arguments to every evaluation job. The union of blocked
+groups is then excluded from each model, producing common retained base IDs.
+For example, append the SD3.5 and FLUX directories to the SD1.4 FID command:
+
+```bash
+sbatch scripts/laion_face/evaluate_fid.sbatch SD1.4 \
+  --safety-peer-dir data/generated/laion_face_keep1k_v1/512/SD3.5 \
+  --safety-peer-dir data/generated/laion_face_keep1k_v1/512/FLUX.2_klein_9B
+```
+
+For the SD3.5 job supply SD1.4 and FLUX as peers; for FLUX supply SD1.4 and
+SD3.5. All peer runs must be complete and match the same frozen selection and
+seed offset. With no peer arguments, filtering uses the current model alone.
 
 The protocol is [clean-fid](https://github.com/GaParmar/clean-fid), Inception-v3,
 `mode="clean"`, full RGB images, PIL bicubic resize to 299x299, no face crop,
@@ -410,6 +494,7 @@ passing their dataset explicitly as `--reference-dir`.
 
 ```bash
 .venv/bin/python -m unittest discover -s tests -p 'test_laion_face_experiment.py'
+.venv/bin/python -m unittest discover -s tests -p 'test_laion_face_safety.py'
 .venv/bin/python -m unittest discover -s tests -p 'test_prepare_laion_face.py'
 .venv/bin/python -m unittest discover -s tests -p 'test_review_laion_face.py'
 .venv/bin/python -m unittest discover -s tests -p 'test_sd_generation_batching.py'

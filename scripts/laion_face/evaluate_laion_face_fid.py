@@ -18,6 +18,7 @@ from laion_face_experiment import (
     json_bytes, load_experiment, project_path, read_csv, reference_image,
     sha256_file, validate_generated_rows,
 )
+from safety_tracking import filter_blocked_groups, safety_snapshot, summarize
 
 
 def reference_set(reference_dir):
@@ -145,8 +146,24 @@ def evaluate(args):
     args.output_dir = project_path(args.output_dir)
     references, groups = validate_groups(args.reference_dir, args.generated_dir, args.seed_offset)
     print(f"Validated {len(references)} references and {len(groups)} complete groups.", flush=True)
+    safety_rows = [row for row in read_csv(args.generated_dir / "metadata.csv")
+                   if int(row["seed"]) == int(row["base_prompt_id"]) + args.seed_offset]
+    safety = safety_snapshot(args.generated_dir, safety_rows)
+    peer_dirs = sorted({project_path(path).resolve() for path in args.safety_peer_dir}
+                       - {args.generated_dir.resolve()})
+    for peer in peer_dirs:
+        peer_refs, _ = validate_groups(args.reference_dir, peer, args.seed_offset)
+        if set(peer_refs) != set(references):
+            raise ValueError("Safety peer uses a different reference set.")
+        peer_rows = [row for row in read_csv(peer / "metadata.csv")
+                     if int(row["seed"]) == int(row["base_prompt_id"]) + args.seed_offset]
+        safety.extend(safety_snapshot(peer, peer_rows))
+    n_original = len(references)
+    references, groups, excluded = filter_blocked_groups(references, groups, safety)
+    print(f"Safety filtering: excluded {len(excluded)} whole caption groups; "
+          f"retained {len(references)}/{n_original} references in every category.", flush=True)
     if len(references) < 2:
-        raise ValueError("FID/KID need at least two images in each group.")
+        raise ValueError("FID/KID need at least two images in each group after safety filtering.")
     if args.dry_run:
         return
     import numpy as np
@@ -177,6 +194,13 @@ def evaluate(args):
         "kid_subsets": args.kid_subsets, "kid_subset_size": min(args.kid_subset_size, len(ids)),
         "preprocessing": "full RGB images; clean-fid PIL bicubic resize to 299x299; no face crop",
         "fid_calculation": "standard Frechet distance; scipy.linalg.sqrtm without deprecated disp argument",
+        "safety_filter": "Exclude every variant and its real reference if any variant is blocked or legacy-black.",
+        "safety_snapshot_sha256": digest_bytes(json_bytes(safety)),
+        "safety_peer_dirs": [str(path) for path in peer_dirs],
+        "safety_counts": summarize(safety),
+        "n_reference_before_filter": n_original,
+        "excluded_base_prompt_ids": [row["base_prompt_id"] for row in excluded],
+        "retained_base_prompt_ids": ids,
     }
     cache_dir = project_path(args.cache_dir) if args.cache_dir else args.reference_dir / ".cache/clean_fid"
     with directory_lock(args.output_dir, ".fid.lock"):
@@ -188,6 +212,8 @@ def evaluate(args):
             raise ValueError("Existing scores have no configuration; use a new --output-dir.")
         else:
             atomic_json(config_path, config)
+        # Preserve the exclusion audit even if a later GPU/metric computation is interrupted.
+        atomic_json(args.output_dir / "excluded_groups.json", excluded)
         extractor = None
 
         def extract(paths):
@@ -215,7 +241,8 @@ def evaluate(args):
             if not np.isfinite([score, kid]).all():
                 raise ValueError(f"Non-finite scores for {model}/{category}")
             result = {"model": model, "modifier_name": category, "n_real": len(ids),
-                      "n_generated": len(images), "fid": score, "kid": kid}
+                      "n_generated": len(images), "fid": score, "kid": kid,
+                      "n_reference_before_filter": n_original, "n_excluded_groups": len(excluded)}
             results.append(result)
             print(result, flush=True)
         baselines = {r["model"]: r for r in results if r["modifier_name"] == "none"}
@@ -238,6 +265,8 @@ def parse_args(argv=None):
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--cache-dir", type=Path, help="Shared feature cache; default: reference-dir/.cache/clean_fid")
+    parser.add_argument("--safety-peer-dir", type=Path, action="append", default=[],
+                        help="Also exclude blocked groups from this complete model run; repeat for a common model comparison set.")
     parser.add_argument("--kid-seed", type=int, default=42)
     parser.add_argument("--kid-subsets", type=int, default=100)
     parser.add_argument("--kid-subset-size", type=int, default=1000)

@@ -2,6 +2,7 @@
 from contextlib import redirect_stdout
 import io
 import json
+import re
 from pathlib import Path
 import sqlite3
 import sys
@@ -94,7 +95,8 @@ class FakePipelines:
     @staticmethod
     def audit(prompts, generator, model, output):
         (output / "token_lengths.csv").write_text("fixture\n")
-        common.atomic_json(output / "token_summary.json", {})
+        common.atomic_json(output / "token_summary.json", {
+            "schema_version": 2, "run_config_sha256": common.sha256_file(output / "run_config.json")})
 
     def run(self, args):
         with patch.dict(sys.modules, self.modules), patch.object(generation, "token_audit", side_effect=self.audit):
@@ -217,7 +219,14 @@ class GenerationTests(unittest.TestCase):
             calls = []
 
             def __call__(self, texts, **kwargs):
-                return {"input_ids": [list(range(len(text.split()) + 2)) for text in texts]}
+                ids, offsets = [], []
+                for text in texts:
+                    spans = [(match.start(), match.end()) for match in re.finditer(r"\S+", text)]
+                    if kwargs.get("truncation"):
+                        spans = spans[:kwargs["max_length"] - 2]
+                    ids.append(list(range(len(spans) + 2)))
+                    offsets.append([(0, 0), *spans, (0, 0)])
+                return {"input_ids": ids, "offset_mapping": offsets}
 
             def apply_chat_template(self, messages, **kwargs):
                 self.calls.append(kwargs)
@@ -237,6 +246,35 @@ class GenerationTests(unittest.TestCase):
                     generation.token_audit(prompts, "FLUX.2_klein_9B", "fixture", output)
                     self.assertEqual(common.read_csv(output / "token_lengths.csv")[0]["token_count"], "84")
                     self.assertFalse(Tokenizer.calls[0]["enable_thinking"])
+
+    def test_token_audit_distinguishes_full_partial_and_missing_modifiers(self):
+        class Tokenizer:
+            def __call__(self, texts, **kwargs):
+                ids, offsets = [], []
+                for text in texts:
+                    spans = [(m.start(), m.end()) for m in re.finditer(r"\S+", text)]
+                    if kwargs.get("truncation"):
+                        spans = spans[:kwargs["max_length"] - 2]
+                    ids.append(list(range(len(spans) + 2)))
+                    offsets.append([(0, 0), *spans, (0, 0)])
+                return {"input_ids": ids, "offset_mapping": offsets}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp)
+            common.atomic_json(output / "run_config.json", {})
+            prompts = []
+            for pid, length in enumerate((72, 74, 75)):
+                base = " ".join(["base"] * length)
+                prompts.append(dict(prompt_id=pid, sample_id=str(pid), modifier_name="lighting",
+                                    base_prompt=base, prompt=base + ", one two three"))
+            factory = Mock()
+            factory.from_pretrained.return_value = Tokenizer()
+            with patch.dict(sys.modules, {"transformers": SimpleNamespace(CLIPTokenizer=factory)}):
+                with redirect_stdout(io.StringIO()):
+                    generation.token_audit(prompts, "SD1.4", "fixture", output)
+            rows = common.read_csv(output / "token_lengths.csv")
+            self.assertEqual([r["modifier_status"] for r in rows], ["full", "partial", "missing"])
+            self.assertEqual([int(r["modifier_tokens_kept"]) for r in rows], [3, 1, 0])
 
 
 class EvaluationTests(unittest.TestCase):

@@ -296,7 +296,8 @@ def generate_dataset(args):
             "model": args.model,
         }
 
-        if image_is_complete(image_path, (args.width, args.height)):
+        if (prompt_id not in getattr(args, "force_prompt_ids", ())
+                and image_is_complete(image_path, (args.width, args.height))):
             print(f"[{index}/{len(prompts)}] Skipping existing image: {image_path}")
             record_metadata(index, row)
         else:
@@ -326,22 +327,30 @@ def generate_dataset(args):
                 for _, row in batch
             ]
             pipeline_started = perf_counter()
-            images = pipe(
+            pipeline_output = pipe(
                 prompt=[row["prompt"] for _, row in batch],
                 generator=generators,
                 width=args.width,
                 height=args.height,
                 num_inference_steps=args.num_inference_steps,
                 guidance_scale=args.guidance_scale,
-            ).images
+            )
+            images = pipeline_output.images
+            safety_flags = getattr(pipeline_output, "nsfw_content_detected", None)
+            if safety_flags is not None and len(safety_flags) != len(images):
+                raise RuntimeError("Pipeline NSFW flags do not match the image batch.")
             torch.cuda.synchronize()
             pipeline_seconds = perf_counter() - pipeline_started
             if len(images) != len(batch):
                 raise RuntimeError(f"Expected {len(batch)} images, received {len(images)}.")
 
-            for (index, row), image in zip(batch, images):
+            for batch_index, ((index, row), image) in enumerate(zip(batch, images)):
                 image_path = output_dir / row["image_path"]
                 save_image_atomically(image, image_path)
+                callback = getattr(args, "image_result_callback", None)
+                if callback is not None:
+                    flag = None if safety_flags is None else safety_flags[batch_index]
+                    callback(row, None if flag is None else bool(flag))
                 print(f"[{index}/{len(prompts)}] Saved image: {image_path}")
                 record_metadata(index, row)
 
