@@ -8,6 +8,10 @@ Install its dependencies from `scripts/laion_face/requirements.txt`.
 The guide also covers [paired CLIP distances](scripts/laion_face/README.md#paired-clip-distances-calculate-first-plot-later):
 first save embeddings and generated-to-real-photo/caption distances, then build
 one scatter plot per generator/category from the saved CSV.
+For collection-level evaluation of each model/modifier against the same 1,000
+real photos, see [VGG-16 k-NN precision/recall](scripts/laion_face/README.md#vgg-16-knn-precision-and-recall).
+This evaluator uses existing images, saves baseline deltas and paired stability
+subsamples, and runs independently of generation, FID and CLIP.
 
 ## Thesis score tables
 

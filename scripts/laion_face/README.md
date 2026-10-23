@@ -16,6 +16,10 @@ go directly to [generation](#generate-images-separately).
 | `laion_face_experiment.py` | Shared experiment storage and validation |
 | `generate_laion_face.py` | Run one of the three existing generation engines |
 | `evaluate_laion_face_fid.py` | Validate complete groups and calculate FID/KID |
+| `evaluate_laion_face_precision_recall.py` | Evaluate every model/modifier against the fixed reference with VGG-16 k-NN precision/recall |
+| `precision_recall_data.py` | Read-only input inventory, correspondence validation and exclusion audit |
+| `vgg16_features.py` | Pinned FC2-ReLU features and resumable, unnormalized feature cache |
+| `knn_precision_recall.py` | Bounded-memory exact metric and paired stability subsamples |
 | `evaluate_laion_face_clip_distances.py` | Save CLIP embeddings and paired image/image and image/caption distances |
 | `plot_laion_face_clip_distances.py` | Build scatter plots and regression summaries from the saved distance CSV |
 | `clip_distance_utils.py` | Shared embedding cache, paired cosine distances, and regression statistics |
@@ -658,6 +662,200 @@ Synthetic CPU tests, without pretrained weights or dataset evaluation:
 ```bash
 MPLCONFIGDIR=/tmp/t2i-clip-tests .venv/bin/python -m unittest discover \
   -s tests -p 'test_laion_face_clip_distances.py'
+```
+
+## VGG-16 kNN precision and recall
+
+This implements the original **VGG-16 variant** of the collection-level k-NN
+precision/recall method in [Kynkaanniemi et al., NeurIPS 2019, section 2](https://proceedings.neurips.cc/paper_files/paper/2019/file/0234c510bc6d908b28c70ff313743079-Paper.pdf).
+It evaluates existing images only. It never invokes generation, repairs images,
+renames files, rewrites prompts, or updates the frozen selection.
+
+Every `(run, model, modifier)` is a separate generated collection. With the current
+data this gives **21 conditions**, each with 1,000 generated images. Every one is
+compared with the **same full set of 1,000 real photos** from
+`data/laion_face_keep1k_v1/selection.json` and `metadata.csv`, not with all 7,000
+downloaded photos. Baselines (`none`) are evaluated independently as well.
+The reference manifest hash is identical in every result row and stability repeat.
+
+Models are discovered from immediate child directories of
+`data/generated/laion_face_keep1k_v1/512/` containing `run_config.json` and
+`metadata.csv`. Model identifiers come from those files, without a hard-coded model
+list. Modifiers and the expected per-ID coverage come from the frozen
+`components.json` and `prompts_v2.json`. `--generated-dirs DIR ...` overrides discovery.
+Distinct runs of one model remain separate and use their own baseline.
+
+The joined manifests preserve string `real_id = sample_id`, original
+`base_prompt_id`, `prompt_id`, original caption, complete generation prompt,
+modifier text, model/run, generation seed, image paths and SHA-256 hashes.
+Generation settings are copied into the evaluation config. IDs are not renumbered.
+`token_lengths.csv` and existing `safety_flags.csv` are audited and recorded when
+available; neither changes the evaluated reference. A missing safety flag means
+unrecorded, not passed. Duplicate content is reported and retained; duplicate IDs,
+contradictory prompts/seeds/models, changed real images or a different reference
+selection stop evaluation.
+
+### Feature protocol
+
+The implementation uses the existing PyTorch 2.5.1 / torchvision 0.20.1 environment:
+
+- Extractor: `torchvision.models.vgg16`, **without batch normalization**.
+- Weights: explicit `VGG16_Weights.IMAGENET1K_V1`, file
+  `vgg16-397923af.pth` from `https://download.pytorch.org/models/`.
+  The official `397923af` SHA-256 prefix is verified and the actual full digest is
+  saved. The ambiguous `DEFAULT` and convolution-only `IMAGENET1K_FEATURES` weights
+  are not used.
+- Layer: 4,096-dimensional **ReLU after the second fully connected layer**,
+  `classifier[4]` / `classifier[:5]`. In torchvision, `classifier[3]` is the raw
+  second `Linear` output before ReLU, and `classifier[6]` produces class logits.
+  Tests explicitly distinguish these outputs, including negative pre-ReLU values.
+- Both collections: convert stored pixels to RGB; resize the shorter side to 256
+  with bilinear interpolation and antialiasing; center crop 224×224; divide by 255;
+  normalize with mean `[0.485, 0.456, 0.406]`, std `[0.229, 0.224, 0.225]`.
+  No face detection/crop, augmentation or automatic EXIF transpose is applied.
+- `eval()` and inference mode; dropout disabled; FP32 features, no autocast,
+  L2 normalization, PCA or whitening. TF32 is disabled; deterministic PyTorch
+  algorithms are enabled. Device, package versions and implementation hashes are saved.
+
+This is a reproducible PyTorch implementation of the paper's **VGG-16 method**,
+not a claim of numerical equivalence with the authors' historical
+[TensorFlow `vgg16.pkl` extractor](https://github.com/kynkaat/improved-precision-and-recall-metric/blob/master/utils.py).
+Its weights and preprocessing differ. Published scores using other extractors
+or that artifact must not be treated as directly interchangeable. The pinned
+torchvision layer and transforms are documented in its
+[source](https://github.com/pytorch/vision/blob/v0.20.1/torchvision/models/vgg.py)
+and [model documentation](https://docs.pytorch.org/vision/0.20/models/generated/torchvision.models.vgg16.html).
+
+### Calculation and memory
+
+For every real vector, find its kth nearest **other row** among real vectors;
+do the same independently within each generated condition. Other rows with
+identical vectors remain legitimate zero-distance neighbors.
+
+`precision` is the fraction of generated vectors inside at least one real k-NN
+hypersphere. `recall` is the fraction of real vectors inside at least one generated
+k-NN hypersphere. Boundaries are included (`distance <= radius`). These operations
+query the entire opposite collection, regardless of paired IDs.
+
+Distance is Euclidean. For numerical stability, SciPy `cdist` calculates squared
+Euclidean distances in float64; squared distances and squared radii are compared
+directly, which defines the same hyperspheres. Default `k=3`; `--k 3 5 10` computes
+all three choices using the same extracted features. Every collection must have
+more than `max(k)` rows.
+
+Distance computation is blocked in both axes (`--chunk-size 256` by default),
+maintaining only the nearest `max(k)` distances per active row and membership
+flags. It does not allocate a full N×M matrix or an N×M×4096 difference tensor.
+The default distance block is 0.5 MiB, excluding feature inputs and temporary
+top-k buffers. A 1,000×4096 FP32 feature collection is about 15.6 MiB.
+
+Features are extracted in batches (`--batch-size 16`) into a separate resumable,
+content-addressed `.npy` cache, then read through memory maps. Reference features
+and radii are shared by every condition. Cache keys include ordered content hashes,
+feature protocol and extraction batch size; raw feature magnitudes are preserved.
+Default feature/weight caches are under `.cache/laion_face_precision_recall/`.
+The cache does not reuse normalized CLIP embeddings or Inception features.
+
+### Baseline deltas, missing images and paired stability
+
+For each run and k, save `delta_precision = precision(modifier) - precision(none)`
+and the analogous recall delta. These subtract collection-level scores; they are
+not averages of paired image distances.
+
+The default missing policy is `error`: inventory generated files, save the audit,
+and stop before loading weights if any expected generated image is absent,
+unreadable, incorrectly sized or missing from metadata. `--missing-policy skip`
+explicitly permits those omissions. It evaluates every available image of each
+condition, retains all 1,000 real images, records every excluded ID/path/reason,
+and marks unequal generated counts or different IDs from baseline. Unlisted image
+files are reported and never silently added. No missing image is regenerated.
+
+For paired conditions, the additional stability calculation defaults to 100
+repeats at fraction 0.8. Each repeat selects the **same generated base_prompt_ids
+without replacement across all conditions** (800 IDs with complete current data).
+Generated manifolds are rebuilt in each repeat. The real reference remains all
+1,000 images, so this assesses stability conditional on this particular reference.
+With missing data, draws use the intersection of available IDs across all selected
+conditions, whose size and exact IDs are saved. That reduced subset must also
+contain more than `max(k)` images. `--paired-repeats 0` disables this additional
+calculation; `--paired-fraction` controls its size.
+
+Saved 5th/50th/95th percentiles describe sensitivity at a smaller generated sample
+size. They are **not bootstrap confidence intervals**, new observations, or a
+replacement for the primary scores on all available generated images. Numeric
+generation seeds match across modifiers within each current run; the same seed
+across architectures does not imply the same latent noise. `--seed 42` controls
+evaluation/subsampling and is saved separately from image generation seeds.
+
+The current SD1.4 collection contains 10 IDs with byte-identical baseline and all
+six modifier versions, consistent with complete modifier truncation. Existing
+tokenizer audits show 137 truncated prompts in SD1.4 and each SD3.5 CLIP stream;
+SD3.5's T5 and FLUX retain the full prompts. These images remain in the primary
+evaluation, with their metadata and duplicate-content audit intact.
+
+### Commands and output
+
+Validate inputs without weights, feature extraction, downloads, caches or output
+writes (this reads and decodes the images and verifies their hashes):
+
+```bash
+module load Python/3.12.3-GCCcore-13.3.0
+.venv/bin/python scripts/laion_face/evaluate_laion_face_precision_recall.py --dry-run
+```
+
+Run all discovered conditions, k=3/5/10 and the default paired stability analysis:
+
+```bash
+sbatch scripts/laion_face/evaluate_precision_recall.sbatch --k 3 5 10
+```
+
+For primary scores only, or a direct CPU run:
+
+```bash
+.venv/bin/python scripts/laion_face/evaluate_laion_face_precision_recall.py \
+  --device cpu --k 3 5 10 --paired-repeats 0
+```
+
+On the first actual evaluation, the pinned VGG checkpoint is downloaded if absent.
+For offline use, place that file in `--weights-dir DIR` and pass `--offline`.
+Jobs use the existing NumPy, SciPy, torch, torchvision and Pillow dependencies;
+no additional packages or TensorFlow are required. The Slurm job configures CUDA
+for feature extraction; exact distance computation runs on CPU.
+Repeated stability evaluation can take substantially longer than primary scores.
+
+Outputs default to `outputs/laion_face_keep1k_v1/512/precision_recall/`:
+
+- `scores.csv`: one row per condition/k, model, modifier, baseline/modifier status,
+  precision, recall, both baseline deltas, real/generated counts, reference hash,
+  VGG checkpoint/digest/layer/preprocessing, Euclidean distance, evaluation seed,
+  comparability flags and the condition's excluded images.
+- `reference_manifest.csv`, `generated_manifest.csv`, `conditions.json`: ordered
+  image correspondence and condition metadata. `run_config.json` freezes inputs,
+  generator configs, feature protocol, sampling settings and code hashes.
+- `audit.json`: missing/discarded/unlisted images and exact content duplicates.
+- `paired_scores.csv`, `paired_summary.csv`, `paired_draws.json`: repeated scores
+  and deltas, stability quantiles, the common ID universe and exact shared draws.
+- `status.json`: completion of primary and paired phases. Primary scores are
+  saved before the potentially longer stability phase.
+
+Restarting with the same inputs/settings reuses completed feature batches. Changed
+inputs, checkpoints, settings or code require a new output directory. Output and
+cache destinations inside an input dataset are rejected. Source images are opened
+read-only; tests verify that their contents and metadata remain unchanged.
+
+Interpretation limits: the metric depends on this selected LAION-FACE reference.
+With only 1,000 real images, use scores primarily for comparative analysis.
+Precision is not a direct measure of prompt alignment, photorealism or human
+preference; recall is not a direct measure of within-prompt diversity. Model and
+modifier comparisons require the same reference and comparable generated counts.
+Paired IDs preserve experimental correspondence for stability analysis and do not
+replace collection-level precision/recall.
+
+Relevant synthetic CPU tests (no pretrained weights, dataset evaluation or downloads):
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 \
+  .venv/bin/python -B -m unittest discover -s tests -p 'test_*precision_recall.py' -v
 ```
 
 ## Whole-collection prompt export and older experiments
