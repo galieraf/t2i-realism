@@ -4,6 +4,10 @@ For the derived experiment using BLIP descriptions of the **same selected real
 photographs**, see [BLIP recaptioning and evaluation](BLIP_README.md). It covers
 captioning, prompt freezing, the existing generators, FID/KID, k-NN precision/recall,
 and the two paired distances generated-to-real-photo and generated-to-BLIP-caption.
+For a direct image-to-image comparison of the caption branches, run
+`plot_laion_vs_blip_image_distances.py` on their saved CLIP results; see the
+[BLIP guide](BLIP_README.md). Its X/Y axes compare the same real photo with
+generations from LAION/BLIP captions, respectively.
 
 All LAION-Face scripts, gallery assets, Slurm jobs, documentation, and additional
 dependencies are collected in this directory. Run commands from the repository

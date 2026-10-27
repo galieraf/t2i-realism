@@ -198,3 +198,54 @@ CLIP embeddings, without downloading any weights:
 ```bash
 MPLCONFIGDIR=/tmp/t2i-blip-tests .venv/bin/python -m unittest discover -s tests -p 'test_laion_face_blip.py'
 ```
+
+**Compare real-to-generated CLIP image distances across caption branches**
+
+After both branches have saved their CLIP distances, run:
+
+```bash
+.venv/bin/python scripts/laion_face/plot_laion_vs_blip_image_distances.py --dry-run
+MPLCONFIGDIR=/tmp/t2i-laion-blip-plots .venv/bin/python \
+  scripts/laion_face/plot_laion_vs_blip_image_distances.py
+```
+
+This uses the existing `per_image_distances.csv`, `run_config.json`, and
+`embeddings/real_images.npz` in the original and BLIP `512/clip_distances/`
+directories. The saved generation configuration files are checked for matching
+sampling settings. No CLIP/BLIP model is imported, no weights are loaded, and
+no images or text are re-encoded. Both axes use **image-to-image** distances:
+
+```text
+X = cosine distance(real photo, generated image from original LAION caption)
+Y = cosine distance(the same real photo, generated image from BLIP caption)
+```
+
+Rows are joined by generator, model, category, `base_prompt_id`, `sample_id`,
+`prompt_id`, and seed, regardless of table/archive row order. The script rejects
+incomplete groups, different real-photo embeddings, different CLIP inference
+protocols, and changed or mismatched generation settings. Evaluator source hashes
+may differ because caption-source support was added between the saved runs;
+the feature-extraction protocol and real-image features must still agree.
+
+Default output: `reports/clip_laion_vs_blip/`. There are 21 standalone PNG/PDF
+scatter plots (1,000 points each), one `all_scatter_plots.pdf`,
+`paired_distances.csv`, `summary.csv`, `plot_index.csv`, and an input-hash manifest.
+Use `--laion-dir`, `--blip-dir`, and `--output-dir` for other saved result paths.
+
+All plots use the same limits on both axes. Below the diagonal `y=x`, the BLIP
+generation is closer to the real photo; above it, the LAION generation is closer.
+Only the equal-distance diagonal is drawn; the regression line is omitted.
+The summary includes Pearson r,
+Spearman rho, R², mean/median `BLIP − LAION` distance, and the proportions of
+BLIP-closer, LAION-closer and tied pairs (absolute tie tolerance 1e-7).
+All samples remain included; any blocked/legacy-black image in either branch is
+marked separately. Correlation describes association between the two distances;
+the diagonal and signed differences indicate which branch is closer. CLIP image
+distance measures embedding similarity, rather than photorealism directly.
+
+Synthetic saved-feature tests:
+
+```bash
+MPLCONFIGDIR=/tmp/t2i-laion-blip-tests .venv/bin/python -m unittest discover \
+  -s tests -p 'test_laion_vs_blip_image_distances.py'
+```
