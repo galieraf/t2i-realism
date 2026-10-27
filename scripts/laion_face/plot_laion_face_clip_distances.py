@@ -14,7 +14,8 @@ from laion_face_experiment import ROOT, project_path
 
 DEFAULT_OUTPUT = ROOT / "outputs/laion_face_keep1k_v1/512/clip_distances"
 X = "distance_generated_real_image"
-Y = "distance_generated_original_caption"
+Y = "distance_generated_caption"
+LEGACY_Y = "distance_generated_original_caption"
 GROUP = ["generator", "model", "modifier_name"]
 
 
@@ -23,6 +24,12 @@ def safe_name(value):
 
 
 def validate_distances(data):
+    if Y not in data and LEGACY_Y in data:
+        data[Y] = data[LEGACY_Y]
+    if "caption_source" not in data:
+        data["caption_source"] = "laion"
+    if len(data.caption_source.unique()) != 1 or not data.caption_source.isin(["laion", "blip"]).all():
+        raise ValueError("Use one explicit caption source (laion or blip) per distance table.")
     required = {*GROUP, "base_prompt_id", "sample_id", X, Y}
     if missing := required - set(data):
         raise ValueError(f"Missing columns: {sorted(missing)}")
@@ -56,6 +63,8 @@ def build_plots(input_csv, output_dir, dpi=300):
 
     data = pd.read_csv(input_csv, keep_default_na=False, dtype={"sample_id": str})
     validate_distances(data)
+    caption_source = data.caption_source.iloc[0]
+    caption_label = "BLIP caption of real photo" if caption_source == "blip" else "original LAION caption"
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
     # Common axis limits allow comparisons across the standalone plots.
@@ -73,7 +82,8 @@ def build_plots(input_csv, output_dir, dpi=300):
             truncated = group.get("caption_truncated", pd.Series(False, index=group.index)).astype(
                 str).str.lower().isin(["true", "1"]).to_numpy()
             summary.append(dict(zip(GROUP, (generator, model, category))) | stats |
-                           {"n_caption_truncated": int(truncated.sum()), "n_blocked_or_suspected": int(blocked.sum())})
+                           {"caption_source": caption_source, "n_caption_truncated": int(truncated.sum()),
+                            "n_blocked_or_suspected": int(blocked.sum())})
             fig, ax = plt.subplots(figsize=(7.2, 6.5), layout="constrained")
             ax.scatter(x[~blocked], y[~blocked], s=13, alpha=0.5, linewidths=0, label="Matched samples")
             if blocked.any():
@@ -97,7 +107,7 @@ def build_plots(input_csv, output_dir, dpi=300):
             ax.text(0.03, 0.97, annotation, transform=ax.transAxes, va="top", fontsize=9,
                     bbox={"facecolor": "white", "alpha": 0.85, "edgecolor": "0.85"})
             ax.set(xlabel="Cosine distance: generated image ↔ real LAION photo",
-                   ylabel="Cosine distance: generated image ↔ original LAION caption",
+                   ylabel=f"Cosine distance: generated image ↔ {caption_label}",
                    title=f"{generator} / {category}\nCLIP ViT-B/32 · matched reference pairs",
                    xlim=(low, high), ylim=(low, high))
             ax.set_aspect("equal", adjustable="box")

@@ -34,7 +34,7 @@ def parse_args(argv=None):
     parser.add_argument("--reference-dir", type=Path, default=DEFAULT_EXPERIMENT)
     parser.add_argument("--generated-dirs", type=Path, nargs="+",
                         help="Complete model run directories; defaults to all three 512px runs")
-    parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT)
+    parser.add_argument("--output-dir", type=Path, help="Default: outputs/<reference-dir name>/512/clip_distances")
     parser.add_argument("--cache-dir", type=Path,
                         help="Shared batch embedding cache; default: reference-dir/.cache/clip_distances")
     parser.add_argument("--weights-dir", type=Path, default=Path("models/evaluation_cache/clip"))
@@ -50,7 +50,7 @@ def parse_args(argv=None):
 
 
 def tokenize_captions(references, tokenize, policy):
-    """Audit original captions, never modifier-expanded generation prompts."""
+    """Audit the real photographs' base captions, never modifier-expanded prompts."""
     import torch
 
     tokens, audit = [], []
@@ -133,15 +133,18 @@ def atomic_csv(path, rows):
 
 
 def evaluate(args):
-    reference_dir, output = project_path(args.reference_dir), project_path(args.output_dir)
+    reference_dir = project_path(args.reference_dir)
+    output = (project_path(args.output_dir) if args.output_dir else
+              ROOT / "outputs" / reference_dir.name / "512/clip_distances")
     selection, reference_rows, _ = load_experiment(reference_dir)
+    caption_source = selection.get("caption_provenance", {}).get("source", "laion")
     if len(reference_rows) != args.expected_count:
         raise ValueError(f"Expected {args.expected_count} reference pairs, found {len(reference_rows)}.")
     ids = sorted(int(row["base_prompt_id"]) for row in reference_rows)
     references = {int(row["base_prompt_id"]): row for row in reference_rows}
     ordered = [references[base_id] for base_id in ids]
     generated_dirs = [project_path(path).resolve() for path in (args.generated_dirs or [
-        ROOT / "data/generated/laion_face_keep1k_v1/512" / model for model in MODELS])]
+        ROOT / "data/generated" / reference_dir.name / "512" / model for model in MODELS])]
     if len(set(generated_dirs)) != len(generated_dirs) or len({p.name for p in generated_dirs}) != len(generated_dirs):
         raise ValueError("Generated directories must be distinct and have unique folder names (run labels).")
     runs = []
@@ -190,7 +193,8 @@ def evaluate(args):
     config = {"protocol": protocol, "reference_dir": str(reference_dir.resolve()),
               "selection_sha256": sha256_file(reference_dir / "selection.json"),
               "base_prompt_ids": ids, "long_captions": args.long_captions,
-              "comparison": "matched base_prompt_id; generated vs real image and original unmodified caption",
+              "caption_source": caption_source,
+              "comparison": f"matched base_prompt_id; generated vs real image and unmodified {caption_source} caption",
               "distance": "1 - cosine similarity of L2-normalized embeddings",
               "safety_policy": "retain every pair; annotate blocked/legacy-black statuses; no filtering",
               "runs": [{"generator": directory.name, "directory": str(directory),
@@ -216,7 +220,7 @@ def evaluate(args):
             return cached_embeddings(items, hashes, kind, protocol, cache_dir, args.batch_size, encode)
 
         real_features = embed(real_paths, [r["sha256"] for r in ordered], "image", encoder.images)
-        # Deduplicate original texts, then restore the common base_prompt_id order.
+        # Deduplicate base captions, then restore the common base_prompt_id order.
         unique_tokens = {}
         for row, token in zip(ordered, tokens):
             unique_tokens.setdefault(row["caption"], token)
@@ -227,7 +231,8 @@ def evaluate(args):
         caption_index = {text: i for i, text in enumerate(captions)}
         caption_features = caption_features[[caption_index[r["caption"]] for r in ordered]]
         save_embedding_archive(output / "embeddings/real_images.npz", real_features, ordered)
-        save_embedding_archive(output / "embeddings/original_captions.npz", caption_features, ordered,
+        caption_archive = "blip_captions.npz" if caption_source == "blip" else "original_captions.npz"
+        save_embedding_archive(output / "embeddings" / caption_archive, caption_features, ordered,
                                token_ids=tokens.numpy())
         distances = []
         for directory, groups, rows, _, status in runs:
@@ -240,16 +245,21 @@ def evaluate(args):
                 x, y = paired_cosine_distances(generated, real_features, caption_features)
                 for index, base_id in enumerate(ids):
                     row = metadata[(model, category, base_id)]
-                    distances.append({"generator": directory.name, "model": model, "modifier_name": category,
+                    result = {"generator": directory.name, "model": model, "modifier_name": category,
                                       "base_prompt_id": base_id, "sample_id": references[base_id]["sample_id"],
                                       "prompt_id": row["prompt_id"], "seed": row["seed"],
                                       "generated_image_path": str(images[base_id]),
                                       "real_image_path": str(real_paths[index]),
                                       "caption": references[base_id]["caption"],
+                                      "caption_source": caption_source,
                                       "caption_truncated": audit[index]["caption_truncated"],
                                       "safety_status": status[(model, category, base_id)],
                                       "distance_generated_real_image": float(x[index]),
-                                      "distance_generated_original_caption": float(y[index])})
+                                      "distance_generated_caption": float(y[index])}
+                    # Preserve the old column only when it actually describes LAION text.
+                    if caption_source == "laion":
+                        result["distance_generated_original_caption"] = float(y[index])
+                    distances.append(result)
                 print(f"Saved embeddings and paired distances: {directory.name}/{category}, n={len(ids)}", flush=True)
         atomic_csv(output / "per_image_distances.csv", distances)
     print(f"Finished: {output}. Build plots separately with plot_laion_face_clip_distances.py.", flush=True)

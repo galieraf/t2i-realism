@@ -1,0 +1,8 @@
+# Install into .venv-blip, separately from the frozen generator/evaluation .venv.
+# BLIP's official main checkpoint uses .bin; Transformers requires torch >= 2.6.
+torch==2.6.0
+torchvision==0.21.0
+transformers==5.12.1
+huggingface_hub==1.21.0
+safetensors==0.8.0
+Pillow==12.2.0

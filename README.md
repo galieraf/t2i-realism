@@ -1,5 +1,9 @@
 ## LAION-Face
 
+To repeat the selected-photo experiment with BLIP-generated descriptions, see
+the [BLIP workflow](scripts/laion_face/BLIP_README.md), including independent
+captioning/generation jobs, metric calculations, and the two paired CLIP distances.
+
 All LAION-Face scripts, gallery assets, Slurm jobs, and additional dependencies
 are in `scripts/laion_face/`. The [single guide](scripts/laion_face/README.md)
 covers downloading, manual review, freezing the first 1,000 `keep` records,

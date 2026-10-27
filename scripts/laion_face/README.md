@@ -1,5 +1,10 @@
 # LAION-Face: download, review, generation, and FID/KID
 
+For the derived experiment using BLIP descriptions of the **same selected real
+photographs**, see [BLIP recaptioning and evaluation](BLIP_README.md). It covers
+captioning, prompt freezing, the existing generators, FID/KID, k-NN precision/recall,
+and the two paired distances generated-to-real-photo and generated-to-BLIP-caption.
+
 All LAION-Face scripts, gallery assets, Slurm jobs, documentation, and additional
 dependencies are collected in this directory. Run commands from the repository
 root with the existing `.venv`. Each stage is launched independently.

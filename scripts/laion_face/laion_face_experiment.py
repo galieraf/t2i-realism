@@ -147,6 +147,10 @@ def load_experiment(directory, verify_images=True):
     for name, content in expected.items():
         if json.loads((directory / name).read_text(encoding="utf-8")) != content:
             raise ValueError(f"Prompts do not match the selected captions/components: {name}")
+    if "caption_provenance" in selection:
+        from blip_caption_data import validate_caption_provenance
+
+        validate_caption_provenance(directory, selection, rows)
     return selection, rows, expected["prompts/prompts_v2.json"]
 
 
