@@ -325,6 +325,25 @@ def paired_score_deltas(scored, score_columns):
     return pd.concat(frames, ignore_index=True)
 
 
+def _paired_plot_titles(model, metric):
+    prompt_mode = TEXT_PROMPT_MODES.get(metric)
+    model_title = {
+        "black-forest-labs/FLUX.2-klein-9B": "FLUX.2 klein 9B",
+        "CompVis/stable-diffusion-v1-4": "Stable Diffusion 1.4",
+        "stabilityai/stable-diffusion-3.5-medium": "Stable Diffusion 3.5 Medium",
+    }.get(model, str(model).rsplit("/", 1)[-1])
+    metric_title = {"aesthetic_score": "LAION aesthetic score",
+                    "clip_sim_full": "CLIP cosine similarity",
+                    "clip_sim_base": "CLIP cosine similarity",
+                    "hps_full_prompt": "HPS v3 score",
+                    "hps_base_prompt": "HPS v3 score"}.get(
+        metric, str(metric).replace("_", " ").capitalize())
+    if str(metric).startswith("m3_") and prompt_mode:
+        aspect = str(metric)[3:-(len(prompt_mode) + 1)]
+        metric_title = f"M3-AGIQA {aspect} score"
+    return model_title, metric_title
+
+
 def save_delta_distribution_plots(scored, score_columns, output_dir, bins=30, dpi=300):
     """Save one paired-delta histogram per generator/model/metric/modifier.
 
@@ -363,20 +382,7 @@ def save_delta_distribution_plots(scored, score_columns, output_dir, bins=30, dp
             folder /= f"{label}={quote(str(value), safe='')}"
         folder /= "deltas"
         folder.mkdir(parents=True, exist_ok=True)
-        model_title = {
-            "black-forest-labs/FLUX.2-klein-9B": "FLUX.2 klein 9B",
-            "CompVis/stable-diffusion-v1-4": "Stable Diffusion 1.4",
-            "stabilityai/stable-diffusion-3.5-medium": "Stable Diffusion 3.5 Medium",
-        }.get(model, str(model).rsplit("/", 1)[-1])
-        metric_title = {"aesthetic_score": "LAION aesthetic score",
-                        "clip_sim_full": "CLIP cosine similarity",
-                        "clip_sim_base": "CLIP cosine similarity",
-                        "hps_full_prompt": "HPS v3 score",
-                        "hps_base_prompt": "HPS v3 score"}.get(
-            metric, str(metric).replace("_", " ").capitalize())
-        if str(metric).startswith("m3_") and prompt_mode:
-            aspect = str(metric)[3:-(len(prompt_mode) + 1)]
-            metric_title = f"M3-AGIQA {aspect} score"
+        model_title, metric_title = _paired_plot_titles(model, metric)
         for category, pairs, percentages in categories:
             fig = Figure(figsize=(7, 4.5), layout="constrained")
             FigureCanvasAgg(fig)
@@ -596,4 +602,76 @@ def save_distribution_plots(scored, score_columns, output_dir, bins=30, dpi=160,
                     paths.append(path)
                 finally:
                     fig.clear()
+    return paths
+
+
+def render_paired_scatter(pairs, limits, path, title, metric_title, dpi=300, metric=None):
+    """Render exact saved pairs with equal axes and an identity reference line."""
+    from matplotlib.backends.backend_agg import FigureCanvasAgg
+    from matplotlib.figure import Figure
+
+    fig = Figure(figsize=(6.5, 6.5), layout="constrained")
+    FigureCanvasAgg(fig)
+    ax = fig.subplots()
+    ax.set_title(title)
+    ax.scatter(pairs.baseline_score, pairs.modified_score, s=7, alpha=.25,
+               color="#2874A6", edgecolors="none", rasterized=True)
+    ax.plot(limits, limits, color="#333333", linestyle="--", linewidth=1.2,
+            label="No change (y = x)")
+    ax.set(xlim=limits, ylim=limits, xlabel=f"{metric_title} — no modifier",
+           ylabel=f"{metric_title} — with modifier")
+    ax.set_aspect("equal", adjustable="box")
+    ax.grid(alpha=.2)
+    ax.set_axisbelow(True)
+    ax.legend(loc="upper left", fontsize=9)
+    delta = pairs.modified_score - pairs.baseline_score
+    ax.text(.98, .97,
+            f"Mean Δ: {delta.mean():+.3f}\nMedian Δ: {delta.median():+.3f}\n"
+            f"Positive Δ: {delta.gt(0).mean():.1%}",
+            transform=ax.transAxes, ha="right", va="top", fontsize=9,
+            bbox=dict(facecolor="white", edgecolor="none", alpha=.85))
+    if metric:
+        _add_prompt_mode_label(ax, metric)
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        fig.savefig(path, dpi=dpi)
+        fig.savefig(path.with_suffix(".pdf"))
+    finally:
+        fig.clear()
+
+
+def paired_scatter_limits(pairs):
+    """Common limits for both coordinates, including constant-score data."""
+    low = float(pairs[["baseline_score", "modified_score"]].min().min())
+    high = float(pairs[["baseline_score", "modified_score"]].max().max())
+    margin = (high - low) * .05 if high > low else .5
+    return low - margin, high + margin
+
+
+def save_paired_scatter_plots(scored, score_columns, output_dir, dpi=300):
+    """Save PNG/PDF scatters beside deltas/, sharing limits across modifiers."""
+    from urllib.parse import quote
+
+    if isinstance(dpi, bool) or not isinstance(dpi, int) or dpi < 1:
+        raise ValueError("dpi must be a positive integer")
+    paired = paired_score_deltas(scored, score_columns)
+    paths = []
+    for (generator, model, metric), group in paired.groupby(
+            ["generator", "model", "metric"], sort=True):
+        limits = paired_scatter_limits(group)
+        folder = Path(output_dir) / "plots"
+        prompt_mode = TEXT_PROMPT_MODES.get(metric)
+        if prompt_mode:
+            folder /= prompt_mode
+        for label, value in [("generator", generator), ("model", model), ("metric", metric)]:
+            folder /= f"{label}={quote(str(value), safe='')}"
+        model_title, metric_title = _paired_plot_titles(model, metric)
+        for modifier, pairs in group.groupby("modifier_name", sort=True):
+            path = folder / "scatter" / f"{quote(str(modifier), safe='')}.png"
+            category = str(modifier).replace("_", " ").capitalize()
+            render_paired_scatter(pairs, limits, path,
+                                  f"{model_title} — {category} vs no modifier",
+                                  metric_title, dpi=dpi, metric=metric)
+            paths.append(path)
     return paths

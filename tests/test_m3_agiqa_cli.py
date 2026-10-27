@@ -28,10 +28,12 @@ class BatchTests(unittest.TestCase):
                     ]).to_csv(output / "per_image_scores.csv", index=False)
             with patch.object(rebuild, "save_distribution_plots", return_value=[]) as scores, \
                     patch.object(rebuild, "save_delta_distribution_plots", return_value=[]) as deltas, \
+                    patch.object(rebuild, "save_paired_scatter_plots", return_value=[]) as scatters, \
                     patch.object(sys, "argv", ["rebuild", "--output-dir", tmp]):
                 rebuild.main()
                 self.assertEqual(scores.call_count, 6)
                 self.assertEqual(deltas.call_count, 6)
+                self.assertEqual(scatters.call_count, 6)
                 for call in deltas.call_args_list:
                     self.assertEqual(len(call.args[1]), 1)
                     mode = "full_prompt" if call.args[2].parent.name == "full_prompts" else "base_prompt"
@@ -44,11 +46,13 @@ class BatchTests(unittest.TestCase):
             scores.assert_not_called()
             with patch.object(rebuild, "save_distribution_plots", return_value=[]) as scores, \
                     patch.object(rebuild, "save_delta_distribution_plots", return_value=[]) as deltas, \
+                    patch.object(rebuild, "save_paired_scatter_plots", return_value=[]) as scatters, \
                     patch.object(sys, "argv", ["rebuild", "--output-dir", tmp,
                                                "--prompt-modes", "full_prompt"]):
                 rebuild.main()
                 self.assertEqual(scores.call_count, 3)
                 self.assertEqual(deltas.call_count, 3)
+                self.assertEqual(scatters.call_count, 3)
             self.assertFalse(list(root.rglob("*.png")))
             self.assertFalse(list(root.rglob("*.pdf")))
 
@@ -73,6 +77,7 @@ class BatchTests(unittest.TestCase):
             data.to_csv(Path(tmp) / "per_image_scores.csv", index=False)
             with patch.object(rebuild, "save_distribution_plots", return_value=[]) as scores, \
                     patch.object(rebuild, "save_delta_distribution_plots", return_value=[]) as deltas, \
+                    patch.object(rebuild, "save_paired_scatter_plots", return_value=[]) as scatters, \
                     patch.object(sys, "argv", ["rebuild", "--output-dir", tmp]):
                 rebuild.main()
                 self.assertEqual(scores.call_args.args[1], columns)

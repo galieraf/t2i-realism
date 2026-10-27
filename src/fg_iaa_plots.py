@@ -6,7 +6,7 @@ from urllib.parse import quote
 import numpy as np
 import pandas as pd
 
-from image_scoring_utils import paired_score_deltas
+from image_scoring_utils import paired_score_deltas, paired_scatter_limits, render_paired_scatter
 
 
 def prepare_plot_data(solo=None, pairwise=None):
@@ -62,6 +62,7 @@ def histogram_specs(data, bins=30):
             local.append(dict(
                 generator=generator, model=model, mode=mode, modifier=modifier,
                 score_edges=score_edges, delta_edges=delta_edges,
+                pairs=pairs, scatter_limits=paired_scatter_limits(group),
                 modified_percent=percentages("modified_score", score_edges),
                 baseline_percent=percentages("baseline_score", score_edges),
                 delta_percent=percentages("delta", delta_edges),
@@ -90,6 +91,12 @@ def render_plot(spec, kind, path, dpi):
     }.get(spec["model"], str(spec["model"]).rsplit("/", 1)[-1])
     category = str(spec["modifier"]).replace("_", " ").capitalize()
     mode = "Solo" if spec["mode"] == "solo" else "Pairwise"
+    if kind == "scatter":
+        render_paired_scatter(
+            spec["pairs"], spec["scatter_limits"], path,
+            f"{model_title} — {category} vs no modifier ({mode})",
+            "FG-IAA aesthetic score", dpi=dpi)
+        return
     fig = Figure(figsize=(7, 4.5), layout="constrained")
     FigureCanvasAgg(fig)
     ax = fig.subplots()
@@ -132,8 +139,9 @@ def render_plot(spec, kind, path, dpi):
         fig.clear()
 
 
-def save_fg_iaa_plots(output_dir, solo=None, pairwise=None, bins=30, dpi=300):
-    """Save distributions and delta histograms in plots/{solo,pairwise}/... ."""
+def save_fg_iaa_plots(output_dir, solo=None, pairwise=None, bins=30, dpi=300,
+                      scatter_only=False):
+    """Save scatters, distributions and delta histograms in plots/{solo,pairwise}/... ."""
     if isinstance(dpi, bool) or not isinstance(dpi, int) or dpi < 1:
         raise ValueError("dpi must be a positive integer")
     specs = histogram_specs(prepare_plot_data(solo, pairwise), bins=bins)
@@ -142,7 +150,7 @@ def save_fg_iaa_plots(output_dir, solo=None, pairwise=None, bins=30, dpi=300):
         folder = Path(output_dir) / "plots" / spec["mode"]
         for label in ["generator", "model"]:
             folder /= f"{label}={quote(str(spec[label]), safe='')}"
-        for kind in ["vs_baseline", "deltas"]:
+        for kind in (["scatter"] if scatter_only else ["vs_baseline", "deltas", "scatter"]):
             path = folder / kind / f"{quote(str(spec['modifier']), safe='')}.png"
             render_plot(spec, kind, path, dpi)
             paths.append(path)

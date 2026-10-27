@@ -543,6 +543,7 @@ supports a custom pair CSV directory. The script writes PNG and PDF figures unde
 - `vs_baseline/<modifier>`: modifier and its matching baseline score distributions.
 - `deltas/<modifier>`: modified-minus-baseline deltas, with zero, Mean Δ,
   Median Δ, and Positive Δ.
+- `scatter/<modifier>`: baseline score on X, modified score on Y, with `y = x`.
 
 Solo overlays exclude unmatched baseline images. Pairwise overlays use baseline
 scores from the exact modifier pairs, since the baseline score depends on its
@@ -652,3 +653,39 @@ than just the summary table. Rebuild all LAION plots without inference:
 ```bash
 .venv/bin/python src/rebuild_laion_aesthetic_plots.py
 ```
+
+
+### Paired score scatter plots (all evaluation methods)
+
+All five `rebuild_*_plots.py` scripts export one scatter per existing delta
+histogram, in a sibling `scatter/` directory with the same modifier filename.
+Each point is one matched image pair: X is the score without a modifier, Y is
+the score with that modifier. The dashed `y = x` line marks no change; points
+above it have positive deltas. Figures show Mean Δ, Median Δ and Positive Δ.
+Axes have identical limits and equal scale, with common limits across modifiers
+within each generator/model/metric and prompt mode. FG-IAA shares limits across
+loaded solo/pairwise modes too. All pairs are plotted with translucent points;
+points are rasterized in PDFs to keep files compact.
+
+To add only scatters without rebuilding existing distributions:
+
+```bash
+.venv/bin/python src/rebuild_laion_aesthetic_plots.py --scatter-only
+.venv/bin/python src/rebuild_clip_correspondence_plots.py --scatter-only
+.venv/bin/python src/rebuild_hpsv3_plots.py --scatter-only
+.venv/bin/python src/rebuild_fg_iaa_plots.py --mode both --scatter-only
+.venv/bin/python src/rebuild_m3_agiqa_plots.py --scatter-only
+```
+
+Omit `--scatter-only` to export histograms and scatters together. `--dpi`
+(default 300) controls PNG resolution; each figure is also saved as PDF.
+The scripts read `per_image_scores.csv`, and FG-IAA pairwise reads
+`pairwise/per_pair_scores.csv`. Pairs match generator, model, base prompt ID and
+seed, using `modifier_name=none` as baseline. FG-IAA pairwise uses the saved
+pair-conditioned baseline score. CLIP full-prompt baseline reuses its base-prompt
+similarity where the full value is absent, since the texts coincide.
+No inference or source image loading is required, and input CSVs remain unchanged.
+
+With the current saved data this adds 234 figures (468 PNG/PDF files), each with
+5,000 pairs: LAION 18, CLIP 36, HPS v3 36, FG-IAA 36, and M3-AGIQA 108.
+Existing method, run, prompt-mode, model and metric directory structure is retained.

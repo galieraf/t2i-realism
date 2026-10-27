@@ -68,7 +68,7 @@ class FgPlotsTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'bins'):
             plots.histogram_specs(data, bins=0)
 
-    def test_rebuild_routes_four_plot_sets_without_rendering(self):
+    def test_rebuild_routes_all_plot_sets_without_rendering(self):
         solo, pairwise = self.fixtures()
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
@@ -77,10 +77,11 @@ class FgPlotsTests(unittest.TestCase):
             pairwise.to_csv(root / 'pairwise/per_pair_scores.csv', index=False)
             with patch.object(plots, 'render_plot') as render:
                 rebuild.main(['--output-dir', folder])
-                self.assertEqual(render.call_count, 6)
+                self.assertEqual(render.call_count, 9)
                 kinds = {(call.args[0]['mode'], call.args[1]) for call in render.call_args_list}
                 self.assertEqual(kinds, {('solo', 'vs_baseline'), ('solo', 'deltas'),
-                                         ('pairwise', 'vs_baseline'), ('pairwise', 'deltas')})
+                                         ('pairwise', 'vs_baseline'), ('pairwise', 'deltas'),
+                                         ('solo', 'scatter'), ('pairwise', 'scatter')})
                 for call in render.call_args_list:
                     self.assertIn(call.args[0]['mode'], call.args[2].parts)
             self.assertFalse(list(root.rglob('*.png')))
