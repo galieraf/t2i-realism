@@ -1,6 +1,6 @@
 (function (root) {
   "use strict";
-  const CHOICES = ["A", "B", "tie", "cannot_judge"];
+  const CHOICES = ["A", "B"];
   const clone = value => JSON.parse(JSON.stringify(value));
 
   function seedNumber(text) {
@@ -101,11 +101,12 @@
       const answer = session.answers[trial.id];
       const choice = answer ? answer.choice : "";
       let modifiedPreference = null;
-      if (trial.criterion !== "attention" && choice && choice !== "cannot_judge") {
-        modifiedPreference = choice === "tie" ? .5 : choice === display.modifiedSide ? 1 : 0;
+      if (trial.criterion !== "attention" && CHOICES.includes(choice)) {
+        modifiedPreference = choice === display.modifiedSide ? 1 : 0;
       }
       return {participant_id: session.id, prototype: true, study_version: study.version,
         language: session.language, review_mode: !!session.reviewMode,
+        response_format: study.responseFormat,
         trial_number: index + 1, trial_id: trial.id, criterion: trial.criterion,
         condition_id: trial.conditionId || "", generator: trial.generator || "",
         modifier: trial.modifier || "", scene_id: trial.sceneId || "",
@@ -127,6 +128,7 @@
   function exportData(study, session) {
     return {prototype: true, notice: "Design prototype responses; not main-study data.",
       study_version: study.version, participant_id: session.id, language: session.language,
+      response_format: study.responseFormat,
       review_mode: !!session.reviewMode, created_at: session.createdAt,
       consent_at: session.consentAt, started_at: session.startedAt,
       completed_at: session.completedAt, complete: isComplete(study, session),

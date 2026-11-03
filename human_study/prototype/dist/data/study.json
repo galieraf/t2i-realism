@@ -1,5 +1,6 @@
 {
   "version": "prototype-2",
+  "responseFormat": "forced-choice-ab",
   "prototype": true,
   "title": "Image Perception Study",
   "trials": [

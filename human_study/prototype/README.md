@@ -45,7 +45,8 @@ This is a preview connection, not public hosting.
   descriptions. Matching numbers and positions identify the same source in
   Originals, A and B.
 - Balanced A/B assignments within each session, stable after refresh.
-- Image enlargement, gallery arrows, keyboard shortcuts 1–4 and Enter.
+- Forced choice between A and B in every task, with no tie or undecided option.
+- Image enlargement, gallery arrows, keyboard shortcuts 1–2 and Enter.
 - Back navigation, browser autosave, and JSON/CSV export.
 - “Task overview” for supervisor review; jumping to a task marks exported data
   as review mode. No automatic scores are displayed in the respondent flow.
@@ -87,14 +88,20 @@ For quality agreement, HPSv3 Base still receives its base prompt while the
 human judges the image alone. Report this context difference; only the
 correspondence block has a common textual target for both humans and metrics.
 
-Version 2 uses a separate autosave key. Old prototype answers are left in the
-browser but are not reused with the changed instructions and set design.
-
 Exports include displayed side, criterion, condition, scene/seed, image IDs,
 whether the prompt was shown, set design,
 answer, accumulated on-page time, image-load error flags and attention-check
 status. The check's `modified_preference` is always null; it is not an image
-quality judgment. “Cannot judge” is missing rather than a tie.
+quality judgment. Substantive answers are binary: choosing the modified version
+has `modified_preference = 1`, choosing baseline has value 0. Unanswered tasks
+remain null and cannot be submitted as completed. JSON and CSV identify the
+response format as `forced-choice-ab`.
+
+Human preference is the proportion of modified wins, averaged over pairs within
+each condition. A split near 50/50 indicates no clear directional preference
+in the observed sample; it does not prove that the images are equivalent or
+that individual respondents perceived a tie. There are no existing responses
+to migrate; autosave continues to use the existing key.
 
 After supervisor feedback, the same interface can be connected to a final
 assignment manifest and response backend. Public hosting and data collection

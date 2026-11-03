@@ -131,7 +131,7 @@ button { color: inherit; }
 .zoom-hint svg { width: 15px; height: 15px; }
 .image-zoom:hover .zoom-hint { transform: scale(1.07); }
 .choices { border: 0; padding: 0; margin: 20px 0 0; min-width: 0; }
-.choice-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.choice-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
 .choice { position: relative; display: flex; align-items: center; gap: 10px; min-height: 55px; padding: 13px 15px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; background: #ffffff6b; line-height: 1.4; font-size: 12px; }
 .choice:hover { background: white; }
 .choice.is-selected { color: var(--accent-dark); background: var(--accent-soft); border-color: var(--accent); }

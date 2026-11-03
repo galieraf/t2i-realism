@@ -18,19 +18,19 @@
       introQuality: "Качество: выберите более естественное и качественное изображение.",
       introPrompt: "Описание: выберите изображение, которое точнее соответствует тексту.",
       introSets: "Наборы: сравните A и B с исходными изображениями под теми же номерами.",
-      introChoices: "Если нужно, выберите «Нет явной разницы» или «Не могу оценить». Любую картинку можно увеличить.",
+      introChoices: "Выберите A или B, даже если разница небольшая. Любую картинку можно увеличить.",
       fact1: "10 заданий", fact1sub: "короткий опрос", fact2: "Без шкал", fact2sub: "сравниваем пары", fact3: "Без имени", fact3sub: "важно ваше мнение",
       consent: "Я согласен / согласна участвовать. Можно остановиться в любой момент.",
       start: "Начать опрос", resume: "Продолжить", restart: "Начать заново", local: "Локальный прототип",
       artNote: "Один сюжет · два изображения", artFoot: "Иногда всё решают детали.", image: "Изображение", example: "Пример",
       step1: "Посмотрите внимательно", step1body: "Сравните варианты по указанному критерию. Любую картинку можно увеличить.",
-      step2: "Выберите один ответ", step2body: "A, B, отсутствие заметной разницы или невозможность оценить.",
+      step2: "Выберите один ответ", step2body: "Выберите A или B, даже если разница небольшая.",
       step3: "Двигайтесь в своём темпе", step3body: "К ответам можно вернуться. Специальные знания не нужны.",
       savedProgress: "Сохранён ваш прогресс", footerLeft: "Прототип исследования",
       footerRight: "Ответы остаются на этом устройстве.", completed: "выполнено",
       task: "Задание", of: "из", prompt: "Описание", enlarge: "Увеличить",
-      choose: "Выберите один ответ", answerA: "A", answerB: "B", tie: "Нет явной разницы", cannot: "Не могу оценить",
-      previous: "Назад", next: "Продолжить", finish: "Завершить", keyboard: "<kbd>1–4</kbd> — выбор · <kbd>Enter</kbd> — далее",
+      choose: "Выберите один ответ", answerA: "A", answerB: "B",
+      previous: "Назад", next: "Продолжить", finish: "Завершить", keyboard: "<kbd>1–2</kbd> — выбор · <kbd>Enter</kbd> — далее",
       quality: "Качество", correspondence: "Описание", resemblance: "Сходство", coverage: "Разнообразие", attention: "Инструкция",
       qualityTitle: "Какое изображение качественнее?",
       qualityInstruction: "Оцените естественность, детали и заметные дефекты.",
@@ -53,7 +53,7 @@
       close: "Закрыть", downloaded: "Файл с ответами сохранён", picked: "Ответ выбран", noAnswer: "Нет ответа",
       storageError: "Автосохранение в браузере недоступно. Вы сможете скачать ответы в конце.",
       loadError: "Не удалось загрузить примеры", loadErrorBody: "Запустите локальный сервер из README и обновите страницу.",
-      imageError: "Не удалось загрузить часть изображений. Обновите страницу или выберите «Не могу оценить».",
+      imageError: "Не удалось загрузить часть изображений. Обновите страницу перед выбором ответа.",
       resetConfirm: "Начать новый проход? Текущие ответы в браузере будут заменены. Сначала скачайте их, если хотите сохранить.",
       minutes: "мин", seconds: "с", reviewMode: "Режим просмотра", draft: "Черновик", submitIncomplete: "Сначала ответьте на все задания. Откройте пропущенные через обзор.",
     },
@@ -65,19 +65,19 @@
       introQuality: "Quality: choose the more natural, higher-quality image.",
       introPrompt: "Description: choose the image that matches the text better.",
       introSets: "Sets: compare A and B with the same-numbered originals.",
-      introChoices: "Use “No clear difference” or “Cannot judge” when needed. Click any image to enlarge it.",
+      introChoices: "Choose A or B, even if the difference is small. Click any image to enlarge it.",
       fact1: "10 tasks", fact1sub: "a short survey", fact2: "No scales", fact2sub: "pairwise choices", fact3: "No name", fact3sub: "just your perspective",
       consent: "I agree to take part. I can stop at any time.",
       start: "Start the survey", resume: "Continue", restart: "Start again", local: "Local prototype",
       artNote: "One scene · two images", artFoot: "Sometimes it is all in the details.", image: "Image", example: "Example",
       step1: "Take a closer look", step1body: "Compare the options using the stated criterion. You can enlarge any image.",
-      step2: "Choose one answer", step2body: "A, B, no noticeable difference, or cannot judge.",
+      step2: "Choose one answer", step2body: "Choose A or B, even if the difference is small.",
       step3: "Go at your own pace", step3body: "You can revisit your answers. No specialist knowledge is needed.",
       savedProgress: "Your progress is saved", footerLeft: "Research prototype",
       footerRight: "Responses stay on this device.", completed: "completed",
       task: "Task", of: "of", prompt: "Description", enlarge: "Enlarge",
-      choose: "Choose one answer", answerA: "A", answerB: "B", tie: "No clear difference", cannot: "Cannot judge",
-      previous: "Back", next: "Continue", finish: "Finish", keyboard: "<kbd>1–4</kbd> to choose · <kbd>Enter</kbd> to continue",
+      choose: "Choose one answer", answerA: "A", answerB: "B",
+      previous: "Back", next: "Continue", finish: "Finish", keyboard: "<kbd>1–2</kbd> to choose · <kbd>Enter</kbd> to continue",
       quality: "Quality", correspondence: "Description", resemblance: "Similarity", coverage: "Variety", attention: "Instruction",
       qualityTitle: "Which image has better quality?",
       qualityInstruction: "Judge naturalness, details and visible defects.",
@@ -100,7 +100,7 @@
       close: "Close", downloaded: "Response file downloaded", picked: "Answer selected", noAnswer: "No response",
       storageError: "Browser autosave is unavailable. You can download responses at the end.",
       loadError: "The examples could not be loaded", loadErrorBody: "Start the local server using the README instructions and refresh this page.",
-      imageError: "Some images could not be loaded. Refresh the page or select “Cannot judge”.",
+      imageError: "Some images could not be loaded. Refresh the page before choosing an answer.",
       resetConfirm: "Start a new session? This replaces the responses saved in this browser. Download them first if you want to keep them.",
       minutes: "min", seconds: "s", reviewMode: "Review mode", draft: "Draft", submitIncomplete: "Please answer every task first. Use the overview to open missing tasks.",
     },
@@ -220,7 +220,7 @@
   }
 
   function choiceMarkup(trial) {
-    const labels = [t("answerA"), t("answerB"), t("tie"), t("cannot")];
+    const labels = [t("answerA"), t("answerB")];
     return `<fieldset class="choices"><legend class="sr-only">${esc(t("choose"))}</legend><div class="choice-grid">${C.CHOICES.map((choice, index) => `<label class="choice" data-choice="${choice}"><input class="visually-hidden" type="radio" name="answer" value="${choice}"><span class="radio-dot" aria-hidden="true"></span><span>${esc(labels[index])}</span></label>`).join("")}</div></fieldset>`;
   }
 
@@ -295,7 +295,7 @@
   }
 
   function answerLabel(choice) {
-    return ({A: t("answerA"), B: t("answerB"), tie: t("tie"), cannot_judge: t("cannot")})[choice] || t("noAnswer");
+    return ({A: t("answerA"), B: t("answerB")})[choice] || t("noAnswer");
   }
 
   function timeLabel() {
@@ -403,7 +403,7 @@
       return;
     }
     if (overviewDialog.open || !session || session.view !== "survey" || event.altKey || event.ctrlKey || event.metaKey) return;
-    if (/^[1-4]$/.test(event.key)) {
+    if (/^[12]$/.test(event.key)) {
       event.preventDefault(); const choice = C.CHOICES[Number(event.key) - 1];
       pickAnswer(choice); main.querySelector(`input[value="${choice}"]`).focus({preventScroll: true});
     } else if (event.key === "Enter" && !["BUTTON", "A", "SUMMARY"].includes(document.activeElement.tagName)) {
