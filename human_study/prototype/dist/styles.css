@@ -274,3 +274,10 @@ dialog::backdrop { background: #1c201caa; backdrop-filter: blur(4px); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+#save-status { font-size: .78rem; color: #426348; margin-left: auto; max-width: 24rem; }
+#save-status[data-status="offline"], #save-status[data-status="conflict"] { color: #913b20; }
+@media (max-width: 650px) {
+  .site-header { flex-wrap: wrap; }
+  #save-status { order: 3; width: 100%; max-width: none; margin: .5rem 0 0; }
+}

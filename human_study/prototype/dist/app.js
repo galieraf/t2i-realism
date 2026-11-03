@@ -1,7 +1,7 @@
 (function () {
   "use strict";
   const C = globalThis.StudyCore;
-  const STORAGE_KEY = "image-perception-study-prototype-v2";
+  const transport = globalThis.StudyTransport;
   const main = document.getElementById("main");
   const imageDialog = document.getElementById("image-dialog");
   const overviewDialog = document.getElementById("overview-dialog");
@@ -11,7 +11,7 @@
 
   const copy = {
     cs: {
-      overview: "Náhled úloh", eyebrow: "Studie vnímání obrázků",
+      overview: "Přehled úloh", eyebrow: "Studie vnímání obrázků",
       headline: "Porovnejte obrázky",
       description: "10 krátkých úloh. V každém porovnání vyberte A nebo B.",
       introTitle: "Jak odpovídat",
@@ -20,14 +20,14 @@
       introReal: "Fotografie: Vyberte skutečnou fotografii, ne obrázek vygenerovaný AI.",
       introChoices: "Vyberte A nebo B, i když je rozdíl malý. Kliknutím můžete kterýkoli obrázek zvětšit.",
       fact1: "10 úloh", fact1sub: "krátký dotazník", fact2: "Bez stupnic", fact2sub: "porovnání dvojic", fact3: "Bez jména", fact3sub: "zajímá nás váš názor",
-      consent: "Souhlasím s dobrovolnou účastí. Mohu kdykoli skončit.",
-      start: "Začít dotazník", resume: "Pokračovat", restart: "Začít znovu", local: "Lokální prototyp",
+      consent: "Souhlasím s dobrovolnou účastí. Anonymní odpovědi, změny, čas a nepovinná zpětná vazba se ukládají online i u nedokončených pokusů. Prohlížeč propojuje opakované pokusy. Mohu kdykoli skončit. Do zpětné vazby prosím neuvádějte osobní údaje.",
+      start: "Začít dotazník", resume: "Pokračovat", restart: "Začít znovu", local: "Pilotní studie",
       artNote: "Jedna scéna · dva obrázky", artFoot: "Rozhodují i detaily.", image: "Obrázek", example: "Ukázka porovnání",
       step1: "Prohlédněte si obrázky", step1body: "Porovnejte varianty podle uvedeného kritéria. Obrázky lze zvětšit.",
       step2: "Vyberte jednu odpověď", step2body: "Vyberte A nebo B, i když je rozdíl malý.",
       step3: "Postupujte vlastním tempem", step3body: "K odpovědím se můžete vrátit. Odborné znalosti nejsou potřeba.",
-      savedProgress: "Váš postup je uložen", footerLeft: "Výzkumný prototyp",
-      footerRight: "Odpovědi zůstávají na tomto zařízení.", completed: "dokončeno",
+      savedProgress: "Váš postup je uložen", footerLeft: "Pilotní studie · anonymní ID prohlížeče",
+      footerRight: "Odpovědi, změny a nedokončené pokusy se ukládají online.", completed: "dokončeno",
       task: "Úloha", of: "z", prompt: "Popis", enlarge: "Zvětšit",
       choose: "Vyberte jednu odpověď", answerA: "A", answerB: "B",
       previous: "Zpět", next: "Pokračovat", finish: "Dokončit", keyboard: "<kbd>1–2</kbd> pro volbu · <kbd>Enter</kbd> pro pokračování",
@@ -41,23 +41,23 @@
       attentionTitle: "V této úloze vyberte B.",
       attentionInstruction: "",
       thanks: "Děkujeme za účast.", thanksBody: "",
-      thanksLocal: "Vaše odpovědi jsou uložené na tomto zařízení. Níže si je můžete stáhnout.",
+      thanksLocal: "Děkujeme. Před zavřením stránky zkontrolujte stav uložení. Níže můžete napsat nepovinnou zpětnou vazbu.",
       feedbackLabel: "Zpětná vazba", feedbackOptional: "nepovinné",
       feedbackHelp: "Podělte se o své dojmy, připomínky nebo návrhy.",
       feedbackPlaceholder: "Napište sem…",
       answersStat: "odpovědi", timeStat: "čas vyplňování", storageStat: "uložení odpovědí", storageValue: "Lokálně",
       json: "Stáhnout JSON", csv: "Stáhnout CSV", reviewAnswers: "Zobrazit své odpovědi", newRound: "Vyplnit znovu",
-      overviewTitle: "Náhled úloh", overviewBody: "Otevřete libovolnou úlohu a prohlédněte si prototyp.",
-      overviewFoot: "Odpovědi se ukládají v tomto prohlížeči.",
+      overviewTitle: "Přehled úloh", overviewBody: "Po souhlasu s účastí se můžete vrátit k úlohám.",
+      overviewFoot: "Odpovědi se ukládají online; prohlížeč propojuje opakované pokusy.",
       close: "Zavřít", downloaded: "Soubor s odpověďmi byl stažen", picked: "Odpověď vybrána", noAnswer: "Bez odpovědi",
       storageError: "Automatické ukládání v prohlížeči není dostupné. Odpovědi si můžete na konci stáhnout.",
-      loadError: "Ukázky se nepodařilo načíst", loadErrorBody: "Spusťte místní server podle README a obnovte stránku.",
+      loadError: "Dotazník se nepodařilo načíst", loadErrorBody: "Zkontrolujte připojení a zkuste to znovu. Povolte cookies a místní úložiště.",
       imageError: "Některé obrázky se nepodařilo načíst. Před výběrem odpovědi obnovte stránku.",
-      resetConfirm: "Začít znovu? Odpovědi uložené v tomto prohlížeči budou nahrazeny. Pokud si je chcete ponechat, nejprve je stáhněte.",
+      resetConfirm: "Začít nový pokus s jiným vzorkem? Předchozí pokusy zůstanou uložené.",
       minutes: "min", seconds: "s", reviewMode: "Režim náhledu", draft: "Koncept", submitIncomplete: "Nejprve odpovězte na všechny úlohy. Chybějící najdete v náhledu úloh.",
     },
     en: {
-      overview: "Preview tasks", eyebrow: "An image perception study",
+      overview: "Task overview", eyebrow: "An image perception study",
       headline: "Compare images",
       description: "10 short tasks. Choose A or B in each comparison.",
       introTitle: "How to answer",
@@ -66,14 +66,14 @@
       introReal: "Photographs: Choose the real photograph rather than the AI-generated image.",
       introChoices: "Choose A or B, even if the difference is small. Click any image to enlarge it.",
       fact1: "10 tasks", fact1sub: "a short survey", fact2: "No scales", fact2sub: "pairwise choices", fact3: "No name", fact3sub: "just your perspective",
-      consent: "I agree to take part. I can stop at any time.",
-      start: "Start the survey", resume: "Continue", restart: "Start again", local: "Local prototype",
+      consent: "I agree to take part voluntarily. My anonymous answers, edits, timing and optional feedback are stored online, including unfinished attempts. This browser links repeat attempts. I can stop at any time. Please do not include personal information in feedback.",
+      start: "Start the survey", resume: "Continue", restart: "Start again", local: "Pilot study",
       artNote: "One scene · two images", artFoot: "Sometimes it is all in the details.", image: "Image", example: "Example comparison",
       step1: "Take a closer look", step1body: "Compare the options using the stated criterion. You can enlarge any image.",
       step2: "Choose one answer", step2body: "Choose A or B, even if the difference is small.",
       step3: "Go at your own pace", step3body: "You can revisit your answers. No specialist knowledge is needed.",
-      savedProgress: "Your progress is saved", footerLeft: "Research prototype",
-      footerRight: "Responses stay on this device.", completed: "completed",
+      savedProgress: "Your progress is saved", footerLeft: "Pilot study · anonymous browser ID",
+      footerRight: "Answers, edits and partial attempts are saved online.", completed: "completed",
       task: "Task", of: "of", prompt: "Description", enlarge: "Enlarge",
       choose: "Choose one answer", answerA: "A", answerB: "B",
       previous: "Back", next: "Continue", finish: "Finish", keyboard: "<kbd>1–2</kbd> to choose · <kbd>Enter</kbd> to continue",
@@ -87,19 +87,19 @@
       attentionTitle: "Select B for this question.",
       attentionInstruction: "",
       thanks: "Thank you for taking part.", thanksBody: "",
-      thanksLocal: "Your answers are saved on this device. You can download them below.",
+      thanksLocal: "Thank you. Check the saving status before closing this page. You may leave optional feedback below.",
       feedbackLabel: "Feedback", feedbackOptional: "optional",
       feedbackHelp: "Share your impressions, comments, or suggestions.",
       feedbackPlaceholder: "Write here…",
       answersStat: "responses", timeStat: "time spent", storageStat: "response storage", storageValue: "Local",
       json: "Download JSON", csv: "Download CSV", reviewAnswers: "Review your answers", newRound: "Take the survey again",
-      overviewTitle: "Task preview", overviewBody: "Open any task to review the prototype.",
-      overviewFoot: "Responses are saved in this browser.",
+      overviewTitle: "Task overview", overviewBody: "You can revisit tasks after agreeing to take part.",
+      overviewFoot: "Responses are saved online; this browser links your repeated attempts.",
       close: "Close", downloaded: "Response file downloaded", picked: "Answer selected", noAnswer: "No response",
       storageError: "Browser autosave is unavailable. You can download responses at the end.",
-      loadError: "The examples could not be loaded", loadErrorBody: "Start the local server using the README instructions and refresh this page.",
+      loadError: "The survey could not be loaded", loadErrorBody: "Check your connection and retry. Please keep browser cookies and local storage enabled.",
       imageError: "Some images could not be loaded. Refresh the page before choosing an answer.",
-      resetConfirm: "Start a new session? This replaces the responses saved in this browser. Download them first if you want to keep them.",
+      resetConfirm: "Start a new attempt with another sample? Earlier attempts will remain saved.",
       minutes: "min", seconds: "s", reviewMode: "Review mode", draft: "Draft", submitIncomplete: "Please answer every task first. Use the overview to open missing tasks.",
     },
   };
@@ -109,7 +109,6 @@
   let language = "en";
   let activeTrialAt = null;
   let toastTimeout;
-  let storageWarningShown = false;
   let gallery = [];
   let galleryIndex = 0;
   let zoomItems = [];
@@ -117,7 +116,6 @@
 
   const t = key => copy[language][key] ?? key;
   function esc(value) { return String(value ?? "").replace(/[&<>"']/g, character => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[character])); }
-  function uid() { return globalThis.crypto?.randomUUID ? crypto.randomUUID() : "p-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2); }
   function now() { return new Date().toISOString(); }
   function answeredCount() { return Object.keys(session.answers).length; }
   function currentTrial() { return C.presentedTrial(study, session, session.currentIndex); }
@@ -130,10 +128,7 @@
     toastTimeout = setTimeout(() => element.classList.remove("is-visible"), 3500);
   }
 
-  function persist() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(session)); }
-    catch (_) { if (!storageWarningShown) { storageWarningShown = true; toast(t("storageError")); } }
-  }
+  function persist() { transport.persist(session); }
 
   function flushTime() {
     if (activeTrialAt !== null && session?.view === "survey") {
@@ -149,6 +144,7 @@
 
   function syncHeader() {
     document.documentElement.lang = language;
+    transport.refresh();
     document.getElementById("overview-button").textContent = t("overview");
     document.querySelectorAll("[data-language]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.language === language)));
     document.getElementById("site-footer").innerHTML = `<span>${esc(t("footerLeft"))}</span><span>${esc(t("footerRight"))}</span>`;
@@ -268,7 +264,7 @@
   function pickAnswer(choice) {
     if (session.view !== "survey") return;
     C.setAnswer(study, session, session.currentIndex, choice, now());
-    persist(); syncAnswer();
+    flushTime(); persist(); beginTime(); syncAnswer();
     document.getElementById("announcement").textContent = t("picked") + ": " + answerLabel(choice);
   }
 
@@ -300,7 +296,7 @@
   function renderComplete() {
     main.innerHTML = `<section class="result-page"><div class="completion-symbol">${check}</div><h1 tabindex="-1">${esc(t("thanks"))}</h1>
       <p class="result-description">${esc(t("thanksLocal"))}</p>
-      <section class="feedback-section"><label for="participant-feedback">${esc(t("feedbackLabel"))}<span>${esc(t("feedbackOptional"))}</span></label><p id="feedback-help">${esc(t("feedbackHelp"))}</p><textarea id="participant-feedback" rows="5" aria-describedby="feedback-help" placeholder="${esc(t("feedbackPlaceholder"))}"></textarea></section>
+      <section class="feedback-section"><label for="participant-feedback">${esc(t("feedbackLabel"))}<span>${esc(t("feedbackOptional"))}</span></label><p id="feedback-help">${esc(t("feedbackHelp"))}</p><textarea id="participant-feedback" rows="5" maxlength="10000" aria-describedby="feedback-help" placeholder="${esc(t("feedbackPlaceholder"))}"></textarea></section>
       <div class="download-actions"><button class="button button-primary" type="button" data-download="json">${esc(t("json"))} ↓</button><button class="button button-secondary" type="button" data-download="csv">${esc(t("csv"))} ↓</button></div>
       <details class="result-details"><summary>${esc(t("reviewAnswers"))}</summary>${study.trials.map((trial, index) => `<div class="answer-row"><span class="overview-number">${String(index + 1).padStart(2, "0")}</span><span>${esc(t(trial.criterion))}</span><span class="answer-value">${esc(answerLabel(session.answers[trial.id]?.choice))}</span></div>`).join("")}</details>
       <div class="result-restart"><button class="text-button" data-action="reset" type="button">${esc(t("newRound"))} ↗</button></div>
@@ -308,7 +304,7 @@
     const feedback = document.getElementById("participant-feedback");
     feedback.value = session.feedback || "";
     feedback.addEventListener("input", () => {
-      session.feedback = feedback.value;
+      session.feedback = feedback.value.slice(0, 10000);
       persist();
     });
     main.querySelectorAll("[data-download]").forEach(button => button.addEventListener("click", () => download(button.dataset.download)));
@@ -316,10 +312,15 @@
   }
 
   function bindResetButtons() {
-    main.querySelectorAll('[data-action="reset"]').forEach(button => button.addEventListener("click", () => {
-      if (answeredCount() && !window.confirm(t("resetConfirm"))) return;
-      flushTime(); session = C.createSession(study, language, uid(), now()); consentChecked = false;
-      persist(); render(true);
+    main.querySelectorAll('[data-action="reset"]').forEach(button => button.addEventListener("click", async () => {
+      if (!window.confirm(t("resetConfirm"))) return;
+      button.disabled = true;
+      flushTime(); persist();
+      try {
+        const result = await transport.newAttempt(language);
+        study = result.study; session = result.state; consentChecked = false;
+        render(true);
+      } catch (error) { toast(error.message); button.disabled = false; }
     }));
   }
 
@@ -329,7 +330,7 @@
     const blob = new Blob([content], {type: format === "csv" ? "text/csv;charset=utf-8" : "application/json;charset=utf-8"});
     const href = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
-    anchor.href = href; anchor.download = "image-study-prototype-" + session.id.slice(0, 8) + "." + format;
+    anchor.href = href; anchor.download = "image-study-pilot-" + session.id.slice(0, 8) + "." + format;
     document.body.appendChild(anchor); anchor.click(); anchor.remove();
     setTimeout(() => URL.revokeObjectURL(href), 1500);
     toast(t("downloaded")); beginTime();
@@ -339,13 +340,13 @@
     if (!study) return;
     flushTime(); persist();
     document.getElementById("overview-content").innerHTML = `<div class="overview-top"><div><h2 id="overview-title">${esc(t("overviewTitle"))}</h2><p>${esc(t("overviewBody"))}</p></div><button class="icon-button" type="button" id="close-overview" aria-label="${esc(t("close"))}">×</button></div>
-      <div class="overview-grid">${study.trials.map((trial, index) => `<button class="overview-item ${session.view === "survey" && session.currentIndex === index ? "is-current" : ""}" type="button" data-jump="${index}"><span class="overview-number">${String(index + 1).padStart(2, "0")}</span><span><b>${esc(t(trial.criterion))}</b><small>${esc(trial.criterion === "attention" ? t("attentionInstruction") : trial.generator + " · " + trial.modifier)}</small></span>${session.answers[trial.id] ? `<span class="overview-answer" aria-label="${esc(t("completed"))}">✓</span>` : ""}</button>`).join("")}</div>
+      <div class="overview-grid">${study.trials.map((trial, index) => `<button class="overview-item ${session.view === "survey" && session.currentIndex === index ? "is-current" : ""}" type="button" data-jump="${index}"><span class="overview-number">${String(index + 1).padStart(2, "0")}</span><span><b>${esc(t(trial.criterion))}</b><small>${esc(trial.criterion === "attention" ? t("attentionInstruction") : t("choose"))}</small></span>${session.answers[trial.id] ? `<span class="overview-answer" aria-label="${esc(t("completed"))}">✓</span>` : ""}</button>`).join("")}</div>
       <div class="overview-foot"><span>${esc(t("overviewFoot"))}</span><button class="text-button" type="button" id="overview-export">${esc(t("json"))} ↓</button></div>`;
     document.getElementById("close-overview").addEventListener("click", () => overviewDialog.close());
     document.getElementById("overview-export").addEventListener("click", () => download("json"));
     overviewDialog.querySelectorAll("[data-jump]").forEach(button => button.addEventListener("click", () => {
+      if (!session.consentAt) return;
       session.currentIndex = Number(button.dataset.jump);
-      session.reviewMode = true;
       session.startedAt = session.startedAt || now();
       session.view = "survey";
       overviewDialog.close(); persist(); render(true);
@@ -420,20 +421,18 @@
 
   async function initialize() {
     try {
-      const response = await fetch("data/study.json", {cache: "no-store"});
-      if (!response.ok) throw new Error("Could not load study data: " + response.status);
-      study = await response.json();
-      try { session = C.restoreSession(JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"), study); } catch (_) { session = null; }
       const requestedLanguage = new URLSearchParams(location.search).get("lang");
-      language = ["en", "cs"].includes(requestedLanguage) ? requestedLanguage : session?.language || "en";
-      if (!session) session = C.createSession(study, language, uid(), now());
+      const result = await transport.open(["en", "cs"].includes(requestedLanguage) ? requestedLanguage : "en");
+      study = result.study; session = result.state;
+      language = ["en", "cs"].includes(requestedLanguage) ? requestedLanguage : session.language;
       session.language = language;
       consentChecked = !!session.consentAt;
       persist(); render();
     } catch (error) {
       console.error(error);
       syncHeader();
-      main.innerHTML = `<div class="loading-state"><h1>${esc(t("loadError"))}</h1><p>${esc(t("loadErrorBody"))}</p></div>`;
+      main.innerHTML = `<div class="loading-state"><h1>${esc(t("loadError"))}</h1><p>${esc(t("loadErrorBody"))}</p><button class="button button-primary" id="retry-load">Retry / Zkusit znovu</button></div>`;
+      document.getElementById("retry-load").addEventListener("click", () => location.reload());
     }
   }
   initialize();
