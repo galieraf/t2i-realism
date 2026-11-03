@@ -52,30 +52,33 @@ button { color: inherit; }
 .language-switch button { border: 0; background: transparent; color: var(--muted); font-size: 11px; font-weight: 650; padding: 6px 8px; border-radius: 4px; }
 .language-switch button[aria-pressed="true"] { color: var(--ink); background: white; box-shadow: 0 1px 4px #292d2b10; }
 #main { outline: none; min-height: 68vh; }
-.intro { max-width: 1100px; margin: auto; padding: 0 45px; }
-.hero { display: grid; grid-template-columns: 1.2fr .8fr; gap: 60px; padding: 55px 0; align-items: center; }
+.intro { max-width: 1440px; margin: auto; padding: 0 48px; }
+.hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 64px; padding: 55px 0; align-items: start; }
 .eyebrow { display: flex; align-items: center; gap: 8px; font-size: 10px; font-weight: 650; letter-spacing: 1.65px; text-transform: uppercase; color: var(--muted); }
 .eyebrow::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
-.hero h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: clamp(44px, 5vw, 59px); line-height: 1.05; letter-spacing: -2px; margin: 19px 0; }
+.hero h1 { font-family: inherit; font-weight: 600; font-size: 42px; line-height: 1.15; letter-spacing: -1.3px; margin: 0 0 16px; }
 .hero h1 em { color: var(--accent); font-weight: 400; }
-.hero-description { color: #696f68; font-size: 14px; line-height: 1.7; margin: 0 0 22px; }
-.intro-instructions { max-width: 495px; }
-.intro-instructions h2 { font-size: 13px; font-weight: 600; margin: 0 0 10px; }
-.intro-instructions ul { padding-left: 17px; margin: 0; }
-.intro-instructions li { color: #62685f; font-size: 12px; line-height: 1.7; margin-bottom: 8px; padding-left: 3px; }
-.intro-instructions p { font-size: 11px; line-height: 1.7; color: var(--muted); margin: 11px 0 0; }
-.intro-example { min-width: 0; }
-.example-label { display: block; color: var(--muted); font-size: 10px; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 12px; }
-.intro-example-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.intro-example figure { margin: 0; padding: 6px 6px 0; background: white; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
-.intro-example img { width: 100%; aspect-ratio: 1; object-fit: contain; }
-.intro-example figcaption { padding: 9px 0; text-align: center; font-size: 12px; }
+.hero-description { color: #62685f; font-size: 18px; line-height: 1.6; margin: 0 0 30px; }
+.intro-instructions { max-width: 650px; }
+.intro-instructions h2 { font-size: 21px; font-weight: 600; margin: 0 0 18px; }
+.intro-instructions ul { list-style: none; padding: 0; margin: 0; }
+.intro-instructions li { display: grid; grid-template-columns: 110px 1fr; gap: 14px; color: #41473f; font-size: 18px; line-height: 1.6; }
+.intro-instructions li + li { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 14px; }
+.intro-instructions li strong { color: var(--ink); font-weight: 600; }
+.intro-instructions p { font-size: 16px; line-height: 1.6; color: #62685f; margin: 22px 0 0; }
+.intro-example { min-width: 0; align-self: start; }
+.example-label { display: block; color: var(--ink); font-size: 17px; font-weight: 600; margin-bottom: 16px; }
+.intro-example-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.intro-example figure { margin: 0; padding: 0; background: white; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; align-self: start; }
+.intro-example img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; }
+.intro-example figcaption { padding: 12px 15px; border-bottom: 1px solid var(--line); font-size: 15px; font-weight: 600; }
 .study-facts { display: flex; gap: 0; margin: 28px 0; }
 .fact { padding: 0 23px; border-left: 1px solid var(--line); font-size: 12px; color: var(--muted); line-height: 1.5; }
 .fact:first-child { padding-left: 0; border: 0; }
 .fact strong { display: block; font-size: 17px; font-weight: 550; color: var(--ink); margin-bottom: 2px; }
-.consent { display: flex; align-items: flex-start; gap: 10px; font-size: 11px; color: #6f756e; line-height: 1.55; max-width: 445px; margin: 20px 0 16px; cursor: pointer; }
-.consent input { width: 16px; height: 16px; margin: 1px 0 0; accent-color: var(--accent); flex: 0 0 auto; cursor: pointer; }
+.consent { display: flex; align-items: flex-start; gap: 11px; font-size: 15px; color: #62685f; line-height: 1.6; max-width: 650px; margin: 24px 0 20px; cursor: pointer; }
+.consent input { width: 18px; height: 18px; margin: 3px 0 0; accent-color: var(--accent); flex: 0 0 auto; cursor: pointer; }
+.intro .start-actions .button { min-height: 52px; padding: 14px 27px; font-size: 16px; }
 .button { display: inline-flex; align-items: center; justify-content: center; gap: 18px; min-height: 48px; padding: 13px 24px; border: 1px solid transparent; border-radius: 7px; text-decoration: none; font-size: 13px; font-weight: 550; transition: background .15s, transform .15s; }
 .button-primary { background: var(--accent); color: white; }
 .button-primary:hover:not(:disabled) { background: var(--accent-dark); }
@@ -209,7 +212,7 @@ dialog::backdrop { background: #1c201caa; backdrop-filter: blur(4px); }
 @media (min-width: 1600px) { .hero { padding-top: 70px; padding-bottom: 70px; } }
 @media (max-width: 1000px) {
   .hero { gap: 32px; padding: 55px 0; }
-  .hero h1 { font-size: 56px; }
+  .hero h1 { font-size: 38px; }
   .hero-art { height: 390px; }
   .art-image { width: 70%; }
   .art-image-a { left: -2%; }
@@ -230,9 +233,10 @@ dialog::backdrop { background: #1c201caa; backdrop-filter: blur(4px); }
   .overview-button { font-size: 11px; }
   .intro { padding: 0 25px; }
   .hero { grid-template-columns: 1fr; padding: 40px 0 30px; gap: 35px; }
-  .hero h1 { font-size: 58px; max-width: 530px; letter-spacing: -2px; margin-top: 20px; }
-  .hero-description { font-size: 14px; max-width: 470px; }
-  .intro-example { max-width: 420px; width: 100%; }
+  .hero h1 { font-size: 36px; letter-spacing: -1px; }
+  .hero-description { font-size: 17px; }
+  .intro-instructions li { grid-template-columns: 1fr; gap: 3px; font-size: 17px; }
+  .intro-example { max-width: 600px; width: 100%; }
   .hero-art { height: 350px; max-width: 400px; width: 90%; margin: 0 auto 15px; }
   .art-image { width: 62%; }
   .art-image-a { left: 1%; top: 0; }
@@ -280,7 +284,7 @@ dialog::backdrop { background: #1c201caa; backdrop-filter: blur(4px); }
 @media (max-width: 390px) {
   .brand-sub { display: none; }
   .overview-button { max-width: 65px; }
-  .hero h1 { font-size: 48px; }
+  .hero h1 { font-size: 32px; }
   .fact { padding: 0 16px; }
   .hero-art { height: 300px; }
 }

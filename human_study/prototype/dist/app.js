@@ -12,17 +12,17 @@
   const copy = {
     ru: {
       overview: "Задания", eyebrow: "Исследование восприятия",
-      headline: "Сравните<br><em>изображения.</em>",
+      headline: "Сравните изображения",
       description: "10 коротких заданий. В каждом выбирайте A или B.",
-      introTitle: "Перед началом",
-      introQuality: "Качество: выберите более естественное и качественное изображение.",
-      introPrompt: "Описание: выберите изображение, которое точнее соответствует тексту.",
-      introSets: "Наборы: сравните A и B с исходными изображениями под теми же номерами.",
+      introTitle: "Как отвечать",
+      introQuality: "Качество: Выберите более естественное и качественное изображение.",
+      introPrompt: "Описание: Выберите изображение, которое точнее соответствует тексту.",
+      introSets: "Наборы: Сравните A и B с исходными изображениями под теми же номерами.",
       introChoices: "Выберите A или B, даже если разница небольшая. Любую картинку можно увеличить.",
       fact1: "10 заданий", fact1sub: "короткий опрос", fact2: "Без шкал", fact2sub: "сравниваем пары", fact3: "Без имени", fact3sub: "важно ваше мнение",
       consent: "Я согласен / согласна участвовать. Можно остановиться в любой момент.",
       start: "Начать опрос", resume: "Продолжить", restart: "Начать заново", local: "Локальный прототип",
-      artNote: "Один сюжет · два изображения", artFoot: "Иногда всё решают детали.", image: "Изображение", example: "Пример",
+      artNote: "Один сюжет · два изображения", artFoot: "Иногда всё решают детали.", image: "Изображение", example: "Пример сравнения",
       step1: "Посмотрите внимательно", step1body: "Сравните варианты по указанному критерию. Любую картинку можно увеличить.",
       step2: "Выберите один ответ", step2body: "Выберите A или B, даже если разница небольшая.",
       step3: "Двигайтесь в своём темпе", step3body: "К ответам можно вернуться. Специальные знания не нужны.",
@@ -59,17 +59,17 @@
     },
     en: {
       overview: "Preview tasks", eyebrow: "An image perception study",
-      headline: "Compare<br><em>images.</em>",
+      headline: "Compare images",
       description: "10 short tasks. Choose A or B in each comparison.",
-      introTitle: "Before you start",
-      introQuality: "Quality: choose the more natural, higher-quality image.",
-      introPrompt: "Description: choose the image that matches the text better.",
-      introSets: "Sets: compare A and B with the same-numbered originals.",
+      introTitle: "How to answer",
+      introQuality: "Quality: Choose the more natural, higher-quality image.",
+      introPrompt: "Description: Choose the image that matches the text better.",
+      introSets: "Sets: Compare A and B with the same-numbered originals.",
       introChoices: "Choose A or B, even if the difference is small. Click any image to enlarge it.",
       fact1: "10 tasks", fact1sub: "a short survey", fact2: "No scales", fact2sub: "pairwise choices", fact3: "No name", fact3sub: "just your perspective",
       consent: "I agree to take part. I can stop at any time.",
       start: "Start the survey", resume: "Continue", restart: "Start again", local: "Local prototype",
-      artNote: "One scene · two images", artFoot: "Sometimes it is all in the details.", image: "Image", example: "Example",
+      artNote: "One scene · two images", artFoot: "Sometimes it is all in the details.", image: "Image", example: "Example comparison",
       step1: "Take a closer look", step1body: "Compare the options using the stated criterion. You can enlarge any image.",
       step2: "Choose one answer", step2body: "Choose A or B, even if the difference is small.",
       step3: "Go at your own pace", step3body: "You can revisit your answers. No specialist knowledge is needed.",
@@ -173,17 +173,22 @@
   function renderIntro() {
     const saved = answeredCount() > 0;
     const hero = study.hero;
+    const instructions = ["introQuality", "introPrompt", "introSets"].map(key => {
+      const text = t(key);
+      const separator = text.indexOf(":");
+      return `<li><strong>${esc(text.slice(0, separator))}</strong><span>${esc(text.slice(separator + 1).trim())}</span></li>`;
+    }).join("");
     main.innerHTML = `<div class="intro"><section class="hero">
-      <div class="hero-copy"><div class="eyebrow">${esc(t("eyebrow"))}</div>
+      <div class="hero-copy">
         <h1 tabindex="-1">${t("headline")}</h1><p class="hero-description">${esc(t("description"))}</p>
-        <section class="intro-instructions" aria-labelledby="instructions-title"><h2 id="instructions-title">${esc(t("introTitle"))}</h2><ul><li>${esc(t("introQuality"))}</li><li>${esc(t("introPrompt"))}</li><li>${esc(t("introSets"))}</li></ul><p>${esc(t("introChoices"))}</p></section>
+        <section class="intro-instructions" aria-labelledby="instructions-title"><h2 id="instructions-title">${esc(t("introTitle"))}</h2><ul>${instructions}</ul><p>${esc(t("introChoices"))}</p></section>
         <label class="consent"><input type="checkbox" id="consent-checkbox" ${consentChecked ? "checked" : ""}><span>${esc(t("consent"))}</span></label>
         <div class="start-actions"><button class="button button-primary" id="start-button" type="button" ${consentChecked ? "" : "disabled"}>${esc(saved ? t("resume") : t("start"))}${arrow}</button></div>
         ${saved ? `<div class="resume-note"><span>${esc(t("savedProgress"))}: ${answeredCount()} / ${study.trials.length}</span><button class="text-button" data-action="reset" type="button">${esc(t("restart"))}</button></div>` : ""}
       </div>
       <aside class="intro-example" aria-label="${esc(t("example"))}"><span class="example-label">${esc(t("example"))}</span><div class="intro-example-pair">
-        <figure><img src="${esc(hero.baseline.src)}" alt="${esc(t("example"))} A" width="512" height="512"><figcaption>A</figcaption></figure>
-        <figure><img src="${esc(hero.modified.src)}" alt="${esc(t("example"))} B" width="512" height="512"><figcaption>B</figcaption></figure>
+        <figure><figcaption>A</figcaption><img src="${esc(hero.baseline.src)}" alt="${esc(t("example"))} A" width="512" height="512"></figure>
+        <figure><figcaption>B</figcaption><img src="${esc(hero.modified.src)}" alt="${esc(t("example"))} B" width="512" height="512"></figure>
       </div></aside></section></div>`;
     document.getElementById("consent-checkbox").addEventListener("change", event => {
       consentChecked = event.target.checked;
