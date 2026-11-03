@@ -1,0 +1,8 @@
+[Unit]
+Description=Hourly image study backup
+[Timer]
+OnCalendar=hourly
+Persistent=true
+RandomizedDelaySec=60
+[Install]
+WantedBy=timers.target

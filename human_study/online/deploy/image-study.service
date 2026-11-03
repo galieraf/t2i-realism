@@ -1,0 +1,21 @@
+[Unit]
+Description=Image perception pilot study
+After=network.target
+
+[Service]
+User=image-study
+Group=image-study
+WorkingDirectory=/opt/image-study/human_study/online
+EnvironmentFile=/etc/image-study.conf
+ExecStart=/opt/image-study/venv/bin/gunicorn --bind 127.0.0.1:8080 --workers 1 --threads 4 --timeout 30 --access-logfile /dev/null wsgi:application
+Restart=always
+RestartSec=3
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/image-study
+
+[Install]
+WantedBy=multi-user.target

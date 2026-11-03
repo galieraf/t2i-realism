@@ -1,0 +1,12 @@
+[Unit]
+Description=Back up image study responses
+[Service]
+Type=oneshot
+User=image-study
+Group=image-study
+EnvironmentFile=/etc/image-study.conf
+ExecStart=/opt/image-study/venv/bin/python /opt/image-study/human_study/online/deploy/backup.py
+UMask=0077
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/image-study

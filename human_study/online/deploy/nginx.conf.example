@@ -1,0 +1,41 @@
+# Replace hostname and certificate paths. Install in nginx http{} context.
+# HTTPS must be provisioned/renewed by the hosting administrator.
+limit_req_zone $binary_remote_addr zone=study_api:10m rate=10r/s;
+limit_req_zone $binary_remote_addr zone=study_start:10m rate=60r/m;
+server {
+    listen 80;
+    server_name study.example.org;
+    return 301 https://$host$request_uri;
+}
+server {
+    listen 443 ssl;
+    server_name study.example.org;
+    ssl_certificate /etc/letsencrypt/live/study.example.org/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/study.example.org/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    client_max_body_size 128k;
+    access_log off;
+    # Backend allowlist serves static files too. NEVER set root to the repository.
+    location = /api/bootstrap {
+        limit_req zone=study_start burst=60 nodelay;
+        limit_req_status 429;
+        proxy_pass http://127.0.0.1:8080;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto https;
+    }
+    location = /api/attempts {
+        limit_req zone=study_start burst=60 nodelay;
+        limit_req_status 429;
+        proxy_pass http://127.0.0.1:8080;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto https;
+    }
+    location / {
+        limit_req zone=study_api burst=80 nodelay;
+        limit_req_status 429;
+        proxy_pass http://127.0.0.1:8080;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_read_timeout 35s;
+    }
+}

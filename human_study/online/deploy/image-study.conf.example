@@ -1,0 +1,2 @@
+STUDY_DATABASE=/var/lib/image-study/responses.sqlite3
+STUDY_ORIGIN=https://study.example.org
