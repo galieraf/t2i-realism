@@ -1,0 +1,413 @@
+{
+  "version": "prototype-2",
+  "prototype": true,
+  "title": "Image Perception Study",
+  "trials": [
+    {
+      "id": "quality-I1-1",
+      "criterion": "quality",
+      "conditionId": "I1",
+      "generator": "FLUX.2 klein 9B",
+      "modifier": "detail_quality",
+      "modifierText": "highly detailed, high quality, high resolution",
+      "sceneId": "188",
+      "seed": "2188",
+      "prompt": "A man closing the shutters of a small shop at night",
+      "baseline": [
+        {
+          "id": "I1-1-baseline",
+          "src": "assets/714285d43738c07d9ae5ff07.png",
+          "width": 512,
+          "height": 512
+        }
+      ],
+      "modified": [
+        {
+          "id": "I1-1-modified",
+          "src": "assets/d7fa1c252d8007a667badf8d.png",
+          "width": 512,
+          "height": 512
+        }
+      ]
+    },
+    {
+      "id": "quality-I2-1",
+      "criterion": "quality",
+      "conditionId": "I2",
+      "generator": "FLUX.2 klein 9B",
+      "modifier": "photographic_imperfections",
+      "modifierText": "subtle sensor noise, slight motion blur, imperfect exposure",
+      "sceneId": "878",
+      "seed": "4878",
+      "prompt": "A mechanic choosing fruit near a hotel desk near a metal railing",
+      "baseline": [
+        {
+          "id": "I2-1-baseline",
+          "src": "assets/b7b345049dde26cf5f2a1648.png",
+          "width": 512,
+          "height": 512
+        }
+      ],
+      "modified": [
+        {
+          "id": "I2-1-modified",
+          "src": "assets/e08ce6f477b3da44d925760b.png",
+          "width": 512,
+          "height": 512
+        }
+      ]
+    },
+    {
+      "id": "quality-I3-1",
+      "criterion": "quality",
+      "conditionId": "I3",
+      "generator": "SD3.5 Medium",
+      "modifier": "human_anatomy",
+      "modifierText": "natural human anatomy, correct body proportions, realistic hands and facial features",
+      "sceneId": "10",
+      "seed": "1010",
+      "prompt": "A food courier standing beside a scooter at an intersection",
+      "baseline": [
+        {
+          "id": "I3-1-baseline",
+          "src": "assets/5de5eb285fd0ee61bd9d5caa.png",
+          "width": 512,
+          "height": 512
+        }
+      ],
+      "modified": [
+        {
+          "id": "I3-1-modified",
+          "src": "assets/2d4c1ccf77d2a2d2443a83ba.png",
+          "width": 512,
+          "height": 512
+        }
+      ]
+    },
+    {
+      "id": "quality-I6-1",
+      "criterion": "quality",
+      "conditionId": "I6",
+      "generator": "SD1.4",
+      "modifier": "human_anatomy",
+      "modifierText": "natural human anatomy, correct body proportions, realistic hands and facial features",
+      "sceneId": "684",
+      "seed": "4684",
+      "prompt": "A doctor reading a notice at a hospital desk while traffic moves nearby",
+      "baseline": [
+        {
+          "id": "I6-1-baseline",
+          "src": "assets/704cba6686fef697eb52e2c7.png",
+          "width": 512,
+          "height": 512
+        }
+      ],
+      "modified": [
+        {
+          "id": "I6-1-modified",
+          "src": "assets/70ef7818cec9851965f9901b.png",
+          "width": 512,
+          "height": 512
+        }
+      ]
+    },
+    {
+      "id": "correspondence-I2-2",
+      "criterion": "correspondence",
+      "conditionId": "I2",
+      "generator": "FLUX.2 klein 9B",
+      "modifier": "photographic_imperfections",
+      "modifierText": "subtle sensor noise, slight motion blur, imperfect exposure",
+      "sceneId": "297",
+      "seed": "5297",
+      "prompt": "A person setting a table inside a station hall near an open window",
+      "baseline": [
+        {
+          "id": "I2-2-baseline",
+          "src": "assets/7170dd6049e3b03197bf875b.png",
+          "width": 512,
+          "height": 512
+        }
+      ],
+      "modified": [
+        {
+          "id": "I2-2-modified",
+          "src": "assets/4ffa8c4899729912012c9a60.png",
+          "width": 512,
+          "height": 512
+        }
+      ]
+    },
+    {
+      "id": "attention-I1-3",
+      "criterion": "attention",
+      "conditionId": "I1",
+      "generator": "FLUX.2 klein 9B",
+      "modifier": "detail_quality",
+      "modifierText": "highly detailed, high quality, high resolution",
+      "sceneId": "516",
+      "seed": "2516",
+      "prompt": "A parent pouring tea beside a garden shed near potted plants",
+      "baseline": [
+        {
+          "id": "I1-3-baseline",
+          "src": "assets/4e3c5671553c699c7fa1f924.png",
+          "width": 512,
+          "height": 512
+        }
+      ],
+      "modified": [
+        {
+          "id": "I1-3-modified",
+          "src": "assets/bd14b903185abf491573b6bd.png",
+          "width": 512,
+          "height": 512
+        }
+      ],
+      "expectedAnswer": "B"
+    },
+    {
+      "id": "correspondence-I4-1",
+      "criterion": "correspondence",
+      "conditionId": "I4",
+      "generator": "SD3.5 Medium",
+      "modifier": "filename_cue",
+      "modifierText": "IMG_4827.JPG",
+      "sceneId": "486",
+      "seed": "4486",
+      "prompt": "A parent holding a coffee cup in an airport lounge near potted plants",
+      "baseline": [
+        {
+          "id": "I4-1-baseline",
+          "src": "assets/b35840087fbe219d46ce9d1e.png",
+          "width": 512,
+          "height": 512
+        }
+      ],
+      "modified": [
+        {
+          "id": "I4-1-modified",
+          "src": "assets/7d522d8dc3a5c1be24801a9c.png",
+          "width": 512,
+          "height": 512
+        }
+      ]
+    },
+    {
+      "id": "correspondence-I5-1",
+      "criterion": "correspondence",
+      "conditionId": "I5",
+      "generator": "SD1.4",
+      "modifier": "detail_quality",
+      "modifierText": "highly detailed, high quality, high resolution",
+      "sceneId": "591",
+      "seed": "3591",
+      "prompt": "A student mopping a hallway at a campsite table near potted plants",
+      "baseline": [
+        {
+          "id": "I5-1-baseline",
+          "src": "assets/4de83ec35de5ef0f87d4f86d.png",
+          "width": 512,
+          "height": 512
+        }
+      ],
+      "modified": [
+        {
+          "id": "I5-1-modified",
+          "src": "assets/287ea62a8ec826cb72a369c5.png",
+          "width": 512,
+          "height": 512
+        }
+      ]
+    },
+    {
+      "id": "collection-D1",
+      "conditionId": "D1",
+      "criterion": "resemblance",
+      "generator": "FLUX.2 klein 9B",
+      "modifier": "photographic_imperfections",
+      "experiment": "laion_face_keep1k_blip_base_v1",
+      "collectionDesign": "matched-source-v1",
+      "reference": [
+        {
+          "id": "4312",
+          "src": "assets/358d9b104a7d89b5a9370203.png",
+          "width": 1023,
+          "height": 682
+        },
+        {
+          "id": "4839",
+          "src": "assets/74db4edf649d8961472aee56.png",
+          "width": 900,
+          "height": 900
+        },
+        {
+          "id": "2007",
+          "src": "assets/9f3e98335658a2b715fa54f6.png",
+          "width": 600,
+          "height": 801
+        },
+        {
+          "id": "3958",
+          "src": "assets/72db905cd213615c4d1e9620.png",
+          "width": 960,
+          "height": 1120
+        }
+      ],
+      "baseline": [
+        {
+          "id": "4312",
+          "src": "assets/3f4012cde829935dd2c99a95.png",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "id": "4839",
+          "src": "assets/75f3a43f99651ff90b944aa6.png",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "id": "2007",
+          "src": "assets/adfd9b7fd719ff00f530fe35.png",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "id": "3958",
+          "src": "assets/edf6da74310a361d451edc1c.png",
+          "width": 512,
+          "height": 512
+        }
+      ],
+      "modified": [
+        {
+          "id": "4312",
+          "src": "assets/4ed417ea39a0a88def6a4650.png",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "id": "4839",
+          "src": "assets/dd8c8c7bfdd39e9d9e4c09fd.png",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "id": "2007",
+          "src": "assets/a4a03fcb606b6450116910f0.png",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "id": "3958",
+          "src": "assets/e78ab789f926fa920bb269cb.png",
+          "width": 512,
+          "height": 512
+        }
+      ]
+    },
+    {
+      "id": "collection-D3",
+      "conditionId": "D3",
+      "criterion": "coverage",
+      "generator": "FLUX.2 klein 9B",
+      "modifier": "detail_quality",
+      "experiment": "laion_face_keep1k_v1",
+      "collectionDesign": "matched-source-v1",
+      "reference": [
+        {
+          "id": "4244",
+          "src": "assets/7b2f4422be8c8a55737865c9.png",
+          "width": 780,
+          "height": 520
+        },
+        {
+          "id": "3178",
+          "src": "assets/09d703fc42daf446717c72fe.png",
+          "width": 517,
+          "height": 666
+        },
+        {
+          "id": "2518",
+          "src": "assets/71dce2172f54b27f19bea950.png",
+          "width": 918,
+          "height": 688
+        },
+        {
+          "id": "4372",
+          "src": "assets/7ab9cb9ef1d2e0cbbf8cc3b2.png",
+          "width": 800,
+          "height": 800
+        }
+      ],
+      "baseline": [
+        {
+          "id": "4244",
+          "src": "assets/b5755ff7e821288df7c5758e.png",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "id": "3178",
+          "src": "assets/828c88ec58221badf4b62328.png",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "id": "2518",
+          "src": "assets/34c1f7fcf181cd74b768b358.png",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "id": "4372",
+          "src": "assets/8365c33a3890026192e5ee86.png",
+          "width": 512,
+          "height": 512
+        }
+      ],
+      "modified": [
+        {
+          "id": "4244",
+          "src": "assets/3d91979e5af32ef26838ff7b.png",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "id": "3178",
+          "src": "assets/8f938c8a4afe1e63917721ed.png",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "id": "2518",
+          "src": "assets/d0a256761e5600c237090aef.png",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "id": "4372",
+          "src": "assets/185c77913f251a13c2bb51ee.png",
+          "width": 512,
+          "height": 512
+        }
+      ]
+    }
+  ],
+  "hero": {
+    "baseline": {
+      "id": "I1-1-baseline",
+      "src": "assets/714285d43738c07d9ae5ff07.png",
+      "width": 512,
+      "height": 512
+    },
+    "modified": {
+      "id": "I1-1-modified",
+      "src": "assets/d7fa1c252d8007a667badf8d.png",
+      "width": 512,
+      "height": 512
+    }
+  },
+  "provenance": "Existing random illustrative samples; no score filtering. Not the frozen study sample."
+}

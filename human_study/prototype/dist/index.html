@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f5f1">
+    <meta name="description" content="A short pairwise study of photographic image quality and prompt correspondence.">
+    <title>Image Perception Study</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css">
+    <script src="study-core.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <a class="brand" href="#" id="home-link" aria-label="Image Perception Study — home">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span>Image Perception</span>
+      </a>
+      <nav class="header-actions" aria-label="Study settings">
+        <button class="text-button overview-button" id="overview-button" type="button">Preview tasks</button>
+        <div class="language-switch" role="group" aria-label="Language / Язык">
+          <button type="button" data-language="en" aria-pressed="true">EN</button>
+          <button type="button" data-language="ru" aria-pressed="false">RU</button>
+        </div>
+      </nav>
+    </header>
+    <main id="main" tabindex="-1">
+      <div class="loading-state"><span class="loading-dot"></span><p>Loading…</p></div>
+    </main>
+    <footer class="site-footer" id="site-footer"></footer>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="sr-only" id="announcement" aria-live="polite"></div>
+    <dialog class="image-dialog" id="image-dialog" aria-labelledby="image-dialog-title">
+      <div class="image-dialog-toolbar">
+        <span id="image-dialog-title"></span>
+        <button class="icon-button" type="button" id="close-image" aria-label="Close">×</button>
+      </div>
+      <div class="image-dialog-stage"><img id="full-image" alt=""></div>
+      <div class="image-dialog-bottom">
+        <button class="text-button" id="previous-image" type="button">←</button>
+        <span id="image-counter"></span>
+        <button class="text-button" id="next-image" type="button">→</button>
+      </div>
+    </dialog>
+    <dialog class="overview-dialog" id="overview-dialog" aria-labelledby="overview-title">
+      <div id="overview-content"></div>
+    </dialog>
+    <noscript><p class="noscript">Please enable JavaScript to view the survey.</p></noscript>
+  </body>
+</html>

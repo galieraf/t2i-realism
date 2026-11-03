@@ -1,0 +1,149 @@
+(function (root) {
+  "use strict";
+  const CHOICES = ["A", "B", "tie", "cannot_judge"];
+  const clone = value => JSON.parse(JSON.stringify(value));
+
+  function seedNumber(text) {
+    let value = 2166136261;
+    for (const character of text) value = Math.imul(value ^ character.charCodeAt(0), 16777619);
+    return value >>> 0;
+  }
+
+  function randomGenerator(seed) {
+    return function () {
+      seed += 0x6D2B79F5;
+      let value = seed;
+      value = Math.imul(value ^ value >>> 15, value | 1);
+      value ^= value + Math.imul(value ^ value >>> 7, value | 61);
+      return ((value ^ value >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  function shuffled(values, random) {
+    const output = values.slice();
+    for (let index = output.length - 1; index > 0; index--) {
+      const other = Math.floor(random() * (index + 1));
+      [output[index], output[other]] = [output[other], output[index]];
+    }
+    return output;
+  }
+
+  function createSession(study, language, id, now) {
+    const random = randomGenerator(seedNumber(id));
+    const ordinary = study.trials.filter(trial => trial.criterion !== "attention");
+    const sides = shuffled(ordinary.map((_, index) => index % 2 ? "A" : "B"), random);
+    let index = 0;
+    const assignments = study.trials.map(trial => ({
+      trialId: trial.id,
+      modifiedSide: trial.criterion === "attention" ? null : sides[index++],
+    }));
+    return {studyVersion: study.version, prototype: true, id, language,
+      createdAt: now, startedAt: null, completedAt: null, consentAt: null,
+      currentIndex: 0, view: "intro", reviewMode: false, assignments,
+      answers: {}, durations: {}, imageErrors: {}};
+  }
+
+  function restoreSession(value, study) {
+    if (!value || value.studyVersion !== study.version || value.prototype !== true ||
+        typeof value.id !== "string" || !["ru", "en"].includes(value.language) ||
+        !Array.isArray(value.assignments) || value.assignments.length !== study.trials.length ||
+        !value.answers || typeof value.answers !== "object" || Array.isArray(value.answers)) return null;
+    for (let index = 0; index < study.trials.length; index++) {
+      const trial = study.trials[index];
+      const assignment = value.assignments[index];
+      if (!assignment || assignment.trialId !== trial.id ||
+          (trial.criterion === "attention" ? assignment.modifiedSide !== null :
+            !["A", "B"].includes(assignment.modifiedSide))) return null;
+      if (value.answers[trial.id] && !CHOICES.includes(value.answers[trial.id].choice)) return null;
+    }
+    if (Object.keys(value.answers).some(id => !study.trials.some(trial => trial.id === id))) return null;
+    if (!["intro", "survey", "complete"].includes(value.view)) return null;
+    if (!Number.isInteger(value.currentIndex) || value.currentIndex < 0 || value.currentIndex >= study.trials.length) return null;
+    const restored = clone(value);
+    restored.durations = restored.durations || {};
+    restored.imageErrors = restored.imageErrors || {};
+    if (restored.view === "complete" && Object.keys(restored.answers).length !== study.trials.length) restored.view = "survey";
+    return restored;
+  }
+
+  function presentedTrial(study, session, index) {
+    const trial = study.trials[index];
+    const assignment = session.assignments[index];
+    const random = randomGenerator(seedNumber(session.id + ":" + trial.id));
+    const reference = trial.reference ? shuffled(trial.reference, random) : [];
+    const baseline = trial.collectionDesign === "matched-source-v1" ?
+      reference.map(image => trial.baseline.find(candidate => candidate.id === image.id)) : shuffled(trial.baseline, random);
+    const modified = trial.collectionDesign === "matched-source-v1" ?
+      reference.map(image => trial.modified.find(candidate => candidate.id === image.id)) : shuffled(trial.modified, random);
+    const modifiedSide = assignment.modifiedSide;
+    return {...trial, modifiedSide,
+      A: modifiedSide === "A" ? modified : baseline,
+      B: modifiedSide === "A" ? baseline : modified,
+      reference};
+  }
+
+  function setAnswer(study, session, index, choice, now) {
+    if (!CHOICES.includes(choice)) throw new Error("Invalid answer");
+    const trial = study.trials[index];
+    session.answers[trial.id] = {choice, updatedAt: now};
+    session.completedAt = null;
+    return session;
+  }
+
+  function isComplete(study, session) {
+    return study.trials.every(trial => session.answers[trial.id] &&
+      CHOICES.includes(session.answers[trial.id].choice));
+  }
+
+  function responseRows(study, session) {
+    return study.trials.map((trial, index) => {
+      const display = presentedTrial(study, session, index);
+      const answer = session.answers[trial.id];
+      const choice = answer ? answer.choice : "";
+      let modifiedPreference = null;
+      if (trial.criterion !== "attention" && choice && choice !== "cannot_judge") {
+        modifiedPreference = choice === "tie" ? .5 : choice === display.modifiedSide ? 1 : 0;
+      }
+      return {participant_id: session.id, prototype: true, study_version: study.version,
+        language: session.language, review_mode: !!session.reviewMode,
+        trial_number: index + 1, trial_id: trial.id, criterion: trial.criterion,
+        condition_id: trial.conditionId || "", generator: trial.generator || "",
+        modifier: trial.modifier || "", scene_id: trial.sceneId || "",
+        generation_seed: trial.seed || "", experiment: trial.experiment || "",
+        base_prompt: trial.prompt || "", modified_side: display.modifiedSide || "",
+        prompt_shown: trial.criterion === "correspondence",
+        collection_design: trial.collectionDesign || "",
+        answer: choice, modified_preference: modifiedPreference,
+        is_attention_check: trial.criterion === "attention",
+        attention_pass: trial.criterion === "attention" && choice ? choice === trial.expectedAnswer : null,
+        time_spent_ms: Math.round(session.durations[trial.id] || 0),
+        image_error: !!session.imageErrors[trial.id], answered_at: answer ? answer.updatedAt : "",
+        image_ids_a: display.A.map(image => image.id).join("|"),
+        image_ids_b: display.B.map(image => image.id).join("|"),
+        reference_ids: display.reference.map(image => image.id).join("|")};
+    });
+  }
+
+  function exportData(study, session) {
+    return {prototype: true, notice: "Design prototype responses; not main-study data.",
+      study_version: study.version, participant_id: session.id, language: session.language,
+      review_mode: !!session.reviewMode, created_at: session.createdAt,
+      consent_at: session.consentAt, started_at: session.startedAt,
+      completed_at: session.completedAt, complete: isComplete(study, session),
+      responses: responseRows(study, session)};
+  }
+
+  function csv(study, session) {
+    const rows = responseRows(study, session);
+    const columns = Object.keys(rows[0]);
+    function escape(value) {
+      const text = value === null || value === undefined ? "" : String(value);
+      return '"' + text.replaceAll('"', '""') + '"';
+    }
+    return "\uFEFF" + [columns, ...rows.map(row => columns.map(key => row[key]))]
+      .map(row => row.map(escape).join(",")).join("\r\n") + "\r\n";
+  }
+
+  root.StudyCore = {CHOICES, createSession, restoreSession, presentedTrial,
+    setAnswer, isComplete, responseRows, exportData, csv};
+})(globalThis);
