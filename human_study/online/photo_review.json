@@ -1,0 +1,337 @@
+{
+  "3882602010984": {
+    "decision": "keep",
+    "reason": "visual review: no obvious collage or watermark; both images decode",
+    "reviewed_generated_sha256": "7eacb8aaa18e5a3849c3fcbf547a50400c4467c7a396fb82b3243565c5f8c6fb"
+  },
+  "3275954023984": {
+    "decision": "keep",
+    "reason": "visual review: no obvious collage or watermark; both images decode",
+    "reviewed_generated_sha256": "4447d1de2b85919e8a363595ad7f301fe76dce57133062fc5384ed82a348c85c"
+  },
+  "3179191001133": {
+    "decision": "keep",
+    "reason": "visual review: no obvious collage or watermark; both images decode",
+    "reviewed_generated_sha256": "60a5d06c2305015c494299202402b957949efabe9a48fe0d962b0078ba511879"
+  },
+  "3182569010210": {
+    "decision": "keep",
+    "reason": "visual review: no obvious collage or watermark; both images decode",
+    "reviewed_generated_sha256": "a04d3ec1ab7100415dd2ae0eaaee3eb9682460486889af9c968b27fc2b2ec0d1"
+  },
+  "3582946025308": {
+    "decision": "keep",
+    "reason": "visual review: no obvious collage or watermark; both images decode",
+    "reviewed_generated_sha256": "23696b43aecf9e44db63b4128007b47289d13531236710b5dd5a865cbefe14df"
+  },
+  "1943113011167": {
+    "decision": "keep",
+    "reason": "visual review: no obvious collage or watermark; both images decode",
+    "reviewed_generated_sha256": "ab461d355543dbd5610f44cfaa0c8ef6057d1979ada72789a53b80d972391628"
+  },
+  "467340000643": {
+    "decision": "keep",
+    "reason": "visual review: no obvious collage or watermark; both images decode",
+    "reviewed_generated_sha256": "7e4673c768d5078a68d4979c75ec764ce37004fb7b4113f73b1b22f09fe31331"
+  },
+  "3908891003393": {
+    "decision": "keep",
+    "reason": "visual review: no obvious collage or watermark; both images decode",
+    "reviewed_generated_sha256": "f168b91311871a5b519b7d389669bcd620be39ff6c210f493910f33ea0b63fc4"
+  },
+  "23944011129": {
+    "decision": "keep",
+    "reason": "visual review: no obvious collage or watermark; both images decode",
+    "reviewed_generated_sha256": "5315df9499b6b6032baa6dd46275e20558a1bc33be8c598040ccca93ddd211a7"
+  },
+  "2209679004836": {
+    "decision": "exclude",
+    "reason": "real photograph: large central agency watermark",
+    "reviewed_generated_sha256": "a898da0853c21bdd268c3ee787a2c74b69f5a21158ebc68959d2ff2d8d81d629"
+  },
+  "4002639000821": {
+    "decision": "keep",
+    "reason": "visual review: no obvious collage or watermark; both images decode",
+    "reviewed_generated_sha256": "6ca9c772f58ce58c532817e57823ec7fde2a454826e5956280cd56fa66d9d2ac"
+  },
+  "1834116012263": {
+    "decision": "keep",
+    "reason": "visual review: no obvious collage or watermark; both images decode",
+    "reviewed_generated_sha256": "7bbffdc30bed5a9ad28ff7225db2e88a2b691f7e9381ba451c3d2367d7eb1ec5"
+  },
+  "1619083014189": {
+    "decision": "keep",
+    "reason": "visual review: no obvious collage or watermark; both images decode",
+    "reviewed_generated_sha256": "a42a74522c74e5aca01d33f53148bb757882d603c8a16f4f7d7312d1f823d635"
+  },
+  "4226580013713": {
+    "decision": "keep",
+    "reason": "visual review: no obvious collage or watermark; both images decode",
+    "reviewed_generated_sha256": "28b3e4060c3b7ed9ecf7705c7803f48be098fa075dc74c1362da23981ed8ddae"
+  },
+  "3166841027760": {
+    "decision": "keep",
+    "reason": "visual review: no obvious collage or watermark; both images decode",
+    "reviewed_generated_sha256": "22992f3bda3068b569f3f7972800207f7f1a2790691ff0dbf66c6642b21e6562"
+  },
+  "3937476005774": {
+    "decision": "keep",
+    "reason": "visual review: no obvious collage or watermark; both images decode",
+    "reviewed_generated_sha256": "406bc65802fafd44908af43912aa3dc30900777773c7aab15843d91c7d87f8a2"
+  },
+  "570442005212": {
+    "decision": "keep",
+    "reason": "visual review: no obvious collage or watermark; both images decode",
+    "reviewed_generated_sha256": "e3fbddd45b32686f326d7840026d02d00cf39bc4cbaa4224a9be88149a80612a"
+  },
+  "4079421004687": {
+    "decision": "keep",
+    "reason": "visual review: no obvious collage or watermark; both images decode",
+    "reviewed_generated_sha256": "6dc270e4b14af66a48ccc9249c3ed5c79b4263fd1dcc2ca236d09eb4773c210d"
+  },
+  "1954753013002": {
+    "decision": "keep",
+    "reason": "visual review: no obvious collage or watermark; both images decode",
+    "reviewed_generated_sha256": "181f62aac1816c942f3784b343aa191806db303ceef44722e46c281a7856703d"
+  },
+  "3631072021635": {
+    "decision": "keep",
+    "reason": "visual review: no obvious collage or watermark; both images decode",
+    "reviewed_generated_sha256": "acc196e6a6a21d9993562e93b79a5f4f00a828dc16e52adf4e7389145d015fe5"
+  },
+  "2419049031856": {
+    "decision": "keep",
+    "reason": "visual review: no obvious collage or watermark; both images decode",
+    "reviewed_generated_sha256": "513b5867c7a7d11a89d8367cbffcc52dbc3954bb72fc5d64b27eafaa54fe90f0"
+  },
+  "1901058007766": {
+    "decision": "keep",
+    "reason": "visual review: no obvious collage or watermark; both images decode",
+    "reviewed_generated_sha256": "124afdc92db6430867cabb6ebe5da6b5e8bcac58aa0d01a9c9149af5c829fd04"
+  },
+  "3642565012852": {
+    "decision": "keep",
+    "reason": "visual review: no obvious collage or watermark; both images decode",
+    "reviewed_generated_sha256": "a8e849436c70f2ab2d20f4bdb549034f088c69d36443a0096a05102ed9897e92"
+  },
+  "1036920008601": {
+    "decision": "keep",
+    "reason": "visual review: no obvious collage or watermark; both images decode",
+    "reviewed_generated_sha256": "93545b0421fa1c6392416e1472afa6369f78337abbe1ea9e408b97f65b307ee4"
+  },
+  "3010849011117": {
+    "decision": "keep",
+    "reason": "visual review: no obvious collage or watermark; both images decode",
+    "reviewed_generated_sha256": "749b141995e771e7a39cb85ab4759952ca51568794ad97a13eeb2baf3b15a13b"
+  },
+  "3682100015552": {
+    "decision": "keep",
+    "reason": "visual review: no obvious collage or watermark; both images decode",
+    "reviewed_generated_sha256": "88e275b5465b37233e0f5d7238157a8bdee247a004f41579721ab12f05dff4c4"
+  },
+  "1742236015603": {
+    "decision": "keep",
+    "reason": "visual review: no obvious collage or watermark; both images decode",
+    "reviewed_generated_sha256": "0fb0964a1dfdb7ce112ccf3f001357e2df5cde4e6996c658d6c1c3de89edb147"
+  },
+  "1190014017567": {
+    "decision": "keep",
+    "reason": "visual review: no obvious collage or watermark; both images decode",
+    "reviewed_generated_sha256": "de2d04a20a86adbb96a342b41a644fa8b8c11bc3b547d5d99a46ff4d175b83fe"
+  },
+  "4077189013608": {
+    "decision": "keep",
+    "reason": "visual review: no obvious collage or watermark; both images decode",
+    "reviewed_generated_sha256": "49f0a4309ce2abfdc06136cc6e05207d0f099f90c216647bd4b3447b85c6537c"
+  },
+  "1828772009906": {
+    "decision": "keep",
+    "reason": "visual review: no obvious collage or watermark; both images decode",
+    "reviewed_generated_sha256": "96eb598c7d7ee3be7a4ef08900ea5aae47bb02c42d132e81ede7adea2204202e"
+  },
+  "72049010981": {
+    "decision": "keep",
+    "reason": "visual review: no obvious collage or watermark; both images decode",
+    "reviewed_generated_sha256": "63e200eb638f9fa98664f3e5ee26ea5fc8d433a03648eb7979fc87da677ec600"
+  },
+  "71937006911": {
+    "decision": "keep",
+    "reason": "visual review: no obvious collage or watermark; both images decode",
+    "reviewed_generated_sha256": "1351208e6ff791eac1791924f8d08859f4a218417b7e47126558f7efb6a3be76"
+  },
+  "3563122007717": {
+    "decision": "exclude",
+    "reason": "real photograph: product collage with mask insets",
+    "reviewed_generated_sha256": "8a6c6188d600b6e2192bc4f260ebbf6045f7595a2f6779021a04daea448b7d93"
+  },
+  "1707986008368": {
+    "decision": "keep",
+    "reason": "visual review: no obvious collage or watermark; both images decode",
+    "reviewed_generated_sha256": "bd89d0a4d1a6a46ecf64b6fa1c550a03d3aafda8fbe4ba43f25fc759c4c44cf3"
+  },
+  "2720882000155": {
+    "decision": "keep",
+    "reason": "visual review: no obvious collage or watermark; both images decode",
+    "reviewed_generated_sha256": "de7bc4ceb66ac38b994ad46dfc3a5b7b95e7d969b1f93d7b9e89c017dfc1061b"
+  },
+  "3479025024120": {
+    "decision": "keep",
+    "reason": "visual review: no obvious collage or watermark; both images decode",
+    "reviewed_generated_sha256": "636b0d6578f145caafbf6412d29b19f4f1fc0bef499e401589f7f03b90f29dd8"
+  },
+  "2600555060965": {
+    "decision": "keep",
+    "reason": "visual review: no obvious collage or watermark; both images decode",
+    "reviewed_generated_sha256": "d115f766374f1fd851ab4ef06b8f0bcf0e7c669d45e1f7f6b1b66e72c6c0bf25"
+  },
+  "2958150004788": {
+    "decision": "keep",
+    "reason": "visual review: no obvious collage or watermark; both images decode",
+    "reviewed_generated_sha256": "d7b2bc1c9c1949dae805c2152d20f492fdfbb6f35d174caf895a2f43f8c1804d"
+  },
+  "2300447011723": {
+    "decision": "exclude",
+    "reason": "generated image: obvious overlaid watermark across skirt",
+    "reviewed_generated_sha256": "8821f6f4903dafd8e6c4fbe072c37fe727dee3e543a580e77c4ceb1b183e3147"
+  },
+  "4060175005247": {
+    "decision": "keep",
+    "reason": "visual review: no obvious collage or watermark; both images decode",
+    "reviewed_generated_sha256": "1150cdbc219339791f4881a97f8f251fbabb8d30ac5b2bb6bc338810b768e05b"
+  },
+  "3361304035475": {
+    "decision": "keep",
+    "reason": "visual review: no obvious collage or watermark; both images decode",
+    "reviewed_generated_sha256": "d5f391eeb77bdb2b4bf83df50a1b61c03847badec4bd6ab4b887577f398ec4b8"
+  },
+  "3528726015500": {
+    "decision": "keep",
+    "reason": "visual review: no obvious collage or watermark; both images decode",
+    "reviewed_generated_sha256": "958dcaf236be191c354d1da0d26c3c4a40f4caa3de1ff58c745f376b69effbe9"
+  },
+  "4090321009275": {
+    "decision": "exclude",
+    "reason": "real photograph: photographer watermark lower right",
+    "reviewed_generated_sha256": "c763696e637c47bfde339879c598fd053cd686aaa027a48bb98d45ce285ad950"
+  },
+  "3217731010054": {
+    "decision": "keep",
+    "reason": "visual review: no obvious collage or watermark; both images decode",
+    "reviewed_generated_sha256": "58daa8390da82dbc83e2c22704b44172a900898c0a89187ee432845fefc3edf5"
+  },
+  "3225793009913": {
+    "decision": "keep",
+    "reason": "visual review: no obvious collage or watermark; both images decode",
+    "reviewed_generated_sha256": "9b25a3730ba4b08dda309ed9eca221acde56869729c281e30fc1ea9b1736b8a2"
+  },
+  "3828448010733": {
+    "decision": "keep",
+    "reason": "visual review: no obvious collage or watermark; both images decode",
+    "reviewed_generated_sha256": "696b4c83770bb7b3f82d5f9cd142d18981989de95078c04d780d790568d39ac1"
+  },
+  "2745390008104": {
+    "decision": "keep",
+    "reason": "visual review: no obvious collage or watermark; both images decode",
+    "reviewed_generated_sha256": "9fbd038734666a7970614f5679996273b4ada324f0a10e573bf4914c59c3f388"
+  },
+  "10633030180": {
+    "decision": "keep",
+    "reason": "visual review: no obvious collage or watermark; both images decode",
+    "reviewed_generated_sha256": "876afd47d93cc9d8a3068d6ef76808ccdc0acbedc93e1e45679313e49175b0fa"
+  },
+  "116047006754": {
+    "decision": "keep",
+    "reason": "visual review: no obvious collage or watermark; both images decode",
+    "reviewed_generated_sha256": "1d8e1a9903a8a5d30cf8eddc8ebf360b630b92a2d199eae1ec6d61188e094a1a"
+  },
+  "5386105778": {
+    "decision": "keep",
+    "reason": "visual review: no obvious collage or watermark; both images decode",
+    "reviewed_generated_sha256": "0f1ffedae3cc8c062e6ed422778cbb917c4b1a6f3f74d009e57a8d47a246a51d"
+  },
+  "3198245013125": {
+    "decision": "keep",
+    "reason": "visual review: no obvious collage or watermark; both images decode",
+    "reviewed_generated_sha256": "538246e88840804b1a34099344a0a3b9d541451e1d6c67257c1fde9c75b61d4e"
+  },
+  "3475754016720": {
+    "decision": "keep",
+    "reason": "visual review: no obvious collage or watermark; both images decode",
+    "reviewed_generated_sha256": "dc8cffb88e06e64773eea03f6012ebaa954c38c3c50ab72afba0ca93adc25310"
+  },
+  "3148133002080": {
+    "decision": "keep",
+    "reason": "visual review: no obvious collage or watermark; both images decode",
+    "reviewed_generated_sha256": "dff6f609dcfde2ce57cfef09b2767b2626fc08eed72c533ead16ac3f5c4c27de"
+  },
+  "3620162010261": {
+    "decision": "keep",
+    "reason": "visual review: no obvious collage or watermark; both images decode",
+    "reviewed_generated_sha256": "44eb653af965488b173cbfbf5e29e9f20743034929a89f4d0327faf069137882"
+  },
+  "2538814007308": {
+    "decision": "keep",
+    "reason": "visual review: no obvious collage or watermark; both images decode",
+    "reviewed_generated_sha256": "c537cf31c3ab4850f7de331fed090e6f33140e9bec4753344d2968eb0f5d7962"
+  },
+  "1292488017537": {
+    "decision": "keep",
+    "reason": "visual review: no obvious collage or watermark; both images decode",
+    "reviewed_generated_sha256": "fa1715fd67211801348fc9f71a889f383195caae1acfc0440ac6eaa7af214918"
+  },
+  "4087353004901": {
+    "decision": "keep",
+    "reason": "visual review: no obvious collage or watermark; both images decode",
+    "reviewed_generated_sha256": "4ebb251069f9f2d9d76e659365a00e7ed7e7cd20d5f6d3696a38b8d04ee79984"
+  },
+  "11680048115": {
+    "decision": "keep",
+    "reason": "visual review: no obvious collage or watermark; both images decode",
+    "reviewed_generated_sha256": "2d9565ea7d3cf31cbc5710826563e1e726d3317e2014084ecde3ad2fcfb162a3"
+  },
+  "4238423001903": {
+    "decision": "keep",
+    "reason": "visual review: no obvious collage or watermark; both images decode",
+    "reviewed_generated_sha256": "344c43787779ede08f924f3f9ed89de2c09f994ff8e662c0faec8de5a117c113"
+  },
+  "3293655022929": {
+    "decision": "keep",
+    "reason": "visual review: no obvious collage or watermark; both images decode",
+    "reviewed_generated_sha256": "986afb6598bd7eab84ae6bd65f18e88e1bcbf586778cf6a21d86985e46f000d8"
+  },
+  "3443068024021": {
+    "decision": "keep",
+    "reason": "visual review: no obvious collage or watermark; both images decode",
+    "reviewed_generated_sha256": "f82fd037f16ce00847f64aa6dc999a5f43cc3a9525825a1fa3d8b403502be270"
+  },
+  "1073832026418": {
+    "decision": "keep",
+    "reason": "visual review: no obvious collage or watermark; both images decode",
+    "reviewed_generated_sha256": "5c12b6623c75a62f28d5877cf6b433b3ff47cfb4fef1c855cc0ec283f968f95c"
+  },
+  "2041168006881": {
+    "decision": "exclude",
+    "reason": "real photo: repeated diagonal watermark and promotional logo",
+    "reviewed_generated_sha256": "0df086bd389cb6bc337f3bd5d0735b7966458536c0c3300460e726bce4c81455"
+  },
+  "4181124004625": {
+    "decision": "exclude",
+    "reason": "real photo: floating promotional badge",
+    "reviewed_generated_sha256": "45cfafa4d62cfa3e4e879b2eb2a8cbbec3f60d354ca02f211570ebca94939042"
+  },
+  "2401574022586": {
+    "decision": "exclude",
+    "reason": "real photo: large stock-photo watermark",
+    "reviewed_generated_sha256": "357a76077dbba2cb69117e080ed2cf9bf4e69276b42870c03e9e6ce1893e2829"
+  },
+  "3257096017738": {
+    "decision": "keep",
+    "reason": "visual review: no obvious collage or watermark; both images decode",
+    "reviewed_generated_sha256": "2b0cbb68ba4b891facec178bbd5a6fc5c0b28df17ecc7f3057a2ce374500585a"
+  },
+  "3229355020206": {
+    "decision": "keep",
+    "reason": "visual review: no obvious collage or watermark; both images decode",
+    "reviewed_generated_sha256": "989a608bf935064d84170985350b7b2e53759de008cadad09078d75e88bf2b99"
+  }
+}

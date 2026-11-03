@@ -1,0 +1,37 @@
+[
+  {
+    "metric": "fg_iaa_solo",
+    "source": "outputs/image_scores/fg_iaa/per_image_scores.csv",
+    "sha256": "d3aaf5898a827d960580d7e06a03287faef26187c265ac5c2fa160598635b2ea"
+  },
+  {
+    "metric": "hps_v3_base",
+    "source": "outputs/image_scores/hps_v3/per_image_scores.csv",
+    "sha256": "3a18ccdbd177c4ec2881870e4b032e4ca3371020fc6b9775057486e024109e3b"
+  },
+  {
+    "metric": "laion_aesthetic",
+    "source": "outputs/image_scores/laion_aesthetic_v1/per_image_scores.csv",
+    "sha256": "f948db176fa00ee27947c3975b89cc5068365e28117b92c9b4e04d3629e6086a"
+  },
+  {
+    "metric": "m3_quality_base",
+    "source": "outputs/image_scores/m3_agiqa_jobs/base_prompt/quality/per_image_scores.csv",
+    "sha256": "d6a4c8643c157a261f7f9492ea947434a036e7694aec47e87dd2030a761de263"
+  },
+  {
+    "metric": "clip_base",
+    "source": "outputs/image_scores/clip_correspondence/per_image_scores.csv",
+    "sha256": "d9eb11c051c954bf7ecadee5b3747fd2611f09225ac1b0d267aceac7ac5959f3"
+  },
+  {
+    "metric": "m3_correspondence_base",
+    "source": "outputs/image_scores/m3_agiqa_jobs/base_prompt/correspondence/per_image_scores.csv",
+    "sha256": "9e765ed6562e55ecc6b2fb5329b089c72343c148d78049ef33da3492575f40fa"
+  },
+  {
+    "metric": "fg_iaa_pairwise",
+    "source": "outputs/image_scores/fg_iaa/pairwise/per_pair_scores.csv",
+    "sha256": "20c40a192bd58f90e4a34e1fffacb8d2b8dfdea0bda221cd16581fbb44ec11ce"
+  }
+]
