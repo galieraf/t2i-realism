@@ -46,6 +46,9 @@
       collectionHelp: "Одинаковые номера соответствуют одному источнику. Нажмите на картинку, чтобы увеличить.",
       thanks: "Спасибо за участие.", thanksBody: "",
       thanksLocal: "Ответы сохранены на этом устройстве. Их можно скачать.",
+      feedbackLabel: "Ваш отзыв", feedbackOptional: "необязательно",
+      feedbackHelp: "Поделитесь впечатлениями, замечаниями или предложениями.",
+      feedbackPlaceholder: "Напишите здесь…",
       answersStat: "ответов", timeStat: "время прохождения", storageStat: "хранение ответов", storageValue: "Локально",
       json: "Скачать JSON", csv: "Скачать CSV", reviewAnswers: "Посмотреть свои ответы", newRound: "Пройти ещё раз",
       overviewTitle: "Обзор заданий", overviewBody: "Откройте любое задание, чтобы посмотреть прототип.",
@@ -93,6 +96,9 @@
       collectionHelp: "Matching numbers refer to the same source. Click any image to enlarge it.",
       thanks: "Thank you for taking part.", thanksBody: "",
       thanksLocal: "Your answers are saved on this device. You can download them below.",
+      feedbackLabel: "Feedback", feedbackOptional: "optional",
+      feedbackHelp: "Share your impressions, comments, or suggestions.",
+      feedbackPlaceholder: "Write here…",
       answersStat: "responses", timeStat: "time spent", storageStat: "response storage", storageValue: "Local",
       json: "Download JSON", csv: "Download CSV", reviewAnswers: "Review your answers", newRound: "Take the survey again",
       overviewTitle: "Task preview", overviewBody: "Open any task to review the prototype.",
@@ -310,10 +316,18 @@
 
   function renderComplete() {
     main.innerHTML = `<section class="result-page"><div class="completion-symbol">${check}</div><h1 tabindex="-1">${esc(t("thanks"))}</h1>
-      <p class="result-description">${esc(t("thanksLocal"))}</p><div class="download-actions" style="margin-top:24px"><button class="button button-primary" type="button" data-download="json">${esc(t("json"))} ↓</button><button class="button button-secondary" type="button" data-download="csv">${esc(t("csv"))} ↓</button></div>
+      <p class="result-description">${esc(t("thanksLocal"))}</p>
+      <section class="feedback-section"><label for="participant-feedback">${esc(t("feedbackLabel"))}<span>${esc(t("feedbackOptional"))}</span></label><p id="feedback-help">${esc(t("feedbackHelp"))}</p><textarea id="participant-feedback" rows="5" aria-describedby="feedback-help" placeholder="${esc(t("feedbackPlaceholder"))}"></textarea></section>
+      <div class="download-actions"><button class="button button-primary" type="button" data-download="json">${esc(t("json"))} ↓</button><button class="button button-secondary" type="button" data-download="csv">${esc(t("csv"))} ↓</button></div>
       <details class="result-details"><summary>${esc(t("reviewAnswers"))}</summary>${study.trials.map((trial, index) => `<div class="answer-row"><span class="overview-number">${String(index + 1).padStart(2, "0")}</span><span>${esc(t(trial.criterion))}</span><span class="answer-value">${esc(answerLabel(session.answers[trial.id]?.choice))}</span></div>`).join("")}</details>
       <div class="result-restart"><button class="text-button" data-action="reset" type="button">${esc(t("newRound"))} ↗</button></div>
     </section>`;
+    const feedback = document.getElementById("participant-feedback");
+    feedback.value = session.feedback || "";
+    feedback.addEventListener("input", () => {
+      session.feedback = feedback.value;
+      persist();
+    });
     main.querySelectorAll("[data-download]").forEach(button => button.addEventListener("click", () => download(button.dataset.download)));
     bindResetButtons();
   }

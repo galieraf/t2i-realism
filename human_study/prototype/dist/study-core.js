@@ -40,7 +40,7 @@
     return {studyVersion: study.version, prototype: true, id, language,
       createdAt: now, startedAt: null, completedAt: null, consentAt: null,
       currentIndex: 0, view: "intro", reviewMode: false, assignments,
-      answers: {}, durations: {}, imageErrors: {}};
+      answers: {}, durations: {}, imageErrors: {}, feedback: ""};
   }
 
   function restoreSession(value, study) {
@@ -62,6 +62,7 @@
     const restored = clone(value);
     restored.durations = restored.durations || {};
     restored.imageErrors = restored.imageErrors || {};
+    restored.feedback = typeof restored.feedback === "string" ? restored.feedback : "";
     if (restored.view === "complete" && Object.keys(restored.answers).length !== study.trials.length) restored.view = "survey";
     return restored;
   }
@@ -132,11 +133,12 @@
       review_mode: !!session.reviewMode, created_at: session.createdAt,
       consent_at: session.consentAt, started_at: session.startedAt,
       completed_at: session.completedAt, complete: isComplete(study, session),
+      feedback: session.feedback || "",
       responses: responseRows(study, session)};
   }
 
   function csv(study, session) {
-    const rows = responseRows(study, session);
+    const rows = responseRows(study, session).map(row => ({...row, feedback: session.feedback || ""}));
     const columns = Object.keys(rows[0]);
     function escape(value) {
       const text = value === null || value === undefined ? "" : String(value);

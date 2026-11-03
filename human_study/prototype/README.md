@@ -48,6 +48,8 @@ This is a preview connection, not public hosting.
 - Forced choice between A and B in every task, with no tie or undecided option.
 - Image enlargement, gallery arrows, keyboard shortcuts 1–2 and Enter.
 - Back navigation, browser autosave, and JSON/CSV export.
+- Optional free-text feedback at the end, autosaved on input and included in
+  both exports. Leaving it empty does not prevent survey completion.
 - “Task overview” for supervisor review; jumping to a task marks exported data
   as review mode. No automatic scores are displayed in the respondent flow.
 
@@ -96,6 +98,9 @@ quality judgment. Substantive answers are binary: choosing the modified version
 has `modified_preference = 1`, choosing baseline has value 0. Unanswered tasks
 remain null and cannot be submitted as completed. JSON and CSV identify the
 response format as `forced-choice-ab`.
+Participant feedback is a top-level `feedback` string in JSON and a `feedback`
+column repeated on the participant's trial rows in CSV. It is not an additional
+scored task and does not affect preference or attention-check calculations.
 
 Human preference is the proportion of modified wins, averaged over pairs within
 each condition. A split near 50/50 indicates no clear directional preference
