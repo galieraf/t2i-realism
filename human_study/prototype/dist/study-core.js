@@ -37,7 +37,8 @@
       trialId: trial.id,
       modifiedSide: trial.criterion === "attention" ? null : sides[index++],
     }));
-    return {studyVersion: study.version, prototype: true, id, language,
+    return {studyVersion: study.version, prototype: true, id,
+      language: ["en", "cs"].includes(language) ? language : "en",
       createdAt: now, startedAt: null, completedAt: null, consentAt: null,
       currentIndex: 0, view: "intro", reviewMode: false, assignments,
       answers: {}, durations: {}, imageErrors: {}, feedback: ""};
@@ -45,7 +46,7 @@
 
   function restoreSession(value, study) {
     if (!value || value.studyVersion !== study.version || value.prototype !== true ||
-        typeof value.id !== "string" || !["ru", "en"].includes(value.language) ||
+        typeof value.id !== "string" || typeof value.language !== "string" ||
         !Array.isArray(value.assignments) || value.assignments.length !== study.trials.length ||
         !value.answers || typeof value.answers !== "object" || Array.isArray(value.answers)) return null;
     for (let index = 0; index < study.trials.length; index++) {
@@ -60,6 +61,7 @@
     if (!["intro", "survey", "complete"].includes(value.view)) return null;
     if (!Number.isInteger(value.currentIndex) || value.currentIndex < 0 || value.currentIndex >= study.trials.length) return null;
     const restored = clone(value);
+    restored.language = ["en", "cs"].includes(restored.language) ? restored.language : "en";
     restored.durations = restored.durations || {};
     restored.imageErrors = restored.imageErrors || {};
     restored.feedback = typeof restored.feedback === "string" ? restored.feedback : "";

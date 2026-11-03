@@ -11,8 +11,8 @@ python3 human_study/prototype/serve.py
 
 Open **http://127.0.0.1:8080** in your browser. Stop with Ctrl+C.
 Use `--port 8081` if port 8080 is already in use.
-English is the default. Russian is available in the language switch or at
-**http://127.0.0.1:8080/?lang=ru**.
+English is the default. Czech is available in the EN/CS language switch or at
+**http://127.0.0.1:8080/?lang=cs**.
 The server also supports the cluster's default Python 3.6.
 
 With the preview running, check all served files in a second terminal:
@@ -39,8 +39,8 @@ This is a preview connection, not public hosting.
   one reference-resemblance task, one reference-coverage task, and one explicit
   instruction-following check, ten tasks total.
 - Real existing images, shown in full without recompression or cropping.
-- English by default, with a Russian UI option. Descriptions appear only in
-  prompt-correspondence tasks; quality is judged without text.
+- English by default, with a Czech UI option. The original English descriptions
+  appear only in prompt-correspondence tasks; quality is judged without text.
 - Set tasks show four original images and the versions generated from their
   descriptions. Matching numbers and positions identify the same source in
   Originals, A and B.
