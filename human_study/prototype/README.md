@@ -66,8 +66,9 @@ Assets are already prepared in this workspace. To regenerate them:
 ```
 
 The preparation step reads the tracked `example_sources.json` manifest, verifies
-hashes, and prepares 20 image assets. The eight earlier pairs are copied without
-changes; the two real-photo pairs use identical deterministic normalization.
+hashes, and prepares 20 image assets. The eight quality/correspondence/check
+pairs are copied byte for byte; the two real-photo pairs use identical
+deterministic normalization.
 Real photos were checked to exclude collages and visible watermarks. These
 are illustrative examples, not the final random stimulus pool. Preparation
 does not run models or select by scores.
@@ -79,6 +80,20 @@ to another machine for preview. It contains HTML/CSS/JS, `data/study.json` and
 `assets/`. Only this directory is exposed by the server, not the research repo.
 
 ## Study scope
+
+Quality/correspondence examples cover all six modifier categories, with two
+categories assigned to each generator:
+
+| Generator | Modifier categories |
+|---|---|
+| FLUX.2 klein 9B | detail_quality; photographic_imperfections |
+| SD3.5 Medium | human_anatomy; photographic_style |
+| SD1.4 | lighting; filename_cue |
+
+Every comparison uses the same scene and seed for baseline and modified images.
+These six combinations do not estimate each modifier's effect on every generator.
+In the final study, both criteria should cover all six combinations across
+participants; the fixed preview assigns only one criterion to most combinations.
 
 This fixed assignment is for reviewing design and interaction. It is not the
 final 120-pair study sample and does not implement participant-wide quotas,

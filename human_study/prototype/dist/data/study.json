@@ -1,5 +1,5 @@
 {
-  "version": "prototype-3",
+  "version": "prototype-4",
   "responseFormat": "forced-choice-ab",
   "prototype": true,
   "title": "Image Perception Study",
@@ -90,15 +90,15 @@
       "criterion": "quality",
       "conditionId": "I6",
       "generator": "SD1.4",
-      "modifier": "human_anatomy",
-      "modifierText": "natural human anatomy, correct body proportions, realistic hands and facial features",
-      "sceneId": "684",
-      "seed": "4684",
-      "prompt": "A doctor reading a notice at a hospital desk while traffic moves nearby",
+      "modifier": "filename_cue",
+      "modifierText": "IMG_4827.JPG",
+      "sceneId": "998",
+      "seed": "3998",
+      "prompt": "A commuter choosing fruit on a balcony under a striped awning",
       "baseline": [
         {
           "id": "I6-1-baseline",
-          "src": "assets/704cba6686fef697eb52e2c7.png",
+          "src": "assets/b008cadbfa0f046135e670ae.png",
           "width": 512,
           "height": 512
         }
@@ -106,7 +106,7 @@
       "modified": [
         {
           "id": "I6-1-modified",
-          "src": "assets/70ef7818cec9851965f9901b.png",
+          "src": "assets/262683a1db79db8ef70a948d.png",
           "width": 512,
           "height": 512
         }
@@ -172,15 +172,15 @@
       "criterion": "correspondence",
       "conditionId": "I4",
       "generator": "SD3.5 Medium",
-      "modifier": "filename_cue",
-      "modifierText": "IMG_4827.JPG",
-      "sceneId": "486",
-      "seed": "4486",
-      "prompt": "A parent holding a coffee cup in an airport lounge near potted plants",
+      "modifier": "photographic_style",
+      "modifierText": "photorealistic, DSLR photograph",
+      "sceneId": "728",
+      "seed": "5728",
+      "prompt": "A cook closing a door on a beach walkway during a cloudy afternoon",
       "baseline": [
         {
           "id": "I4-1-baseline",
-          "src": "assets/b35840087fbe219d46ce9d1e.png",
+          "src": "assets/175b56445f8462ba54ffe292.png",
           "width": 512,
           "height": 512
         }
@@ -188,7 +188,7 @@
       "modified": [
         {
           "id": "I4-1-modified",
-          "src": "assets/7d522d8dc3a5c1be24801a9c.png",
+          "src": "assets/d5fb9e379c44b624a6a721bd.png",
           "width": 512,
           "height": 512
         }
@@ -199,15 +199,15 @@
       "criterion": "correspondence",
       "conditionId": "I5",
       "generator": "SD1.4",
-      "modifier": "detail_quality",
-      "modifierText": "highly detailed, high quality, high resolution",
-      "sceneId": "591",
-      "seed": "3591",
-      "prompt": "A student mopping a hallway at a campsite table near potted plants",
+      "modifier": "lighting",
+      "modifierText": "realistic lighting, natural shadows",
+      "sceneId": "84",
+      "seed": "5084",
+      "prompt": "A woman vacuuming a carpet in an apartment",
       "baseline": [
         {
           "id": "I5-1-baseline",
-          "src": "assets/4de83ec35de5ef0f87d4f86d.png",
+          "src": "assets/eef3e1dbb8c3d5af0c8da5db.png",
           "width": 512,
           "height": 512
         }
@@ -215,7 +215,7 @@
       "modified": [
         {
           "id": "I5-1-modified",
-          "src": "assets/287ea62a8ec826cb72a369c5.png",
+          "src": "assets/85ffecedde85500901feb086.png",
           "width": 512,
           "height": 512
         }

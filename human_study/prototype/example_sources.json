@@ -1,5 +1,5 @@
 {
-  "version": "prototype-3",
+  "version": "prototype-4",
   "responseFormat": "forced-choice-ab",
   "prototype": true,
   "title": "Image Perception Study",
@@ -84,23 +84,23 @@
       "criterion": "quality",
       "conditionId": "I6",
       "generator": "SD1.4",
-      "modifier": "human_anatomy",
-      "modifierText": "natural human anatomy, correct body proportions, realistic hands and facial features",
-      "sceneId": "684",
-      "seed": "4684",
-      "prompt": "A doctor reading a notice at a hospital desk while traffic moves nearby",
+      "modifier": "filename_cue",
+      "modifierText": "IMG_4827.JPG",
+      "sceneId": "998",
+      "seed": "3998",
+      "prompt": "A commuter choosing fruit on a balcony under a striped awning",
       "baseline": [
         {
           "id": "I6-1-baseline",
-          "source": "data/generated/SD1.4_prompt_v2/images/p4788_s4684.png",
-          "sha256": "704cba6686fef697eb52e2c787fc69743bc985f422ea90c24d7cc12c9576c15d"
+          "source": "data/generated/SD1.4_prompt_v2/images/p6986_s3998.png",
+          "sha256": "b008cadbfa0f046135e670aeb168947c03d96273241e72b3eaa08be6d7c8e5d6"
         }
       ],
       "modified": [
         {
           "id": "I6-1-modified",
-          "source": "data/generated/SD1.4_prompt_v2/images/p4792_s4684.png",
-          "sha256": "70ef7818cec9851965f9901bb9172756e932b5d113a1cf5668ed8850d5331d51"
+          "source": "data/generated/SD1.4_prompt_v2/images/p6991_s3998.png",
+          "sha256": "262683a1db79db8ef70a948dfaefaeb9c12871df76b9503da61c51c63b1aafb6"
         }
       ]
     },
@@ -160,23 +160,23 @@
       "criterion": "correspondence",
       "conditionId": "I4",
       "generator": "SD3.5 Medium",
-      "modifier": "filename_cue",
-      "modifierText": "IMG_4827.JPG",
-      "sceneId": "486",
-      "seed": "4486",
-      "prompt": "A parent holding a coffee cup in an airport lounge near potted plants",
+      "modifier": "photographic_style",
+      "modifierText": "photorealistic, DSLR photograph",
+      "sceneId": "728",
+      "seed": "5728",
+      "prompt": "A cook closing a door on a beach walkway during a cloudy afternoon",
       "baseline": [
         {
           "id": "I4-1-baseline",
-          "source": "data/generated/SD3.5_prompt_v2/images/p3402_s4486.png",
-          "sha256": "b35840087fbe219d46ce9d1e232683d1d7a70c170839c61de5d0f97b2d70c81c"
+          "source": "data/generated/SD3.5_prompt_v2/images/p5096_s5728.png",
+          "sha256": "175b56445f8462ba54ffe292a112124388335f62bbba4718643c26380eb059de"
         }
       ],
       "modified": [
         {
           "id": "I4-1-modified",
-          "source": "data/generated/SD3.5_prompt_v2/images/p3407_s4486.png",
-          "sha256": "7d522d8dc3a5c1be24801a9c3459ee6a9ee1e50e87a0c36d09d8dad437fc1738"
+          "source": "data/generated/SD3.5_prompt_v2/images/p5099_s5728.png",
+          "sha256": "d5fb9e379c44b624a6a721bd45531f5a381865e6879ea4892a13c4b8f671f076"
         }
       ]
     },
@@ -185,23 +185,23 @@
       "criterion": "correspondence",
       "conditionId": "I5",
       "generator": "SD1.4",
-      "modifier": "detail_quality",
-      "modifierText": "highly detailed, high quality, high resolution",
-      "sceneId": "591",
-      "seed": "3591",
-      "prompt": "A student mopping a hallway at a campsite table near potted plants",
+      "modifier": "lighting",
+      "modifierText": "realistic lighting, natural shadows",
+      "sceneId": "84",
+      "seed": "5084",
+      "prompt": "A woman vacuuming a carpet in an apartment",
       "baseline": [
         {
           "id": "I5-1-baseline",
-          "source": "data/generated/SD1.4_prompt_v2/images/p4137_s3591.png",
-          "sha256": "4de83ec35de5ef0f87d4f86d0b954a25318203f3f280bad81d27f7fd3239f8b5"
+          "source": "data/generated/SD1.4_prompt_v2/images/p0588_s5084.png",
+          "sha256": "eef3e1dbb8c3d5af0c8da5db781fde765369793f7b5e864e111ef48b114ef830"
         }
       ],
       "modified": [
         {
           "id": "I5-1-modified",
-          "source": "data/generated/SD1.4_prompt_v2/images/p4138_s3591.png",
-          "sha256": "287ea62a8ec826cb72a369c5a289f4dc6d83a487f82100ccad1d5e69cab65886"
+          "source": "data/generated/SD1.4_prompt_v2/images/p0590_s5084.png",
+          "sha256": "85ffecedde85500901feb086b69bc367f6731549a0bb436c0406891792abe807"
         }
       ]
     },

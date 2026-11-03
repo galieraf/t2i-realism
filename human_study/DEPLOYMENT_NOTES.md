@@ -1,6 +1,7 @@
 # Deployment and sampling decisions for discussion
 
-Only the replacement of the two set tasks has been implemented in this change.
+The two set tasks have been replaced and all six modifier categories are now
+represented in the quality/correspondence examples, with two per generator.
 Online response persistence, participant identification and new sample allocation
 remain proposed backend work. The current local prototype has no response API.
 
@@ -75,16 +76,20 @@ They are interface examples rather than a final sampling decision.
 
 ## 6. Proposed final allocation, not yet implemented
 
-For quality and correspondence, retain the six targeted comparisons:
+For quality and correspondence, use six targeted comparisons covering every
+modifier category once, with two categories per generator:
 
 | Generator | Modifiers, each compared with its own baseline |
 |---|---|
 | FLUX.2 klein 9B | detail_quality; photographic_imperfections |
-| SD3.5 Medium | human_anatomy; filename_cue |
-| SD1.4 | detail_quality; human_anatomy |
+| SD3.5 Medium | human_anatomy; photographic_style |
+| SD1.4 | lighting; filename_cue |
 
-The selection contains increases, decreases and metric disagreements. It does
-not support general claims about all six modifiers or a complete model ranking.
+The selection contains increases, decreases and metric disagreements. Each
+modifier is tested on one generator, so conclusions concern these particular
+generator/modifier combinations, not effects across all generators or a
+complete model ranking. All six combinations appear in the fixed prototype;
+their allocation between quality and correspondence is illustrative only.
 Sample 20 distinct scenes and one matched seed per condition, independently
 of score differences: 120 pairs for the shared stimulus pool. Distribute both
 criteria across all six conditions over participants, with no scene repeats
