@@ -1,5 +1,5 @@
 {
-  "version": "prototype-2",
+  "version": "prototype-3",
   "responseFormat": "forced-choice-ab",
   "prototype": true,
   "title": "Image Perception Study",
@@ -222,178 +222,58 @@
       ]
     },
     {
-      "id": "collection-D1",
-      "conditionId": "D1",
-      "criterion": "resemblance",
+      "id": "real-photo-R1",
+      "criterion": "real_photo",
+      "conditionId": "R1",
       "generator": "FLUX.2 klein 9B",
-      "modifier": "photographic_imperfections",
+      "modifier": "none",
       "experiment": "laion_face_keep1k_blip_base_v1",
-      "collectionDesign": "matched-source-v1",
-      "reference": [
+      "sceneId": "4839",
+      "seed": "5839",
+      "real": [
         {
-          "id": "4312",
-          "src": "assets/358d9b104a7d89b5a9370203.png",
-          "width": 1023,
-          "height": 682
-        },
-        {
-          "id": "4839",
-          "src": "assets/74db4edf649d8961472aee56.png",
-          "width": 900,
-          "height": 900
-        },
-        {
-          "id": "2007",
-          "src": "assets/9f3e98335658a2b715fa54f6.png",
-          "width": 600,
-          "height": 801
-        },
-        {
-          "id": "3958",
-          "src": "assets/72db905cd213615c4d1e9620.png",
-          "width": 960,
-          "height": 1120
-        }
-      ],
-      "baseline": [
-        {
-          "id": "4312",
-          "src": "assets/3f4012cde829935dd2c99a95.png",
+          "id": "R1-reference-4839",
+          "src": "assets/c34bb4bd91357517d583ef16.png",
           "width": 512,
           "height": 512
-        },
+        }
+      ],
+      "generated": [
         {
-          "id": "4839",
+          "id": "R1-sample-4839",
           "src": "assets/75f3a43f99651ff90b944aa6.png",
           "width": 512,
           "height": 512
-        },
-        {
-          "id": "2007",
-          "src": "assets/adfd9b7fd719ff00f530fe35.png",
-          "width": 512,
-          "height": 512
-        },
-        {
-          "id": "3958",
-          "src": "assets/edf6da74310a361d451edc1c.png",
-          "width": 512,
-          "height": 512
         }
       ],
-      "modified": [
-        {
-          "id": "4312",
-          "src": "assets/4ed417ea39a0a88def6a4650.png",
-          "width": 512,
-          "height": 512
-        },
-        {
-          "id": "4839",
-          "src": "assets/dd8c8c7bfdd39e9d9e4c09fd.png",
-          "width": 512,
-          "height": 512
-        },
-        {
-          "id": "2007",
-          "src": "assets/a4a03fcb606b6450116910f0.png",
-          "width": 512,
-          "height": 512
-        },
-        {
-          "id": "3958",
-          "src": "assets/e78ab789f926fa920bb269cb.png",
-          "width": 512,
-          "height": 512
-        }
-      ]
+      "selectionNote": "Illustrative single photographs manually checked for square shape and absence of collage or visible watermark. Same 512px PNG preparation for both options."
     },
     {
-      "id": "collection-D3",
-      "conditionId": "D3",
-      "criterion": "coverage",
+      "id": "real-photo-R2",
+      "criterion": "real_photo",
+      "conditionId": "R2",
       "generator": "FLUX.2 klein 9B",
-      "modifier": "detail_quality",
-      "experiment": "laion_face_keep1k_v1",
-      "collectionDesign": "matched-source-v1",
-      "reference": [
+      "modifier": "photographic_imperfections",
+      "experiment": "laion_face_keep1k_blip_base_v1",
+      "sceneId": "442",
+      "seed": "1442",
+      "real": [
         {
-          "id": "4244",
-          "src": "assets/7b2f4422be8c8a55737865c9.png",
-          "width": 780,
-          "height": 520
-        },
-        {
-          "id": "3178",
-          "src": "assets/09d703fc42daf446717c72fe.png",
-          "width": 517,
-          "height": 666
-        },
-        {
-          "id": "2518",
-          "src": "assets/71dce2172f54b27f19bea950.png",
-          "width": 918,
-          "height": 688
-        },
-        {
-          "id": "4372",
-          "src": "assets/7ab9cb9ef1d2e0cbbf8cc3b2.png",
-          "width": 800,
-          "height": 800
-        }
-      ],
-      "baseline": [
-        {
-          "id": "4244",
-          "src": "assets/b5755ff7e821288df7c5758e.png",
-          "width": 512,
-          "height": 512
-        },
-        {
-          "id": "3178",
-          "src": "assets/828c88ec58221badf4b62328.png",
-          "width": 512,
-          "height": 512
-        },
-        {
-          "id": "2518",
-          "src": "assets/34c1f7fcf181cd74b768b358.png",
-          "width": 512,
-          "height": 512
-        },
-        {
-          "id": "4372",
-          "src": "assets/8365c33a3890026192e5ee86.png",
+          "id": "R2-reference-442",
+          "src": "assets/af4c2e8d4b0a7cf829fc035a.png",
           "width": 512,
           "height": 512
         }
       ],
-      "modified": [
+      "generated": [
         {
-          "id": "4244",
-          "src": "assets/3d91979e5af32ef26838ff7b.png",
-          "width": 512,
-          "height": 512
-        },
-        {
-          "id": "3178",
-          "src": "assets/8f938c8a4afe1e63917721ed.png",
-          "width": 512,
-          "height": 512
-        },
-        {
-          "id": "2518",
-          "src": "assets/d0a256761e5600c237090aef.png",
-          "width": 512,
-          "height": 512
-        },
-        {
-          "id": "4372",
-          "src": "assets/185c77913f251a13c2bb51ee.png",
+          "id": "R2-sample-442",
+          "src": "assets/c97138421c8e6fea2ddba54d.png",
           "width": 512,
           "height": 512
         }
-      ]
+      ],
+      "selectionNote": "Illustrative single photographs manually checked for square shape and absence of collage or visible watermark. Same 512px PNG preparation for both options."
     }
   ],
   "hero": {

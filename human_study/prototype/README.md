@@ -36,15 +36,15 @@ This is a preview connection, not public hosting.
 - Short instructions before the start button, voluntary participation checkbox,
   progress and completion.
 - Four photographic-quality comparisons, three prompt-correspondence comparisons,
-  one reference-resemblance task, one reference-coverage task, and one explicit
-  instruction-following check, ten tasks total.
-- Real existing images, shown in full without recompression or cropping.
+  two real-photo identification pairs, and one explicit instruction-following
+  check, ten tasks total. There are no set/grid comparisons.
+- Quality/correspondence images retain their original pixels. For real-photo
+  tasks, both options use the same 512×512 RGB PNG preparation with metadata
+  removed. Originals are square photographs, so no cropping is needed.
 - English by default, with a Czech UI option. The original English descriptions
   appear only in prompt-correspondence tasks; quality is judged without text.
-- Set tasks show four original images and the versions generated from their
-  descriptions. Matching numbers and positions identify the same source in
-  Originals, A and B.
-- Balanced A/B assignments within each session, stable after refresh.
+- A/B assignments are randomized per session and stable after refresh. The real
+  photo is on A once and B once across the two identification tasks; order varies.
 - Forced choice between A and B in every task, with no tie or undecided option.
 - Image enlargement, gallery arrows, keyboard shortcuts 1–2 and Enter.
 - Back navigation, browser autosave, and JSON/CSV export.
@@ -66,8 +66,11 @@ Assets are already prepared in this workspace. To regenerate them:
 ```
 
 The preparation step reads the tracked `example_sources.json` manifest, verifies
-hashes, and copies 40 source images byte for byte. The examples come from the
-earlier random report samples. It does not run models or select by scores.
+hashes, and prepares 20 image assets. The eight earlier pairs are copied without
+changes; the two real-photo pairs use identical deterministic normalization.
+Real photos were checked to exclude collages and visible watermarks. These
+are illustrative examples, not the final random stimulus pool. Preparation
+does not run models or select by scores.
 Assets are ignored by Git; rebuilding them requires the original project images,
 but does not depend on generated report files.
 
@@ -80,22 +83,31 @@ to another machine for preview. It contains HTML/CSS/JS, `data/study.json` and
 This fixed assignment is for reviewing design and interaction. It is not the
 final 120-pair study sample and does not implement participant-wide quotas,
 full experimental counterbalancing or main-study data collection. The two
-set tasks use matched originals rather than independently sampled reference
-grids. They ask which version is closer to the originals and which preserves
-their visible variety. These are source-referenced perceptual comparisons,
-not validation of global FID or k-NN recall. There is no separate photorealism
-question: it is part of quality.
+new tasks ask which of two images is a real photograph, with exactly one
+real and one AI-generated image per pair. They measure real-photo identification
+and the rate of selecting a generated image as real. They are not attention
+checks and do not validate FID or k-NN precision/recall. Photorealism remains
+part of the quality criterion; identification is a separate task.
+
+The demo identification pairs both use FLUX.2 klein 9B with BLIP captions:
+one baseline generation (scene 4839), one photographic_imperfections generation
+(scene 442), each alongside its actual source photograph. Final generator,
+modifier and scene allocation for this block is still to be decided.
 
 For quality agreement, HPSv3 Base still receives its base prompt while the
 human judges the image alone. Report this context difference; only the
 correspondence block has a common textual target for both humans and metrics.
 
 Exports include displayed side, criterion, condition, scene/seed, image IDs,
-whether the prompt was shown, set design,
+whether the prompt was shown,
 answer, accumulated on-page time, image-load error flags and attention-check
 status. The check's `modified_preference` is always null; it is not an image
-quality judgment. Substantive answers are binary: choosing the modified version
-has `modified_preference = 1`, choosing baseline has value 0. Unanswered tasks
+quality judgment. Quality/correspondence answers are binary: choosing the modified
+version has `modified_preference = 1`, choosing baseline has value 0. Real-photo
+answers instead export `real_side`, `real_photo_correct` and
+`generated_chosen_as_real`; their `modified_preference` and `attention_pass`
+are null. A participant choosing generated as real is an experimental outcome,
+not by itself a reason for exclusion. Unanswered tasks
 remain null and cannot be submitted as completed. JSON and CSV identify the
 response format as `forced-choice-ab`.
 Participant feedback is a top-level `feedback` string in JSON and a `feedback`

@@ -30,12 +30,16 @@
 
   function createSession(study, language, id, now) {
     const random = randomGenerator(seedNumber(id));
-    const ordinary = study.trials.filter(trial => trial.criterion !== "attention");
+    const ordinary = study.trials.filter(trial => ["quality", "correspondence"].includes(trial.criterion));
     const sides = shuffled(ordinary.map((_, index) => index % 2 ? "A" : "B"), random);
+    const realTrials = study.trials.filter(trial => trial.criterion === "real_photo");
+    const realSides = shuffled(realTrials.map((_, index) => index % 2 ? "A" : "B"), random);
     let index = 0;
+    let realIndex = 0;
     const assignments = study.trials.map(trial => ({
       trialId: trial.id,
-      modifiedSide: trial.criterion === "attention" ? null : sides[index++],
+      modifiedSide: ["quality", "correspondence"].includes(trial.criterion) ? sides[index++] : null,
+      realSide: trial.criterion === "real_photo" ? realSides[realIndex++] : null,
     }));
     return {studyVersion: study.version, prototype: true, id,
       language: ["en", "cs"].includes(language) ? language : "en",
@@ -52,9 +56,12 @@
     for (let index = 0; index < study.trials.length; index++) {
       const trial = study.trials[index];
       const assignment = value.assignments[index];
-      if (!assignment || assignment.trialId !== trial.id ||
-          (trial.criterion === "attention" ? assignment.modifiedSide !== null :
-            !["A", "B"].includes(assignment.modifiedSide))) return null;
+      if (!assignment || assignment.trialId !== trial.id) return null;
+      if (trial.criterion === "real_photo") {
+        if (assignment.modifiedSide !== null || !CHOICES.includes(assignment.realSide)) return null;
+      } else if (trial.criterion === "attention") {
+        if (assignment.modifiedSide !== null || assignment.realSide !== null) return null;
+      } else if (!CHOICES.includes(assignment.modifiedSide) || assignment.realSide !== null) return null;
       if (value.answers[trial.id] && !CHOICES.includes(value.answers[trial.id].choice)) return null;
     }
     if (Object.keys(value.answers).some(id => !study.trials.some(trial => trial.id === id))) return null;
@@ -73,16 +80,18 @@
     const trial = study.trials[index];
     const assignment = session.assignments[index];
     const random = randomGenerator(seedNumber(session.id + ":" + trial.id));
-    const reference = trial.reference ? shuffled(trial.reference, random) : [];
-    const baseline = trial.collectionDesign === "matched-source-v1" ?
-      reference.map(image => trial.baseline.find(candidate => candidate.id === image.id)) : shuffled(trial.baseline, random);
-    const modified = trial.collectionDesign === "matched-source-v1" ?
-      reference.map(image => trial.modified.find(candidate => candidate.id === image.id)) : shuffled(trial.modified, random);
+    if (trial.criterion === "real_photo") {
+      const realSide = assignment.realSide;
+      return {...trial, modifiedSide: null, realSide,
+        A: realSide === "A" ? trial.real : trial.generated,
+        B: realSide === "A" ? trial.generated : trial.real};
+    }
+    const baseline = shuffled(trial.baseline, random);
+    const modified = shuffled(trial.modified, random);
     const modifiedSide = assignment.modifiedSide;
-    return {...trial, modifiedSide,
+    return {...trial, modifiedSide, realSide: null,
       A: modifiedSide === "A" ? modified : baseline,
-      B: modifiedSide === "A" ? baseline : modified,
-      reference};
+      B: modifiedSide === "A" ? baseline : modified};
   }
 
   function setAnswer(study, session, index, choice, now) {
@@ -104,7 +113,7 @@
       const answer = session.answers[trial.id];
       const choice = answer ? answer.choice : "";
       let modifiedPreference = null;
-      if (trial.criterion !== "attention" && CHOICES.includes(choice)) {
+      if (CHOICES.includes(display.modifiedSide) && CHOICES.includes(choice)) {
         modifiedPreference = choice === display.modifiedSide ? 1 : 0;
       }
       return {participant_id: session.id, prototype: true, study_version: study.version,
@@ -116,15 +125,16 @@
         generation_seed: trial.seed || "", experiment: trial.experiment || "",
         base_prompt: trial.prompt || "", modified_side: display.modifiedSide || "",
         prompt_shown: trial.criterion === "correspondence",
-        collection_design: trial.collectionDesign || "",
         answer: choice, modified_preference: modifiedPreference,
+        real_side: display.realSide || "",
+        real_photo_correct: trial.criterion === "real_photo" && choice ? choice === display.realSide : null,
+        generated_chosen_as_real: trial.criterion === "real_photo" && choice ? choice !== display.realSide : null,
         is_attention_check: trial.criterion === "attention",
         attention_pass: trial.criterion === "attention" && choice ? choice === trial.expectedAnswer : null,
         time_spent_ms: Math.round(session.durations[trial.id] || 0),
         image_error: !!session.imageErrors[trial.id], answered_at: answer ? answer.updatedAt : "",
         image_ids_a: display.A.map(image => image.id).join("|"),
-        image_ids_b: display.B.map(image => image.id).join("|"),
-        reference_ids: display.reference.map(image => image.id).join("|")};
+        image_ids_b: display.B.map(image => image.id).join("|")};
     });
   }
 

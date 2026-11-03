@@ -107,7 +107,6 @@ button { color: inherit; }
 .step p { font-size: 12px; color: var(--muted); line-height: 1.65; margin: 0; }
 .resume-note { border: 1px solid var(--line); border-radius: 8px; padding: 14px 17px; display: flex; gap: 15px; align-items: center; justify-content: space-between; font-size: 12px; max-width: 450px; margin-top: 19px; background: #ffffff70; }
 .survey { max-width: 1260px; padding: 28px 45px 0; margin: auto; }
-.survey.is-collection { max-width: 1450px; }
 .survey-top { display: flex; justify-content: space-between; align-items: center; gap: 20px; margin-bottom: 13px; }
 .criterion-tag { font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: #686f64; display: inline-flex; align-items: center; gap: 8px; }
 .criterion-tag::before { content: ""; width: 5px; height: 5px; background: var(--accent); border-radius: 50%; }
@@ -124,7 +123,7 @@ button { color: inherit; }
 .prompt-panel p { font-size: 13px; line-height: 1.6; margin: 0; }
 .image-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
 .image-card { min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: white; transition: border-color .15s, box-shadow .15s; }
-.image-card.is-selected, .collection-board.is-selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.image-card.is-selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 .image-topline { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; font-size: 11px; border-bottom: 1px solid #e9e9e2; }
 .image-letter { width: 21px; height: 21px; display: inline-flex; align-items: center; justify-content: center; background: var(--paper); border-radius: 4px; font-size: 11px; font-weight: 600; }
 .image-topline .small-note { font-size: 10px; }
@@ -148,18 +147,6 @@ button { color: inherit; }
 .control-right { display: flex; align-items: center; gap: 20px; }
 .keyboard-hint { color: #969a90; font-size: 10px; }
 .keyboard-hint kbd { font: inherit; color: #646b5e; }
-.collection-boards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.collection-board { min-width: 0; border: 1px solid var(--line); border-radius: 11px; padding: 12px; background: white; }
-.collection-board.is-reference { background: var(--sage); border-color: #d9dfd1; }
-.board-heading { display: flex; align-items: center; gap: 8px; font-size: 12px; min-height: 27px; margin-bottom: 11px; }
-.board-heading small { color: var(--muted); margin-left: auto; font-size: 9px; }
-.board-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.board-grid .image-zoom { border-radius: 3px; overflow: hidden; background: white; }
-.board-grid .image-zoom img { height: auto; width: 100%; aspect-ratio: 1; object-fit: contain; }
-.board-grid .zoom-hint { width: 22px; height: 22px; bottom: 3px; right: 3px; opacity: 0; }
-.board-grid .image-zoom:hover .zoom-hint, .board-grid .image-zoom:focus-visible .zoom-hint { opacity: 1; }
-.item-number { position: absolute; top: 6px; left: 6px; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 4px; background: #fffffff0; color: #292d2b; font-size: 11px; font-weight: 650; box-shadow: 0 1px 3px #00000018; }
-.collection-help { font-size: 10px; color: var(--muted); margin: 13px 0 0; }
 .result-page { max-width: 850px; margin: auto; padding: 65px 40px; text-align: center; }
 .completion-symbol { width: 55px; height: 55px; display: grid; place-items: center; background: var(--sage); color: #67765a; border-radius: 50%; margin: 0 auto 25px; }
 .completion-symbol svg { width: 25px; height: 25px; }
@@ -226,10 +213,6 @@ dialog::backdrop { background: #1c201caa; backdrop-filter: blur(4px); }
   .art-image-b { right: -4%; }
   .choice { padding: 13px 10px; font-size: 11px; gap: 7px; }
   .choice kbd { display: none; }
-  .collection-boards { gap: 10px; }
-  .collection-board { padding: 9px; }
-  .board-heading { font-size: 10px; }
-  .board-heading small { display: none; }
 }
 @media (max-width: 720px) {
   .site-header { padding: 18px 22px; }
@@ -270,13 +253,6 @@ dialog::backdrop { background: #1c201caa; backdrop-filter: blur(4px); }
   .control-right { gap: 0; }
   .keyboard-hint { display: none; }
   .survey-controls .button { padding: 12px 17px; min-height: 45px; }
-  .collection-boards { grid-template-columns: 1fr; gap: 16px; }
-  .collection-board { padding: 13px; }
-  .board-heading { font-size: 12px; margin-bottom: 10px; }
-  .board-heading small { display: block; }
-  .board-grid { gap: 8px; }
-  .board-grid .zoom-hint { display: none; }
-  .collection-help { font-size: 11px; line-height: 1.7; }
   .site-footer { padding: 22px; font-size: 9px; flex-direction: column; gap: 6px; }
   .result-page { padding: 45px 24px; }
   .result-page h1 { font-size: 40px; }

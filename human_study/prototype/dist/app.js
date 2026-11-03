@@ -17,7 +17,7 @@
       introTitle: "Jak odpovídat",
       introQuality: "Kvalita: Vyberte přirozenější a kvalitnější obrázek.",
       introPrompt: "Popis: Vyberte obrázek, který lépe odpovídá textu.",
-      introSets: "Sady: Porovnejte A a B s originály se stejnými čísly.",
+      introReal: "Fotografie: Vyberte skutečnou fotografii, ne obrázek vygenerovaný AI.",
       introChoices: "Vyberte A nebo B, i když je rozdíl malý. Kliknutím můžete kterýkoli obrázek zvětšit.",
       fact1: "10 úloh", fact1sub: "krátký dotazník", fact2: "Bez stupnic", fact2sub: "porovnání dvojic", fact3: "Bez jména", fact3sub: "zajímá nás váš názor",
       consent: "Souhlasím s dobrovolnou účastí. Mohu kdykoli skončit.",
@@ -31,19 +31,15 @@
       task: "Úloha", of: "z", prompt: "Popis", enlarge: "Zvětšit",
       choose: "Vyberte jednu odpověď", answerA: "A", answerB: "B",
       previous: "Zpět", next: "Pokračovat", finish: "Dokončit", keyboard: "<kbd>1–2</kbd> pro volbu · <kbd>Enter</kbd> pro pokračování",
-      quality: "Kvalita", correspondence: "Shoda s popisem", resemblance: "Podobnost", coverage: "Rozmanitost", attention: "Pokyn",
+      quality: "Kvalita", correspondence: "Shoda s popisem", real_photo: "Skutečná fotografie", attention: "Pokyn",
       qualityTitle: "Který obrázek působí kvalitněji?",
       qualityInstruction: "Posuďte přirozenost, detaily a viditelné vady.",
       correspondenceTitle: "Který obrázek lépe odpovídá popisu?",
       correspondenceInstruction: "",
-      resemblanceTitle: "Která sada se více podobá originálům?",
-      resemblanceInstruction: "Obrázky v sadách A a B byly vygenerovány podle popisů originálů.",
-      coverageTitle: "Která sada lépe zachovává rozmanitost originálů?",
-      coverageInstruction: "Porovnejte rozmanitost námětů, scén a úhlů pohledu.",
+      real_photoTitle: "Který obrázek je skutečná fotografie?",
+      real_photoInstruction: "Jeden obrázek je skutečná fotografie, druhý vygenerovala AI.",
       attentionTitle: "V této úloze vyberte B.",
       attentionInstruction: "",
-      reference: "Původní obrázky", referenceSource: "LAION-Face", set: "Sada", images: "obrázků",
-      collectionHelp: "Stejná čísla označují stejný zdrojový obrázek. Kliknutím obrázek zvětšíte.",
       thanks: "Děkujeme za účast.", thanksBody: "",
       thanksLocal: "Vaše odpovědi jsou uložené na tomto zařízení. Níže si je můžete stáhnout.",
       feedbackLabel: "Zpětná vazba", feedbackOptional: "nepovinné",
@@ -67,7 +63,7 @@
       introTitle: "How to answer",
       introQuality: "Quality: Choose the more natural, higher-quality image.",
       introPrompt: "Description: Choose the image that matches the text better.",
-      introSets: "Sets: Compare A and B with the same-numbered originals.",
+      introReal: "Photographs: Choose the real photograph rather than the AI-generated image.",
       introChoices: "Choose A or B, even if the difference is small. Click any image to enlarge it.",
       fact1: "10 tasks", fact1sub: "a short survey", fact2: "No scales", fact2sub: "pairwise choices", fact3: "No name", fact3sub: "just your perspective",
       consent: "I agree to take part. I can stop at any time.",
@@ -81,19 +77,15 @@
       task: "Task", of: "of", prompt: "Description", enlarge: "Enlarge",
       choose: "Choose one answer", answerA: "A", answerB: "B",
       previous: "Back", next: "Continue", finish: "Finish", keyboard: "<kbd>1–2</kbd> to choose · <kbd>Enter</kbd> to continue",
-      quality: "Quality", correspondence: "Description", resemblance: "Similarity", coverage: "Variety", attention: "Instruction",
+      quality: "Quality", correspondence: "Description", real_photo: "Real photograph", attention: "Instruction",
       qualityTitle: "Which image has better quality?",
       qualityInstruction: "Judge naturalness, details and visible defects.",
       correspondenceTitle: "Which image matches the description better?",
       correspondenceInstruction: "",
-      resemblanceTitle: "Which set is closer to the originals?",
-      resemblanceInstruction: "A and B were generated from descriptions of the original images.",
-      coverageTitle: "Which set preserves the variety of the originals better?",
-      coverageInstruction: "Compare the differences in subjects, scenes and framing.",
+      real_photoTitle: "Which image is a real photograph?",
+      real_photoInstruction: "One image is a real photograph; the other is AI-generated.",
       attentionTitle: "Select B for this question.",
       attentionInstruction: "",
-      reference: "Original images", referenceSource: "LAION-Face", set: "Set", images: "images",
-      collectionHelp: "Matching numbers refer to the same source. Click any image to enlarge it.",
       thanks: "Thank you for taking part.", thanksBody: "",
       thanksLocal: "Your answers are saved on this device. You can download them below.",
       feedbackLabel: "Feedback", feedbackOptional: "optional",
@@ -179,7 +171,7 @@
   function renderIntro() {
     const saved = answeredCount() > 0;
     const hero = study.hero;
-    const instructions = ["introQuality", "introPrompt", "introSets"].map(key => {
+    const instructions = ["introQuality", "introPrompt", "introReal"].map(key => {
       const text = t(key);
       const separator = text.indexOf(":");
       return `<li><strong>${esc(text.slice(0, separator))}</strong><span>${esc(text.slice(separator + 1).trim())}</span></li>`;
@@ -212,22 +204,14 @@
     bindResetButtons();
   }
 
-  function imageButton(asset, label, group, number) {
+  function imageButton(asset, label, group) {
     const index = zoomItems.length;
     zoomItems.push({asset, label, group});
-    return `<button type="button" class="image-zoom" data-zoom="${index}" aria-label="${esc(t("enlarge") + ": " + label)}"><img src="${esc(asset.src)}" alt="${esc(label)}" width="${asset.width}" height="${asset.height}" draggable="false">${number ? `<span class="item-number" aria-hidden="true">${number}</span>` : ""}<span class="zoom-hint">${zoom}</span></button>`;
+    return `<button type="button" class="image-zoom" data-zoom="${index}" aria-label="${esc(t("enlarge") + ": " + label)}"><img src="${esc(asset.src)}" alt="${esc(label)}" width="${asset.width}" height="${asset.height}" draggable="false"><span class="zoom-hint">${zoom}</span></button>`;
   }
 
   function pairMarkup(trial) {
     return `<div class="image-pair">${["A","B"].map(side => `<article class="image-card" data-side="${side}"><div class="image-topline"><span class="image-letter">${side}</span></div>${imageButton(trial[side][0], t("image") + " " + side, "pair")}</article>`).join("")}</div>`;
-  }
-
-  function collectionMarkup(trial) {
-    return `<div class="collection-boards">${["reference","A","B"].map(side => {
-      const isReference = side === "reference";
-      const label = isReference ? t("reference") : side;
-      return `<section class="collection-board ${isReference ? "is-reference" : ""}" ${isReference ? "" : `data-side="${side}"`}><div class="board-heading">${esc(label)}</div><div class="board-grid">${trial[side].map((image, index) => imageButton(image, label + " · " + (index + 1), side, index + 1)).join("")}</div></section>`;
-    }).join("")}</div><p class="collection-help">${esc(t("collectionHelp"))}</p>`;
   }
 
   function choiceMarkup(trial) {
@@ -237,15 +221,14 @@
 
   function renderSurvey() {
     const trial = currentTrial();
-    const isCollection = ["coverage", "resemblance"].includes(trial.criterion);
     const index = session.currentIndex;
     const progress = study.trials.map((item, i) => `<span class="progress-segment ${session.answers[item.id] ? "is-answered" : ""} ${i === index ? "is-current" : ""}"></span>`).join("");
-    main.innerHTML = `<section class="survey ${isCollection ? "is-collection" : ""}">
+    main.innerHTML = `<section class="survey">
       <div class="survey-top"><span class="criterion-tag">${esc(t(trial.criterion))}</span><span class="counter">${esc(t("task"))} <b>${index + 1}</b> ${esc(t("of"))} ${study.trials.length}</span></div>
       <div class="progress-track" role="progressbar" aria-label="${esc(t("completed"))}" aria-valuenow="${answeredCount()}" aria-valuemin="0" aria-valuemax="10">${progress}</div>
       <h1 class="question-title" id="question-title" tabindex="-1">${esc(t(trial.criterion + "Title"))}</h1>${t(trial.criterion + "Instruction") ? `<p class="question-instruction">${esc(t(trial.criterion + "Instruction"))}</p>` : ""}
       ${trial.criterion === "correspondence" ? `<div class="prompt-panel"><span class="prompt-label">${esc(t("prompt"))}</span><p lang="en">${esc(trial.prompt)}</p></div>` : ""}
-      ${isCollection ? collectionMarkup(trial) : pairMarkup(trial)}
+      ${pairMarkup(trial)}
       <div id="image-error" class="image-error" role="status" ${session.imageErrors[trial.id] ? "" : "hidden"}>${esc(t("imageError"))}</div>
       ${choiceMarkup(trial)}
       <div class="survey-controls"><button class="text-button" type="button" id="back-button">← ${esc(t("previous"))}</button><div class="control-right"><button class="button button-primary" type="button" id="next-button" disabled>${esc(index === study.trials.length - 1 ? t("finish") : t("next"))}${arrow}</button></div></div>

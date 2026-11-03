@@ -1,10 +1,12 @@
 """Prepare the local survey from its tracked example source manifest.
 
 Run with .venv/bin/python from the repository root. Images are verified and
-copied byte for byte; no recompression, score filtering or model inference.
+copied byte for byte, except real-photo tasks, whose two options are normalized
+identically to 512px PNG. No score filtering or model inference.
 """
 from pathlib import Path
 import hashlib
+import io
 import json
 
 from PIL import Image
@@ -33,27 +35,44 @@ def main():
         digest = hashlib.sha256(content).hexdigest()
         if digest != value["sha256"]:
             raise ValueError(f"Source hash mismatch: {source}")
-        filename = digest[:24] + source.suffix.lower()
-        target = ASSETS / filename
-        if not target.exists() or hashlib.sha256(target.read_bytes()).hexdigest() != digest:
-            target.write_bytes(content)
         with Image.open(source) as image:
-            width, height = image.size
-        source_records[filename] = {"source": str(source), "sha256": digest,
+            if value.get("displaySize"):
+                if image.width != image.height:
+                    raise ValueError(f"Real-photo stimuli must be square: {source}")
+                size = value["displaySize"]
+                prepared = image.convert("RGB").resize((size, size), Image.Resampling.LANCZOS)
+                prepared.info.clear()
+                encoded = io.BytesIO()
+                prepared.save(encoded, format="PNG")
+                content = encoded.getvalue()
+                width, height = prepared.size
+            else:
+                width, height = image.size
+        asset_digest = hashlib.sha256(content).hexdigest()
+        suffix = ".png" if value.get("displaySize") else source.suffix.lower()
+        filename = asset_digest[:24] + suffix
+        target = ASSETS / filename
+        if not target.exists() or hashlib.sha256(target.read_bytes()).hexdigest() != asset_digest:
+            target.write_bytes(content)
+        source_records[filename] = {"source": str(source), "source_sha256": digest,
+                                   "sha256": asset_digest,
                                    "bytes": len(content), "width": width, "height": height}
         return {"id": value["id"], "src": "assets/" + filename,
                 "width": width, "height": height}
 
     study = convert(json.loads((PROJECT / "example_sources.json").read_text()))
     assert len(study["trials"]) == 10
+    assert {kind: sum(trial["criterion"] == kind for trial in study["trials"])
+            for kind in ("quality", "correspondence", "attention", "real_photo")} == {
+                "quality": 4, "correspondence": 3, "attention": 1, "real_photo": 2}
     for trial in study["trials"]:
-        if trial.get("collectionDesign") == "matched-source-v1":
-            ids = [image["id"] for image in trial["reference"]]
-            assert ids == [image["id"] for image in trial["baseline"]]
-            assert ids == [image["id"] for image in trial["modified"]]
+        if trial["criterion"] == "real_photo":
+            assert len(trial["real"]) == len(trial["generated"]) == 1
+            assert all(image["width"] == image["height"] == 512
+                       for image in trial["real"] + trial["generated"])
     (DIST / "data/study.json").write_text(json.dumps(study, ensure_ascii=False, indent=2) + "\n")
     (PROJECT / "asset_sources.json").write_text(json.dumps(source_records, ensure_ascii=False, indent=2) + "\n")
-    print(f"Prepared {len(study['trials'])} tasks and {len(source_records)} unchanged source images.")
+    print(f"Prepared {len(study['trials'])} tasks and {len(source_records)} image assets.")
     print(f"Asset size: {sum(row['bytes'] for row in source_records.values()) / 1024**2:.1f} MiB.")
 
 

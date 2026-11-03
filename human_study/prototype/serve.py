@@ -37,7 +37,7 @@ def check_server(host, port):
         study = json.loads(response.read().decode("utf-8"))
     paths = set()
     for trial in study["trials"]:
-        for group in ("baseline", "modified", "reference"):
+        for group in ("baseline", "modified", "real", "generated"):
             for image in trial.get(group, []):
                 paths.add(image["src"])
 

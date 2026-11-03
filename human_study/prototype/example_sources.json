@@ -1,5 +1,5 @@
 {
-  "version": "prototype-2",
+  "version": "prototype-3",
   "responseFormat": "forced-choice-ab",
   "prototype": true,
   "title": "Image Perception Study",
@@ -206,154 +206,58 @@
       ]
     },
     {
-      "id": "collection-D1",
-      "conditionId": "D1",
-      "criterion": "resemblance",
+      "id": "real-photo-R1",
+      "criterion": "real_photo",
+      "conditionId": "R1",
+      "generator": "FLUX.2 klein 9B",
+      "modifier": "none",
+      "experiment": "laion_face_keep1k_blip_base_v1",
+      "sceneId": "4839",
+      "seed": "5839",
+      "real": [
+        {
+          "id": "R1-reference-4839",
+          "source": "data/laion_face/images/3682994001571.png",
+          "sha256": "74db4edf649d8961472aee56a1e6fa6674cc5137c5a520863b72f08cf794c2a1",
+          "displaySize": 512
+        }
+      ],
+      "generated": [
+        {
+          "id": "R1-sample-4839",
+          "source": "data/generated/laion_face_keep1k_blip_base_v1/512/FLUX.2_klein_9B/images/p5691_s5839.png",
+          "sha256": "75f3a43f99651ff90b944aa65a4467b2e89c75e2113e555acc4d2218e7076425",
+          "displaySize": 512
+        }
+      ],
+      "selectionNote": "Illustrative single photographs manually checked for square shape and absence of collage or visible watermark. Same 512px PNG preparation for both options."
+    },
+    {
+      "id": "real-photo-R2",
+      "criterion": "real_photo",
+      "conditionId": "R2",
       "generator": "FLUX.2 klein 9B",
       "modifier": "photographic_imperfections",
       "experiment": "laion_face_keep1k_blip_base_v1",
-      "collectionDesign": "matched-source-v1",
-      "reference": [
+      "sceneId": "442",
+      "seed": "1442",
+      "real": [
         {
-          "id": "4312",
-          "source": "data/laion_face/images/5386105778.png",
-          "sha256": "358d9b104a7d89b5a9370203dd07d6b5037792318d7edc95da19e0c990f57c0b"
-        },
-        {
-          "id": "4839",
-          "source": "data/laion_face/images/3682994001571.png",
-          "sha256": "74db4edf649d8961472aee56a1e6fa6674cc5137c5a520863b72f08cf794c2a1"
-        },
-        {
-          "id": "2007",
-          "source": "data/laion_face/images/138247006307.png",
-          "sha256": "9f3e98335658a2b715fa54f6819185ccc03584c86d763bdb78c5f61be054dfe1"
-        },
-        {
-          "id": "3958",
-          "source": "data/laion_face/images/1474396007872.png",
-          "sha256": "72db905cd213615c4d1e96200e17c88345b5fdce663ebecb28aab76983d36e9f"
+          "id": "R2-reference-442",
+          "source": "data/laion_face/images/3690805021399.png",
+          "sha256": "243f945200a71efeb46098c59bcd5155735139994746a2c8a8310fb14a7a418c",
+          "displaySize": 512
         }
       ],
-      "baseline": [
+      "generated": [
         {
-          "id": "4312",
-          "source": "data/generated/laion_face_keep1k_blip_base_v1/512/FLUX.2_klein_9B/images/p4998_s5312.png",
-          "sha256": "3f4012cde829935dd2c99a9525c2b05eb329f4973191275a36f3440536845c4c"
-        },
-        {
-          "id": "4839",
-          "source": "data/generated/laion_face_keep1k_blip_base_v1/512/FLUX.2_klein_9B/images/p5691_s5839.png",
-          "sha256": "75f3a43f99651ff90b944aa65a4467b2e89c75e2113e555acc4d2218e7076425"
-        },
-        {
-          "id": "2007",
-          "source": "data/generated/laion_face_keep1k_blip_base_v1/512/FLUX.2_klein_9B/images/p2674_s3007.png",
-          "sha256": "adfd9b7fd719ff00f530fe35b598a52d7b60dc4acd2fc2e36382d8c567e228b9"
-        },
-        {
-          "id": "3958",
-          "source": "data/generated/laion_face_keep1k_blip_base_v1/512/FLUX.2_klein_9B/images/p4487_s4958.png",
-          "sha256": "edf6da74310a361d451edc1c8647ce8b9cb5838489a8d0d99b0415d72a99bee2"
+          "id": "R2-sample-442",
+          "source": "data/generated/laion_face_keep1k_blip_base_v1/512/FLUX.2_klein_9B/images/p1105_s1442.png",
+          "sha256": "c97138421c8e6fea2ddba54dd987a4df8801cc3be63be696939046b0ad025884",
+          "displaySize": 512
         }
       ],
-      "modified": [
-        {
-          "id": "4312",
-          "source": "data/generated/laion_face_keep1k_blip_base_v1/512/FLUX.2_klein_9B/images/p5004_s5312.png",
-          "sha256": "4ed417ea39a0a88def6a4650b5d9ec142635f872ccc9678acc4255947e4dde30"
-        },
-        {
-          "id": "4839",
-          "source": "data/generated/laion_face_keep1k_blip_base_v1/512/FLUX.2_klein_9B/images/p5697_s5839.png",
-          "sha256": "dd8c8c7bfdd39e9d9e4c09fd146dad46b13d9a63b4afe0c1b589e02b31c5ed74"
-        },
-        {
-          "id": "2007",
-          "source": "data/generated/laion_face_keep1k_blip_base_v1/512/FLUX.2_klein_9B/images/p2680_s3007.png",
-          "sha256": "a4a03fcb606b6450116910f04aa24f70584cf1d86472423b7121e7ff097abfa4"
-        },
-        {
-          "id": "3958",
-          "source": "data/generated/laion_face_keep1k_blip_base_v1/512/FLUX.2_klein_9B/images/p4493_s4958.png",
-          "sha256": "e78ab789f926fa920bb269cbb653656f1f6fe87f0309ce0fa256865909702dde"
-        }
-      ]
-    },
-    {
-      "id": "collection-D3",
-      "conditionId": "D3",
-      "criterion": "coverage",
-      "generator": "FLUX.2 klein 9B",
-      "modifier": "detail_quality",
-      "experiment": "laion_face_keep1k_v1",
-      "collectionDesign": "matched-source-v1",
-      "reference": [
-        {
-          "id": "4244",
-          "source": "data/laion_face/images/3741529009229.png",
-          "sha256": "7b2f4422be8c8a55737865c9fe50a00b728ef9e89cd37eff7af997aa353b96c1"
-        },
-        {
-          "id": "3178",
-          "source": "data/laion_face/images/68301003330.png",
-          "sha256": "09d703fc42daf446717c72fec777afc97b4a3451a084ed2a77e285efff32a613"
-        },
-        {
-          "id": "2518",
-          "source": "data/laion_face/images/3828335017805.png",
-          "sha256": "71dce2172f54b27f19bea950469b0c471d39ec84c4a112def3d4d7fd62741fc1"
-        },
-        {
-          "id": "4372",
-          "source": "data/laion_face/images/3582031003171.png",
-          "sha256": "7ab9cb9ef1d2e0cbbf8cc3b2795f49e23149a627cfb6c0a83f902514b66322b0"
-        }
-      ],
-      "baseline": [
-        {
-          "id": "4244",
-          "source": "data/generated/laion_face_keep1k_v1/512/FLUX.2_klein_9B/images/p4872_s5244.png",
-          "sha256": "b5755ff7e821288df7c5758e07272e369ce04f6018b39c5a83b52094b092ad83"
-        },
-        {
-          "id": "3178",
-          "source": "data/generated/laion_face_keep1k_v1/512/FLUX.2_klein_9B/images/p3724_s4178.png",
-          "sha256": "828c88ec58221badf4b6232872650aa7160280287988bd1a583eea452753e87e"
-        },
-        {
-          "id": "2518",
-          "source": "data/generated/laion_face_keep1k_v1/512/FLUX.2_klein_9B/images/p3108_s3518.png",
-          "sha256": "34c1f7fcf181cd74b768b358783989b04b39161aad63d1eecc11398c72244e57"
-        },
-        {
-          "id": "4372",
-          "source": "data/generated/laion_face_keep1k_v1/512/FLUX.2_klein_9B/images/p5047_s5372.png",
-          "sha256": "8365c33a3890026192e5ee86894f248e7b648f0df01f9ead208141443b8a17f1"
-        }
-      ],
-      "modified": [
-        {
-          "id": "4244",
-          "source": "data/generated/laion_face_keep1k_v1/512/FLUX.2_klein_9B/images/p4873_s5244.png",
-          "sha256": "3d91979e5af32ef26838ff7b4cc631934521aaffdd05e5b89eb7cc2aa72fb7fb"
-        },
-        {
-          "id": "3178",
-          "source": "data/generated/laion_face_keep1k_v1/512/FLUX.2_klein_9B/images/p3725_s4178.png",
-          "sha256": "8f938c8a4afe1e63917721ed51213b103f0c4af2c87fdb6e4753bdc831a47856"
-        },
-        {
-          "id": "2518",
-          "source": "data/generated/laion_face_keep1k_v1/512/FLUX.2_klein_9B/images/p3109_s3518.png",
-          "sha256": "d0a256761e5600c237090aefa67d65ee6dd29c9ede0a23cfabbbd55298b76f4e"
-        },
-        {
-          "id": "4372",
-          "source": "data/generated/laion_face_keep1k_v1/512/FLUX.2_klein_9B/images/p5048_s5372.png",
-          "sha256": "185c77913f251a13c2bb51ee77a01352a99b32c845d56dc4b815a06402a42699"
-        }
-      ]
+      "selectionNote": "Illustrative single photographs manually checked for square shape and absence of collage or visible watermark. Same 512px PNG preparation for both options."
     }
   ],
   "hero": {
