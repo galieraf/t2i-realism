@@ -28,6 +28,31 @@ do not overwrite a live pilot release. Keep the pilot database and release intac
 when beginning the main collection, and give the main study its own phase/version.
 If upgrading an active instance, retain every asset referenced by old attempts.
 
+## Local review of every selected image
+
+The survey assigns only ten tasks per attempt. To inspect the entire frozen pool
+as a researcher, run a separate loopback-only gallery:
+
+```bash
+.venv/bin/python human_study/online/review.py --port 8081
+```
+
+Open `http://127.0.0.1:8081`: 120 baseline/modified pairs and 60 real/generated
+pairs, grouped by generator and condition, with scene/seed and original captions.
+Click an image to view its prepared 512×512 PNG. Labels reveal the research
+conditions and real photos; this gallery is separate from the participant API
+and must remain a researcher preview.
+
+When running on the cluster, forward ports 8080 and 8081 in VS Code's Ports panel,
+or run this on your own computer while both preview processes run on the cluster:
+
+```bash
+ssh -N -L 8080:127.0.0.1:8080 -L 8081:127.0.0.1:8081 galieraf@login4.rci.cvut.cz
+```
+
+Then open both localhost URLs on your own computer. Preview answers use the
+separate database chosen with `--database`; they are not actual recruitment data.
+
 ## Frozen selection and screening
 
 Random seed: **20261103**, Python `random.Random`, sorted metadata IDs then
