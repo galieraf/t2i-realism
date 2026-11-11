@@ -1,10 +1,10 @@
 #!/bin/bash
 #SBATCH --job-name=sd35_prompt_v2
-#SBATCH --partition=amdgpulong
+#SBATCH --partition=amdgpu
 #SBATCH --gres=gpu:a100:1
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=48G
-#SBATCH --time=12:00:00
+#SBATCH --time=08:00:00
 #SBATCH --output=logs/sd35_prompt_v2_%j.out
 #SBATCH --error=logs/sd35_prompt_v2_%j.err
 
