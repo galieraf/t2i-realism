@@ -26,6 +26,11 @@ KEY = [*GROUP, "base_prompt_id", "sample_id", "prompt_id", "seed"]
 DEFAULT_LAION = ROOT / "outputs/laion_face_keep1k_v1/512/clip_distances"
 DEFAULT_BLIP = ROOT / "outputs/laion_face_keep1k_blip_base_v1/512/clip_distances"
 DEFAULT_OUTPUT = ROOT / "reports/clip_laion_vs_blip"
+MODEL_TITLES = {
+    "black-forest-labs/FLUX.2-klein-9B": "FLUX.2 klein 9B",
+    "CompVis/stable-diffusion-v1-4": "Stable Diffusion 1.4",
+    "stabilityai/stable-diffusion-3.5-medium": "Stable Diffusion 3.5 Medium",
+}
 
 
 def load_saved_branch(root, source):
@@ -118,7 +123,10 @@ def write_plots(paired, output, dpi):
     import matplotlib.pyplot as plt
     from matplotlib.backends.backend_pdf import PdfPages
 
-    upper = min(2, max(1, np.ceil(paired[[X, Y]].to_numpy().max() * 1.03 * 10) / 10))
+    values = paired[[X, Y]].to_numpy()
+    low, high = float(values.min()), float(values.max())
+    margin = (high - low) * .05 if high > low else .05
+    limits = (max(0, low - margin), min(2, high + margin))
     summaries, index = [], []
     with plt.rc_context({"font.size": 10}), PdfPages(output / "all_scatter_plots.pdf") as book:
         for (generator, model, category), group in paired.groupby(GROUP, sort=True):
@@ -138,29 +146,29 @@ def write_plots(paired, output, dpi):
                     blocked |= group[column].isin(["blocked", "legacy_black"]).to_numpy()
             summaries.append(dict(zip(GROUP, (generator, model, category))) | stats |
                              {"n_blocked_or_suspected": int(blocked.sum())})
-            fig, ax = plt.subplots(figsize=(7.5, 7.1), layout="constrained")
-            ax.scatter(x[~blocked], y[~blocked], s=13, alpha=0.5, linewidths=0, label="Matched real photographs")
+            fig, ax = plt.subplots(figsize=(6.5, 6.5), layout="constrained")
+            ax.scatter(x[~blocked], y[~blocked], s=10, alpha=.65, color="#2874A6",
+                       edgecolors="none", rasterized=True)
             if blocked.any():
                 ax.scatter(x[blocked], y[blocked], s=24, marker="x", color="tab:orange",
                            label="Blocked / legacy black in either branch")
-            ax.plot([0, upper], [0, upper], color="0.4", ls="--", lw=1.1, label="y = x: equal distance")
-
-            def number(key):
-                return "undefined" if stats[key] is None else f"{stats[key]:.3f}"
-
-            annotation = (f"n = {len(group)}\nPearson r = {number('pearson_r')}\n"
-                          f"Spearman ρ = {number('spearman_rho')}\nR² = {number('r_squared')}\n"
-                          f"BLIP closer: {stats['blip_closer_fraction']:.1%}\n"
-                          f"Mean Δ (BLIP − LAION): {delta.mean():+.3f}")
-            ax.text(0.03, 0.97, annotation, transform=ax.transAxes, va="top", fontsize=9,
-                    bbox={"facecolor": "white", "alpha": 0.85, "edgecolor": "0.85"})
-            ax.set(xlabel="Cosine distance: real photo ↔ generated photo\n(original LAION caption)",
-                   ylabel="Cosine distance: real photo ↔ generated photo\n(BLIP caption of the same real photo)",
-                   title=f"{generator} / {category}\nCLIP ViT-B/32 · LAION vs BLIP generation",
-                   xlim=(0, upper), ylim=(0, upper))
+            ax.plot(limits, limits, color="#333333", linestyle="--", linewidth=1.2,
+                    label="Equal distance (y = x)")
+            annotation = (f"Mean Δ (BLIP − LAION): {stats['mean_blip_minus_laion']:+.3f}\n"
+                          f"Median Δ: {stats['median_blip_minus_laion']:+.3f}\n"
+                          f"BLIP closer: {stats['blip_closer_fraction']:.1%}")
+            ax.text(.98, .97, annotation, transform=ax.transAxes, ha="right", va="top", fontsize=9,
+                    bbox={"facecolor": "white", "edgecolor": "none", "alpha": .85})
+            model_title = MODEL_TITLES.get(model, str(model).rsplit("/", 1)[-1])
+            category_title = "No modifier" if category == "none" else str(category).replace("_", " ").capitalize()
+            ax.set(xlabel="CLIP distance to real photo — LAION generation",
+                   ylabel="CLIP distance to real photo — BLIP generation",
+                   title=f"{model_title} — {category_title}",
+                   xlim=limits, ylim=limits)
             ax.set_aspect("equal", adjustable="box")
-            ax.grid(alpha=0.15)
-            ax.legend(loc="lower right", fontsize=8)
+            ax.grid(alpha=.2)
+            ax.set_axisbelow(True)
+            ax.legend(loc="upper left", fontsize=9)
             folder = output / safe_name(generator) / safe_name(model)
             folder.mkdir(parents=True, exist_ok=True)
             stem = f"{safe_name(category)}_scatter"
@@ -225,9 +233,13 @@ def build_comparison(laion_dir, blip_dir, output_dir, dpi=300, dry_run=False):
             "Y: distance from the same real photo to the generation from its BLIP caption.\n\n"
             "Below y=x: BLIP generation is closer. Above y=x: LAION generation is closer.\n"
             "The dashed line is y=x (equal distance); no regression line is drawn.\n"
-            "Pearson r, Spearman rho, and R² describe association between distances.\n"
+            "Plot style matches the paired scatter plots in outputs/image_scores.\n"
+            "Only Mean delta, Median delta, and BLIP closer appear in the plot annotation.\n"
+            "Sample counts, Pearson r, Spearman rho, and R² remain available in summary.csv.\n"
             "BLIP closer is the fraction of pairs with Y<X (ties use absolute tolerance 1e-7).\n"
             "Mean delta is BLIP minus LAION distance: negative means closer with BLIP.\n"
+            "Median delta is the median of the paired BLIP minus LAION differences, "
+            "which is less sensitive to extreme differences.\n"
             "All samples, including marked blocked/legacy-black images, enter the statistics.\n"
             "Closeness in CLIP image space does not directly measure photorealism.\n\n"
             "See all_scatter_plots.pdf, plot_index.csv, paired_distances.csv, and summary.csv.\n"

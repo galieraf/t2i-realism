@@ -235,8 +235,18 @@ Use `--laion-dir`, `--blip-dir`, and `--output-dir` for other saved result paths
 All plots use the same limits on both axes. Below the diagonal `y=x`, the BLIP
 generation is closer to the real photo; above it, the LAION generation is closer.
 Only the equal-distance diagonal is drawn; the regression line is omitted.
-The summary includes Pearson r,
-Spearman rho, R², mean/median `BLIP − LAION` distance, and the proportions of
+The presentation matches the paired scatter plots in `outputs/image_scores`:
+blue points with moderate transparency, square axes, a readable model/category title,
+an upper-left diagonal legend, and upper-right statistics. Plot annotations show
+only `Mean Δ`, `Median Δ`, and `BLIP closer`. Both delta statistics are computed
+from the paired differences `BLIP distance − LAION distance`; a negative median
+means the BLIP generation is closer in a typical pair, while a positive median
+means it is farther away. The median is less sensitive to extreme differences
+than the mean. The mean label explicitly states `BLIP − LAION` to make the sign
+convention visible. Sample counts and correlations are omitted
+from the figures.
+The summary retains counts, Pearson r, Spearman rho, R², mean/median
+`BLIP − LAION` distance, and the proportions of
 BLIP-closer, LAION-closer and tied pairs (absolute tie tolerance 1e-7).
 All samples remain included; any blocked/legacy-black image in either branch is
 marked separately. Correlation describes association between the two distances;
