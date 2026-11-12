@@ -12,7 +12,10 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 BUILD = HERE / 'build'
 SEED = 20261103
-VERSION = 'pilot-2026-11-v1'
+VERSION = 'pilot-2026-11-v2'
+SCENE_MIN = 0
+SCENE_MAX = 199
+ATTENTION_SCENE = '0'
 CELLS = [('FLUX.2_klein_9B', 'detail_quality'), ('FLUX.2_klein_9B', 'photographic_imperfections'),
          ('SD3.5', 'human_anatomy'), ('SD3.5', 'photographic_style'),
          ('SD1.4', 'lighting'), ('SD1.4', 'filename_cue')]
@@ -52,12 +55,12 @@ def main():
         sources[name] = {'source': str(path.relative_to(ROOT)) if path.is_relative_to(ROOT) else str(path), 'source_sha256': source_hash, 'sha256': sha, 'bytes':len(content), 'width':512, 'height':512}
         return {'src':'assets/' + name,'width':512,'height':512}
     pool = []
-    used = {'516'}  # instruction/demo scene is never in the preference pool
+    used = {ATTENTION_SCENE}  # keep the instruction/demo scene out of outcome trials
     for ci,(gen,mod) in enumerate(CELLS):
         directory = ROOT / 'data/generated' / (gen + '_prompt_v2')
         data = rows(directory / 'metadata.csv')
         index = {(r['base_prompt_id'],r['seed'],r['modifier_name']):r for r in data}
-        scenes = sorted({r['base_prompt_id'] for r in data}, key=int)
+        scenes = sorted({r['base_prompt_id'] for r in data if SCENE_MIN <= int(r['base_prompt_id']) <= SCENE_MAX}, key=int)
         rng.shuffle(scenes)
         chosen = 0
         for scene in scenes:
@@ -80,34 +83,40 @@ def main():
     captions = {str(r['base_prompt_id']):r for r in map(json.loads,(exp/'captioning/captions.jsonl').read_text().splitlines())}
     selection=json.loads((exp/'selection.json').read_text())
     photo_root=Path(selection['source_dataset'])
-    used=set()
-    pending=[]
-    for ci,(gen,mod) in enumerate((g,m) for g in ['FLUX.2_klein_9B','SD3.5','SD1.4'] for m in ['none','photographic_imperfections']):
+    # This independent frozen pool must not change when preference sampling consumes
+    # a different number of random draws. Revalidate every original BLIP link.
+    fixed=json.loads((HERE/'identification_pool.json').read_text())
+    generation_indices={}
+    for gen in ['FLUX.2_klein_9B','SD3.5','SD1.4']:
         directory=ROOT/'data/generated/laion_face_keep1k_blip_base_v1/512'/gen
-        data=rows(directory/'metadata.csv')
-        candidates=sorted([r for r in data if r['modifier_name']==mod],key=lambda r:(int(r['base_prompt_id']),int(r['seed'])))
-        rng.shuffle(candidates)
-        count=0
-        for r in candidates:
-            scene=r['base_prompt_id']; photo=photos[scene]; cap=captions[scene]
-            if scene in used: continue
-            if review.get(photo['sample_id'],{}).get('decision')=='exclude':
-                exclusions.append({'sample_id':photo['sample_id'], **review[photo['sample_id']]}); continue
-            assert photo['caption_source']=='blip' and photo['caption']==r['base_prompt']==cap['blip_caption']
-            assert photo['sha256']==cap['image_sha256'] and photo['sample_id']==cap['sample_id']
-            path=photo_root/photo['image_path']
-            try:
-                a,b=asset(path,photo['sha256']),asset(directory/r['image_path'])
-            except (OSError,ValueError) as e:
-                exclusions.append({'sample_id':photo['sample_id'],'reason':str(e)}); continue
-            record={'id':f'r{ci:02d}-{count:02d}','kind':'real_photo','cell':f'r{ci}','generator':gen,'modifier':mod,'scene':'laion_blip:'+scene,'scene_id':scene,'seed':r['seed'],'experiment':'laion_face_keep1k_blip_base_v1','sample_id':photo['sample_id'],'prompt':photo['caption'],'real':a,'generated':b,'caption_source':'blip'}
-            pool.append(record); pending.append(record); used.add(scene); count+=1
-            if count==10:break
-        assert count==10
-    old=json.loads((ROOT/'human_study/prototype/example_sources.json').read_text())
-    attention=next(t for t in old['trials'] if t['criterion']=='attention')
-    check={'id':'attention','kind':'attention','scene':'prompt_v2:516','expected':'B', 'A':asset(ROOT/attention['baseline'][0]['source'],attention['baseline'][0]['sha256']), 'B':asset(ROOT/attention['modified'][0]['source'],attention['modified'][0]['sha256'])}
+        generation_indices[gen]={(r['base_prompt_id'],r['seed'],r['modifier_name']):r for r in rows(directory/'metadata.csv')}
+    pending=[]
+    exclusions.extend(fixed['exclusions'])
+    for pair in fixed['pool']:
+        photo=photos[pair['scene_id']];cap=captions[pair['scene_id']]
+        r=generation_indices[pair['generator']][pair['scene_id'],pair['seed'],pair['modifier']]
+        assert photo['caption_source']==pair['caption_source']=='blip'
+        assert photo['caption']==r['base_prompt']==cap['blip_caption']==pair['prompt']
+        assert photo['sha256']==cap['image_sha256']
+        assert photo['sample_id']==cap['sample_id']==pair['sample_id']
+        directory=ROOT/'data/generated/laion_face_keep1k_blip_base_v1/512'/pair['generator']
+        for role,path,expected in [('real',photo_root/photo['image_path'],photo['sha256']),
+                                   ('generated',directory/r['image_path'],None)]:
+            source=fixed['sources'][pair[role]['src'].split('/')[-1]]
+            assert str(path)==str(ROOT/source['source'])
+            prepared=asset(path,expected or source['source_sha256'])
+            assert prepared==pair[role] and sources[prepared['src'].split('/')[-1]]==source
+        pending.append(pair);pool.append(pair)
+    assert len(pending)==60 and len({p['scene'] for p in pending})==60
+    directory=ROOT/'data/generated/FLUX.2_klein_9B_prompt_v2'
+    check_rows=[r for r in rows(directory/'metadata.csv') if r['base_prompt_id']==ATTENTION_SCENE and r['seed']=='1000']
+    baseline=next(r for r in check_rows if r['modifier_name']=='none')
+    modified=next(r for r in check_rows if r['modifier_name']=='detail_quality')
+    check={'id':'attention','kind':'attention','scene':'prompt_v2:'+ATTENTION_SCENE,'scene_id':ATTENTION_SCENE,'seed':'1000','expected':'B',
+           'A':asset(directory/baseline['image_path']), 'B':asset(directory/modified['image_path'])}
     manifest={'study_version':VERSION,'sample_version':VERSION,'phase':'pilot','random_seed':SEED,'preparation':'exif-orient, center-square crop, RGB, LANCZOS 512, fresh buffer PNG compress_level=6; identical for both classes','pool':pool,'attention':check,'sources':sources,'exclusions':exclusions,'review_complete':all(review.get(r['sample_id'],{}).get('decision')=='keep' and review[r['sample_id']].get('reviewed_generated_sha256')==r['generated']['src'].split('/')[-1][:-4] for r in pending), 'pillow_version':PIL.__version__}
+    manifest['preference_selection']={'base_prompt_id_min':SCENE_MIN,'base_prompt_id_max':SCENE_MAX,'bounds':'inclusive','reserved_attention_scene':ATTENTION_SCENE,'sampling':'score-independent shuffled unique scenes, one random matched seed per scene'}
+    manifest['identification_selection']={'source_sample_version':fixed['source_sample_version'],'frozen_pool':'identification_pool.json','sha256':digest(HERE/'identification_pool.json')}
     provenance_paths = [ROOT/'data/generated'/(g+'_prompt_v2')/'metadata.csv' for g in dict(CELLS)] + [exp/'metadata.csv',exp/'selection.json',exp/'captioning/captions.jsonl'] + [ROOT/'data/generated/laion_face_keep1k_blip_base_v1/512'/g/'metadata.csv' for g in ['FLUX.2_klein_9B','SD3.5','SD1.4']]
     manifest['metadata_sources'] = [{'source':str(p.relative_to(ROOT)), 'sha256':digest(p)} for p in provenance_paths]
     frozen = HERE/'sample_manifest.json'

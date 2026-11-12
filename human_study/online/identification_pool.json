@@ -1,0 +1,2452 @@
+{
+  "source_sample_version": "pilot-2026-11-v1",
+  "random_seed": 20261103,
+  "pool": [
+    {
+      "id": "r00-00",
+      "kind": "real_photo",
+      "cell": "r0",
+      "generator": "FLUX.2_klein_9B",
+      "modifier": "none",
+      "scene": "laion_blip:361",
+      "scene_id": "361",
+      "seed": "1361",
+      "experiment": "laion_face_keep1k_blip_base_v1",
+      "sample_id": "3882602010984",
+      "prompt": "a woman wearing a colorful apron and hat",
+      "real": {
+        "src": "assets/b32b9a398e216e0b03afdab4693fb44e97fc9b09ca47400c5d05f5939423a982.png",
+        "width": 512,
+        "height": 512
+      },
+      "generated": {
+        "src": "assets/7eacb8aaa18e5a3849c3fcbf547a50400c4467c7a396fb82b3243565c5f8c6fb.png",
+        "width": 512,
+        "height": 512
+      },
+      "caption_source": "blip"
+    },
+    {
+      "id": "r00-01",
+      "kind": "real_photo",
+      "cell": "r0",
+      "generator": "FLUX.2_klein_9B",
+      "modifier": "none",
+      "scene": "laion_blip:1290",
+      "scene_id": "1290",
+      "seed": "2290",
+      "experiment": "laion_face_keep1k_blip_base_v1",
+      "sample_id": "3275954023984",
+      "prompt": "a man and woman walking on the beach",
+      "real": {
+        "src": "assets/87e52f019b6d3d4afb8a59047d871b03aa2c7b022839a308a0bbbacd01faea49.png",
+        "width": 512,
+        "height": 512
+      },
+      "generated": {
+        "src": "assets/4447d1de2b85919e8a363595ad7f301fe76dce57133062fc5384ed82a348c85c.png",
+        "width": 512,
+        "height": 512
+      },
+      "caption_source": "blip"
+    },
+    {
+      "id": "r00-02",
+      "kind": "real_photo",
+      "cell": "r0",
+      "generator": "FLUX.2_klein_9B",
+      "modifier": "none",
+      "scene": "laion_blip:2069",
+      "scene_id": "2069",
+      "seed": "3069",
+      "experiment": "laion_face_keep1k_blip_base_v1",
+      "sample_id": "3179191001133",
+      "prompt": "a little boy standing next to a white dog",
+      "real": {
+        "src": "assets/2858cf7fd20f8aab40057e86b0270d24831fca6ce060d95919a6db2a138d6e52.png",
+        "width": 512,
+        "height": 512
+      },
+      "generated": {
+        "src": "assets/60a5d06c2305015c494299202402b957949efabe9a48fe0d962b0078ba511879.png",
+        "width": 512,
+        "height": 512
+      },
+      "caption_source": "blip"
+    },
+    {
+      "id": "r00-03",
+      "kind": "real_photo",
+      "cell": "r0",
+      "generator": "FLUX.2_klein_9B",
+      "modifier": "none",
+      "scene": "laion_blip:1083",
+      "scene_id": "1083",
+      "seed": "2083",
+      "experiment": "laion_face_keep1k_blip_base_v1",
+      "sample_id": "3182569010210",
+      "prompt": "a group of people holding flags and wearing helmets",
+      "real": {
+        "src": "assets/e1048451816ca4069c4d166a79a3d04135cecdde9c5a6d7b68451f2ff7551501.png",
+        "width": 512,
+        "height": 512
+      },
+      "generated": {
+        "src": "assets/a04d3ec1ab7100415dd2ae0eaaee3eb9682460486889af9c968b27fc2b2ec0d1.png",
+        "width": 512,
+        "height": 512
+      },
+      "caption_source": "blip"
+    },
+    {
+      "id": "r00-04",
+      "kind": "real_photo",
+      "cell": "r0",
+      "generator": "FLUX.2_klein_9B",
+      "modifier": "none",
+      "scene": "laion_blip:528",
+      "scene_id": "528",
+      "seed": "1528",
+      "experiment": "laion_face_keep1k_blip_base_v1",
+      "sample_id": "3582946025308",
+      "prompt": "a woman leaning against a brick wall",
+      "real": {
+        "src": "assets/e37b90328f61159d446fd07c65d824de144a0980bb524698c325320e73b13be9.png",
+        "width": 512,
+        "height": 512
+      },
+      "generated": {
+        "src": "assets/23696b43aecf9e44db63b4128007b47289d13531236710b5dd5a865cbefe14df.png",
+        "width": 512,
+        "height": 512
+      },
+      "caption_source": "blip"
+    },
+    {
+      "id": "r00-05",
+      "kind": "real_photo",
+      "cell": "r0",
+      "generator": "FLUX.2_klein_9B",
+      "modifier": "none",
+      "scene": "laion_blip:309",
+      "scene_id": "309",
+      "seed": "1309",
+      "experiment": "laion_face_keep1k_blip_base_v1",
+      "sample_id": "1943113011167",
+      "prompt": "a model wearing a navy top and jeans",
+      "real": {
+        "src": "assets/d2dbda8fe3ff07eb14f1a53df9782ed39e1dba3c6c64c88b696522f748a19f90.png",
+        "width": 512,
+        "height": 512
+      },
+      "generated": {
+        "src": "assets/ab461d355543dbd5610f44cfaa0c8ef6057d1979ada72789a53b80d972391628.png",
+        "width": 512,
+        "height": 512
+      },
+      "caption_source": "blip"
+    },
+    {
+      "id": "r00-06",
+      "kind": "real_photo",
+      "cell": "r0",
+      "generator": "FLUX.2_klein_9B",
+      "modifier": "none",
+      "scene": "laion_blip:828",
+      "scene_id": "828",
+      "seed": "1828",
+      "experiment": "laion_face_keep1k_blip_base_v1",
+      "sample_id": "467340000643",
+      "prompt": "two men standing on a podium in front of a red and white sign",
+      "real": {
+        "src": "assets/3a1c969a8b78089209dd4bfca374c30588d0d6c18b2ed5fca168e5a5e088b539.png",
+        "width": 512,
+        "height": 512
+      },
+      "generated": {
+        "src": "assets/7e4673c768d5078a68d4979c75ec764ce37004fb7b4113f73b1b22f09fe31331.png",
+        "width": 512,
+        "height": 512
+      },
+      "caption_source": "blip"
+    },
+    {
+      "id": "r00-07",
+      "kind": "real_photo",
+      "cell": "r0",
+      "generator": "FLUX.2_klein_9B",
+      "modifier": "none",
+      "scene": "laion_blip:3733",
+      "scene_id": "3733",
+      "seed": "4733",
+      "experiment": "laion_face_keep1k_blip_base_v1",
+      "sample_id": "3908891003393",
+      "prompt": "the deer is laying down on the ground",
+      "real": {
+        "src": "assets/6968a14fe41bd30dcaf21d9ab2aa12830f9f507b4410c0b273b9869c6f9d873f.png",
+        "width": 512,
+        "height": 512
+      },
+      "generated": {
+        "src": "assets/f168b91311871a5b519b7d389669bcd620be39ff6c210f493910f33ea0b63fc4.png",
+        "width": 512,
+        "height": 512
+      },
+      "caption_source": "blip"
+    },
+    {
+      "id": "r00-08",
+      "kind": "real_photo",
+      "cell": "r0",
+      "generator": "FLUX.2_klein_9B",
+      "modifier": "none",
+      "scene": "laion_blip:3080",
+      "scene_id": "3080",
+      "seed": "4080",
+      "experiment": "laion_face_keep1k_blip_base_v1",
+      "sample_id": "23944011129",
+      "prompt": "a beautiful young woman lying on the bed with balloons in her hand, looking at the camera and smiling stock",
+      "real": {
+        "src": "assets/c16e00e87c84361716eda20b36c116caa3adbd980a5ac6a81cd7c733a4c70d38.png",
+        "width": 512,
+        "height": 512
+      },
+      "generated": {
+        "src": "assets/5315df9499b6b6032baa6dd46275e20558a1bc33be8c598040ccca93ddd211a7.png",
+        "width": 512,
+        "height": 512
+      },
+      "caption_source": "blip"
+    },
+    {
+      "id": "r00-09",
+      "kind": "real_photo",
+      "cell": "r0",
+      "generator": "FLUX.2_klein_9B",
+      "modifier": "none",
+      "scene": "laion_blip:725",
+      "scene_id": "725",
+      "seed": "1725",
+      "experiment": "laion_face_keep1k_blip_base_v1",
+      "sample_id": "3443068024021",
+      "prompt": "a woman in a red flap costume",
+      "real": {
+        "src": "assets/cd86c30e348f84f50ddd1a2fce9ef42a2d235390b8fccd0d772ebf33e6af33e5.png",
+        "width": 512,
+        "height": 512
+      },
+      "generated": {
+        "src": "assets/f82fd037f16ce00847f64aa6dc999a5f43cc3a9525825a1fa3d8b403502be270.png",
+        "width": 512,
+        "height": 512
+      },
+      "caption_source": "blip"
+    },
+    {
+      "id": "r01-00",
+      "kind": "real_photo",
+      "cell": "r1",
+      "generator": "FLUX.2_klein_9B",
+      "modifier": "photographic_imperfections",
+      "scene": "laion_blip:1942",
+      "scene_id": "1942",
+      "seed": "2942",
+      "experiment": "laion_face_keep1k_blip_base_v1",
+      "sample_id": "4002639000821",
+      "prompt": "a boy in a suit and tie standing next to a woman",
+      "real": {
+        "src": "assets/602fb3ebbeedfce6c3410a1dd6a0bcc7635aa7b769f1519d2c40120097c2f7eb.png",
+        "width": 512,
+        "height": 512
+      },
+      "generated": {
+        "src": "assets/6ca9c772f58ce58c532817e57823ec7fde2a454826e5956280cd56fa66d9d2ac.png",
+        "width": 512,
+        "height": 512
+      },
+      "caption_source": "blip"
+    },
+    {
+      "id": "r01-01",
+      "kind": "real_photo",
+      "cell": "r1",
+      "generator": "FLUX.2_klein_9B",
+      "modifier": "photographic_imperfections",
+      "scene": "laion_blip:469",
+      "scene_id": "469",
+      "seed": "1469",
+      "experiment": "laion_face_keep1k_blip_base_v1",
+      "sample_id": "1834116012263",
+      "prompt": "a man and a woman posing for the camera",
+      "real": {
+        "src": "assets/5a7015cb95d63e339dfa98dca21a7b72d608b3a982e07a04a4c2517bcac871eb.png",
+        "width": 512,
+        "height": 512
+      },
+      "generated": {
+        "src": "assets/7bbffdc30bed5a9ad28ff7225db2e88a2b691f7e9381ba451c3d2367d7eb1ec5.png",
+        "width": 512,
+        "height": 512
+      },
+      "caption_source": "blip"
+    },
+    {
+      "id": "r01-02",
+      "kind": "real_photo",
+      "cell": "r1",
+      "generator": "FLUX.2_klein_9B",
+      "modifier": "photographic_imperfections",
+      "scene": "laion_blip:3542",
+      "scene_id": "3542",
+      "seed": "4542",
+      "experiment": "laion_face_keep1k_blip_base_v1",
+      "sample_id": "1619083014189",
+      "prompt": "a woman wearing a black sweater and jeans",
+      "real": {
+        "src": "assets/7bdaf5f46cd9ccc94adb77d41398654f75ad01f9fa0e32d341b95484e3e016e0.png",
+        "width": 512,
+        "height": 512
+      },
+      "generated": {
+        "src": "assets/a42a74522c74e5aca01d33f53148bb757882d603c8a16f4f7d7312d1f823d635.png",
+        "width": 512,
+        "height": 512
+      },
+      "caption_source": "blip"
+    },
+    {
+      "id": "r01-03",
+      "kind": "real_photo",
+      "cell": "r1",
+      "generator": "FLUX.2_klein_9B",
+      "modifier": "photographic_imperfections",
+      "scene": "laion_blip:3505",
+      "scene_id": "3505",
+      "seed": "4505",
+      "experiment": "laion_face_keep1k_blip_base_v1",
+      "sample_id": "4226580013713",
+      "prompt": "the queen and prince are walking down the aisle",
+      "real": {
+        "src": "assets/b8c0bdfa5d391aff2413b50add3248e4e0b6576d9a78f8265be9c282caea9986.png",
+        "width": 512,
+        "height": 512
+      },
+      "generated": {
+        "src": "assets/28b3e4060c3b7ed9ecf7705c7803f48be098fa075dc74c1362da23981ed8ddae.png",
+        "width": 512,
+        "height": 512
+      },
+      "caption_source": "blip"
+    },
+    {
+      "id": "r01-04",
+      "kind": "real_photo",
+      "cell": "r1",
+      "generator": "FLUX.2_klein_9B",
+      "modifier": "photographic_imperfections",
+      "scene": "laion_blip:2800",
+      "scene_id": "2800",
+      "seed": "3800",
+      "experiment": "laion_face_keep1k_blip_base_v1",
+      "sample_id": "3166841027760",
+      "prompt": "a man and woman sitting on a couch in a living room",
+      "real": {
+        "src": "assets/45cd32c5320425ea40376977c19e0090bd95767dfeab4cdaebd065bdeeae6d69.png",
+        "width": 512,
+        "height": 512
+      },
+      "generated": {
+        "src": "assets/22992f3bda3068b569f3f7972800207f7f1a2790691ff0dbf66c6642b21e6562.png",
+        "width": 512,
+        "height": 512
+      },
+      "caption_source": "blip"
+    },
+    {
+      "id": "r01-05",
+      "kind": "real_photo",
+      "cell": "r1",
+      "generator": "FLUX.2_klein_9B",
+      "modifier": "photographic_imperfections",
+      "scene": "laion_blip:6274",
+      "scene_id": "6274",
+      "seed": "7274",
+      "experiment": "laion_face_keep1k_blip_base_v1",
+      "sample_id": "3937476005774",
+      "prompt": "a woman in a red dress standing on stairs",
+      "real": {
+        "src": "assets/5b0283fc913326e99c384178e38123ca16cbf27d6273e9727516f273590cde86.png",
+        "width": 512,
+        "height": 512
+      },
+      "generated": {
+        "src": "assets/406bc65802fafd44908af43912aa3dc30900777773c7aab15843d91c7d87f8a2.png",
+        "width": 512,
+        "height": 512
+      },
+      "caption_source": "blip"
+    },
+    {
+      "id": "r01-06",
+      "kind": "real_photo",
+      "cell": "r1",
+      "generator": "FLUX.2_klein_9B",
+      "modifier": "photographic_imperfections",
+      "scene": "laion_blip:4432",
+      "scene_id": "4432",
+      "seed": "5432",
+      "experiment": "laion_face_keep1k_blip_base_v1",
+      "sample_id": "570442005212",
+      "prompt": "a man in a military uniform playing a trombone",
+      "real": {
+        "src": "assets/81d5503b61dd56b839874c88c608e64857f9b1082627d2ddbdba1f9c422a5632.png",
+        "width": 512,
+        "height": 512
+      },
+      "generated": {
+        "src": "assets/e3fbddd45b32686f326d7840026d02d00cf39bc4cbaa4224a9be88149a80612a.png",
+        "width": 512,
+        "height": 512
+      },
+      "caption_source": "blip"
+    },
+    {
+      "id": "r01-07",
+      "kind": "real_photo",
+      "cell": "r1",
+      "generator": "FLUX.2_klein_9B",
+      "modifier": "photographic_imperfections",
+      "scene": "laion_blip:120",
+      "scene_id": "120",
+      "seed": "1120",
+      "experiment": "laion_face_keep1k_blip_base_v1",
+      "sample_id": "4079421004687",
+      "prompt": "a model in a yellow gown with a floral arrangement in the background",
+      "real": {
+        "src": "assets/2968d801fdf7852f7c14584c995cc63675bc464d58322799e4dc9b2adca3002d.png",
+        "width": 512,
+        "height": 512
+      },
+      "generated": {
+        "src": "assets/6dc270e4b14af66a48ccc9249c3ed5c79b4263fd1dcc2ca236d09eb4773c210d.png",
+        "width": 512,
+        "height": 512
+      },
+      "caption_source": "blip"
+    },
+    {
+      "id": "r01-08",
+      "kind": "real_photo",
+      "cell": "r1",
+      "generator": "FLUX.2_klein_9B",
+      "modifier": "photographic_imperfections",
+      "scene": "laion_blip:4645",
+      "scene_id": "4645",
+      "seed": "5645",
+      "experiment": "laion_face_keep1k_blip_base_v1",
+      "sample_id": "1954753013002",
+      "prompt": "a woman in a yellow dress and white tights",
+      "real": {
+        "src": "assets/bed11f748735ae164aa26786513af4db33e8fe6fe1e0603c2ee1e6b507bd92af.png",
+        "width": 512,
+        "height": 512
+      },
+      "generated": {
+        "src": "assets/181f62aac1816c942f3784b343aa191806db303ceef44722e46c281a7856703d.png",
+        "width": 512,
+        "height": 512
+      },
+      "caption_source": "blip"
+    },
+    {
+      "id": "r01-09",
+      "kind": "real_photo",
+      "cell": "r1",
+      "generator": "FLUX.2_klein_9B",
+      "modifier": "photographic_imperfections",
+      "scene": "laion_blip:2667",
+      "scene_id": "2667",
+      "seed": "3667",
+      "experiment": "laion_face_keep1k_blip_base_v1",
+      "sample_id": "3631072021635",
+      "prompt": "the sharks celebrate after their win over the canucks",
+      "real": {
+        "src": "assets/89926fe661f0ffaad74776ef8b73fccd11aee4b005cbd297163fe6650e76307a.png",
+        "width": 512,
+        "height": 512
+      },
+      "generated": {
+        "src": "assets/acc196e6a6a21d9993562e93b79a5f4f00a828dc16e52adf4e7389145d015fe5.png",
+        "width": 512,
+        "height": 512
+      },
+      "caption_source": "blip"
+    },
+    {
+      "id": "r02-00",
+      "kind": "real_photo",
+      "cell": "r2",
+      "generator": "SD3.5",
+      "modifier": "none",
+      "scene": "laion_blip:1066",
+      "scene_id": "1066",
+      "seed": "2066",
+      "experiment": "laion_face_keep1k_blip_base_v1",
+      "sample_id": "2419049031856",
+      "prompt": "a group of people standing in front of a school bus",
+      "real": {
+        "src": "assets/c5e65724777c99b6c8fd442a9be6bbd752aba672681402e4fd5001a9af0e52f2.png",
+        "width": 512,
+        "height": 512
+      },
+      "generated": {
+        "src": "assets/513b5867c7a7d11a89d8367cbffcc52dbc3954bb72fc5d64b27eafaa54fe90f0.png",
+        "width": 512,
+        "height": 512
+      },
+      "caption_source": "blip"
+    },
+    {
+      "id": "r02-01",
+      "kind": "real_photo",
+      "cell": "r2",
+      "generator": "SD3.5",
+      "modifier": "none",
+      "scene": "laion_blip:1726",
+      "scene_id": "1726",
+      "seed": "2726",
+      "experiment": "laion_face_keep1k_blip_base_v1",
+      "sample_id": "1901058007766",
+      "prompt": "three children standing in front of a pool",
+      "real": {
+        "src": "assets/c87e407e31ac9ac1f4d2b42132a61b13e2b1669e18f1c96bbfba93fee84cbe27.png",
+        "width": 512,
+        "height": 512
+      },
+      "generated": {
+        "src": "assets/124afdc92db6430867cabb6ebe5da6b5e8bcac58aa0d01a9c9149af5c829fd04.png",
+        "width": 512,
+        "height": 512
+      },
+      "caption_source": "blip"
+    },
+    {
+      "id": "r02-02",
+      "kind": "real_photo",
+      "cell": "r2",
+      "generator": "SD3.5",
+      "modifier": "none",
+      "scene": "laion_blip:4538",
+      "scene_id": "4538",
+      "seed": "5538",
+      "experiment": "laion_face_keep1k_blip_base_v1",
+      "sample_id": "3642565012852",
+      "prompt": "a black and white photo of a group of men standing in front of a store",
+      "real": {
+        "src": "assets/0c543bf53036dee717266f620ca1fa981c1eeaac315cade15cd636e4ad8ca345.png",
+        "width": 512,
+        "height": 512
+      },
+      "generated": {
+        "src": "assets/a8e849436c70f2ab2d20f4bdb549034f088c69d36443a0096a05102ed9897e92.png",
+        "width": 512,
+        "height": 512
+      },
+      "caption_source": "blip"
+    },
+    {
+      "id": "r02-03",
+      "kind": "real_photo",
+      "cell": "r2",
+      "generator": "SD3.5",
+      "modifier": "none",
+      "scene": "laion_blip:268",
+      "scene_id": "268",
+      "seed": "1268",
+      "experiment": "laion_face_keep1k_blip_base_v1",
+      "sample_id": "1036920008601",
+      "prompt": "a woman with long wavy brown hair",
+      "real": {
+        "src": "assets/6c7f16a837e6112fc9fe74d9d7ae03b0620a2b9dd4ced64249490bcf3e2fc3d2.png",
+        "width": 512,
+        "height": 512
+      },
+      "generated": {
+        "src": "assets/93545b0421fa1c6392416e1472afa6369f78337abbe1ea9e408b97f65b307ee4.png",
+        "width": 512,
+        "height": 512
+      },
+      "caption_source": "blip"
+    },
+    {
+      "id": "r02-04",
+      "kind": "real_photo",
+      "cell": "r2",
+      "generator": "SD3.5",
+      "modifier": "none",
+      "scene": "laion_blip:5622",
+      "scene_id": "5622",
+      "seed": "6622",
+      "experiment": "laion_face_keep1k_blip_base_v1",
+      "sample_id": "3010849011117",
+      "prompt": "a man walking down the street in front of a truck full of bananas - stock image",
+      "real": {
+        "src": "assets/cca4a7b287db8b322a307b49acc3e9bbc53b9b2dec7b294118005d38fda7e646.png",
+        "width": 512,
+        "height": 512
+      },
+      "generated": {
+        "src": "assets/749b141995e771e7a39cb85ab4759952ca51568794ad97a13eeb2baf3b15a13b.png",
+        "width": 512,
+        "height": 512
+      },
+      "caption_source": "blip"
+    },
+    {
+      "id": "r02-05",
+      "kind": "real_photo",
+      "cell": "r2",
+      "generator": "SD3.5",
+      "modifier": "none",
+      "scene": "laion_blip:4052",
+      "scene_id": "4052",
+      "seed": "5052",
+      "experiment": "laion_face_keep1k_blip_base_v1",
+      "sample_id": "3682100015552",
+      "prompt": "a woman in a wedding dress looking at her reflection",
+      "real": {
+        "src": "assets/f9c1177f6a876bf7130ae792e0dfa9d274ec56a464da8453a0fe43b1bdcd23d7.png",
+        "width": 512,
+        "height": 512
+      },
+      "generated": {
+        "src": "assets/88e275b5465b37233e0f5d7238157a8bdee247a004f41579721ab12f05dff4c4.png",
+        "width": 512,
+        "height": 512
+      },
+      "caption_source": "blip"
+    },
+    {
+      "id": "r02-06",
+      "kind": "real_photo",
+      "cell": "r2",
+      "generator": "SD3.5",
+      "modifier": "none",
+      "scene": "laion_blip:1311",
+      "scene_id": "1311",
+      "seed": "2311",
+      "experiment": "laion_face_keep1k_blip_base_v1",
+      "sample_id": "1742236015603",
+      "prompt": "a woman standing in front of a building",
+      "real": {
+        "src": "assets/140c0c86f89bbc736f504704de4b23d3c9e0da9e48a5abb0013812b8478c6371.png",
+        "width": 512,
+        "height": 512
+      },
+      "generated": {
+        "src": "assets/0fb0964a1dfdb7ce112ccf3f001357e2df5cde4e6996c658d6c1c3de89edb147.png",
+        "width": 512,
+        "height": 512
+      },
+      "caption_source": "blip"
+    },
+    {
+      "id": "r02-07",
+      "kind": "real_photo",
+      "cell": "r2",
+      "generator": "SD3.5",
+      "modifier": "none",
+      "scene": "laion_blip:5034",
+      "scene_id": "5034",
+      "seed": "6034",
+      "experiment": "laion_face_keep1k_blip_base_v1",
+      "sample_id": "1190014017567",
+      "prompt": "a woman in a wedding dress posing for the camera",
+      "real": {
+        "src": "assets/adc430e47b68fbceb62dfe083ed741e45390b64075ab3e270b7161eca07839e2.png",
+        "width": 512,
+        "height": 512
+      },
+      "generated": {
+        "src": "assets/de2d04a20a86adbb96a342b41a644fa8b8c11bc3b547d5d99a46ff4d175b83fe.png",
+        "width": 512,
+        "height": 512
+      },
+      "caption_source": "blip"
+    },
+    {
+      "id": "r02-08",
+      "kind": "real_photo",
+      "cell": "r2",
+      "generator": "SD3.5",
+      "modifier": "none",
+      "scene": "laion_blip:5746",
+      "scene_id": "5746",
+      "seed": "6746",
+      "experiment": "laion_face_keep1k_blip_base_v1",
+      "sample_id": "4077189013608",
+      "prompt": "a woman wearing a black and white outfit with a hoodie",
+      "real": {
+        "src": "assets/1d8194c710c1d7e8e4a2925f725b0cbefd19f349face1248d45e3b6a5aa24698.png",
+        "width": 512,
+        "height": 512
+      },
+      "generated": {
+        "src": "assets/49f0a4309ce2abfdc06136cc6e05207d0f099f90c216647bd4b3447b85c6537c.png",
+        "width": 512,
+        "height": 512
+      },
+      "caption_source": "blip"
+    },
+    {
+      "id": "r02-09",
+      "kind": "real_photo",
+      "cell": "r2",
+      "generator": "SD3.5",
+      "modifier": "none",
+      "scene": "laion_blip:2432",
+      "scene_id": "2432",
+      "seed": "3432",
+      "experiment": "laion_face_keep1k_blip_base_v1",
+      "sample_id": "1828772009906",
+      "prompt": "a woman getting her hair done in a salon",
+      "real": {
+        "src": "assets/3b2f34e0473943768c49e11bf21f2e226ee116ebcddd764b432153919ed74c4a.png",
+        "width": 512,
+        "height": 512
+      },
+      "generated": {
+        "src": "assets/96eb598c7d7ee3be7a4ef08900ea5aae47bb02c42d132e81ede7adea2204202e.png",
+        "width": 512,
+        "height": 512
+      },
+      "caption_source": "blip"
+    },
+    {
+      "id": "r03-00",
+      "kind": "real_photo",
+      "cell": "r3",
+      "generator": "SD3.5",
+      "modifier": "photographic_imperfections",
+      "scene": "laion_blip:4838",
+      "scene_id": "4838",
+      "seed": "5838",
+      "experiment": "laion_face_keep1k_blip_base_v1",
+      "sample_id": "72049010981",
+      "prompt": "a man in a wheelchair on a race track",
+      "real": {
+        "src": "assets/402edaca61c0750ad7cadeb8ef2bb282ffa5dd18bb6df263da348dbf4a7c26ff.png",
+        "width": 512,
+        "height": 512
+      },
+      "generated": {
+        "src": "assets/63e200eb638f9fa98664f3e5ee26ea5fc8d433a03648eb7979fc87da677ec600.png",
+        "width": 512,
+        "height": 512
+      },
+      "caption_source": "blip"
+    },
+    {
+      "id": "r03-01",
+      "kind": "real_photo",
+      "cell": "r3",
+      "generator": "SD3.5",
+      "modifier": "photographic_imperfections",
+      "scene": "laion_blip:4300",
+      "scene_id": "4300",
+      "seed": "5300",
+      "experiment": "laion_face_keep1k_blip_base_v1",
+      "sample_id": "71937006911",
+      "prompt": "two people sitting at a table with a cardboard box on it",
+      "real": {
+        "src": "assets/c7ac37ee8bc18710b201ec7fa167e5fbba3db4b93423e43249d9304833b04fc1.png",
+        "width": 512,
+        "height": 512
+      },
+      "generated": {
+        "src": "assets/1351208e6ff791eac1791924f8d08859f4a218417b7e47126558f7efb6a3be76.png",
+        "width": 512,
+        "height": 512
+      },
+      "caption_source": "blip"
+    },
+    {
+      "id": "r03-02",
+      "kind": "real_photo",
+      "cell": "r3",
+      "generator": "SD3.5",
+      "modifier": "photographic_imperfections",
+      "scene": "laion_blip:3210",
+      "scene_id": "3210",
+      "seed": "4210",
+      "experiment": "laion_face_keep1k_blip_base_v1",
+      "sample_id": "1707986008368",
+      "prompt": "a black and white photo of a little girl holding her newborn",
+      "real": {
+        "src": "assets/5924322bc5de3949cdcb80cfda3cd54f41ade304cd6ae0911fcb661313ae9507.png",
+        "width": 512,
+        "height": 512
+      },
+      "generated": {
+        "src": "assets/bd89d0a4d1a6a46ecf64b6fa1c550a03d3aafda8fbe4ba43f25fc759c4c44cf3.png",
+        "width": 512,
+        "height": 512
+      },
+      "caption_source": "blip"
+    },
+    {
+      "id": "r03-03",
+      "kind": "real_photo",
+      "cell": "r3",
+      "generator": "SD3.5",
+      "modifier": "photographic_imperfections",
+      "scene": "laion_blip:2737",
+      "scene_id": "2737",
+      "seed": "3737",
+      "experiment": "laion_face_keep1k_blip_base_v1",
+      "sample_id": "2720882000155",
+      "prompt": "a man in a suit and tie sitting on a couch",
+      "real": {
+        "src": "assets/3379be055e34cdc2d7befd3dd860bebf16b1b3e60bb4e653128fcf336bfc6016.png",
+        "width": 512,
+        "height": 512
+      },
+      "generated": {
+        "src": "assets/de7bc4ceb66ac38b994ad46dfc3a5b7b95e7d969b1f93d7b9e89c017dfc1061b.png",
+        "width": 512,
+        "height": 512
+      },
+      "caption_source": "blip"
+    },
+    {
+      "id": "r03-04",
+      "kind": "real_photo",
+      "cell": "r3",
+      "generator": "SD3.5",
+      "modifier": "photographic_imperfections",
+      "scene": "laion_blip:2902",
+      "scene_id": "2902",
+      "seed": "3902",
+      "experiment": "laion_face_keep1k_blip_base_v1",
+      "sample_id": "3479025024120",
+      "prompt": "a woman wearing a green jacket and brown pants",
+      "real": {
+        "src": "assets/9ae9892de94b340a01863e056015cd3bd55ac05d9cf1c9e060fe2fe82f186ac1.png",
+        "width": 512,
+        "height": 512
+      },
+      "generated": {
+        "src": "assets/636b0d6578f145caafbf6412d29b19f4f1fc0bef499e401589f7f03b90f29dd8.png",
+        "width": 512,
+        "height": 512
+      },
+      "caption_source": "blip"
+    },
+    {
+      "id": "r03-05",
+      "kind": "real_photo",
+      "cell": "r3",
+      "generator": "SD3.5",
+      "modifier": "photographic_imperfections",
+      "scene": "laion_blip:5304",
+      "scene_id": "5304",
+      "seed": "6304",
+      "experiment": "laion_face_keep1k_blip_base_v1",
+      "sample_id": "2600555060965",
+      "prompt": "a group of people standing on top of a stage",
+      "real": {
+        "src": "assets/c939bcf567254cc0de9cdd1e51b9472229d6ca6d5dde9aa2f6ee6c702525cd38.png",
+        "width": 512,
+        "height": 512
+      },
+      "generated": {
+        "src": "assets/d115f766374f1fd851ab4ef06b8f0bcf0e7c669d45e1f7f6b1b66e72c6c0bf25.png",
+        "width": 512,
+        "height": 512
+      },
+      "caption_source": "blip"
+    },
+    {
+      "id": "r03-06",
+      "kind": "real_photo",
+      "cell": "r3",
+      "generator": "SD3.5",
+      "modifier": "photographic_imperfections",
+      "scene": "laion_blip:608",
+      "scene_id": "608",
+      "seed": "1608",
+      "experiment": "laion_face_keep1k_blip_base_v1",
+      "sample_id": "2958150004788",
+      "prompt": "a man wearing a white shirt",
+      "real": {
+        "src": "assets/d4ec4115a3b9b27dbcdd9bc4fc2f8a8a316bd53610eca2a0854fb975177ee8ba.png",
+        "width": 512,
+        "height": 512
+      },
+      "generated": {
+        "src": "assets/d7b2bc1c9c1949dae805c2152d20f492fdfbb6f35d174caf895a2f43f8c1804d.png",
+        "width": 512,
+        "height": 512
+      },
+      "caption_source": "blip"
+    },
+    {
+      "id": "r03-07",
+      "kind": "real_photo",
+      "cell": "r3",
+      "generator": "SD3.5",
+      "modifier": "photographic_imperfections",
+      "scene": "laion_blip:2817",
+      "scene_id": "2817",
+      "seed": "3817",
+      "experiment": "laion_face_keep1k_blip_base_v1",
+      "sample_id": "4060175005247",
+      "prompt": "a woman in a white dress standing on a rug",
+      "real": {
+        "src": "assets/4132c522ddb114e669b2a79c3a8daacdf86dd7046c8f371334a5cacf844d7990.png",
+        "width": 512,
+        "height": 512
+      },
+      "generated": {
+        "src": "assets/1150cdbc219339791f4881a97f8f251fbabb8d30ac5b2bb6bc338810b768e05b.png",
+        "width": 512,
+        "height": 512
+      },
+      "caption_source": "blip"
+    },
+    {
+      "id": "r03-08",
+      "kind": "real_photo",
+      "cell": "r3",
+      "generator": "SD3.5",
+      "modifier": "photographic_imperfections",
+      "scene": "laion_blip:4670",
+      "scene_id": "4670",
+      "seed": "5670",
+      "experiment": "laion_face_keep1k_blip_base_v1",
+      "sample_id": "1073832026418",
+      "prompt": "a man in a pink shirt playing a violin",
+      "real": {
+        "src": "assets/f1370df942a2e99c6213990b95d4ea1f47b6449dfcc9bb6be42737ef8239860f.png",
+        "width": 512,
+        "height": 512
+      },
+      "generated": {
+        "src": "assets/5c12b6623c75a62f28d5877cf6b433b3ff47cfb4fef1c855cc0ec283f968f95c.png",
+        "width": 512,
+        "height": 512
+      },
+      "caption_source": "blip"
+    },
+    {
+      "id": "r03-09",
+      "kind": "real_photo",
+      "cell": "r3",
+      "generator": "SD3.5",
+      "modifier": "photographic_imperfections",
+      "scene": "laion_blip:2065",
+      "scene_id": "2065",
+      "seed": "3065",
+      "experiment": "laion_face_keep1k_blip_base_v1",
+      "sample_id": "3229355020206",
+      "prompt": "a bride and groom posing in front of a church",
+      "real": {
+        "src": "assets/7a1050bf91687b94b225a50f14de5e3c66a1d564298cd045008aabbad65b1115.png",
+        "width": 512,
+        "height": 512
+      },
+      "generated": {
+        "src": "assets/989a608bf935064d84170985350b7b2e53759de008cadad09078d75e88bf2b99.png",
+        "width": 512,
+        "height": 512
+      },
+      "caption_source": "blip"
+    },
+    {
+      "id": "r04-00",
+      "kind": "real_photo",
+      "cell": "r4",
+      "generator": "SD1.4",
+      "modifier": "none",
+      "scene": "laion_blip:225",
+      "scene_id": "225",
+      "seed": "1225",
+      "experiment": "laion_face_keep1k_blip_base_v1",
+      "sample_id": "3361304035475",
+      "prompt": "a tennis player sitting on the ground holding a trophy",
+      "real": {
+        "src": "assets/8586e2b1f00f5fbeae4a79191a4996f58868d7fd3d5ad551a739f50310f798d3.png",
+        "width": 512,
+        "height": 512
+      },
+      "generated": {
+        "src": "assets/d5f391eeb77bdb2b4bf83df50a1b61c03847badec4bd6ab4b887577f398ec4b8.png",
+        "width": 512,
+        "height": 512
+      },
+      "caption_source": "blip"
+    },
+    {
+      "id": "r04-01",
+      "kind": "real_photo",
+      "cell": "r4",
+      "generator": "SD1.4",
+      "modifier": "none",
+      "scene": "laion_blip:2390",
+      "scene_id": "2390",
+      "seed": "3390",
+      "experiment": "laion_face_keep1k_blip_base_v1",
+      "sample_id": "3528726015500",
+      "prompt": "a woman wearing a yellow long sleeve top",
+      "real": {
+        "src": "assets/c004b719ef74ed5e2c8a80736992e175f33740023d58475db16246ebc0f0f9a7.png",
+        "width": 512,
+        "height": 512
+      },
+      "generated": {
+        "src": "assets/958dcaf236be191c354d1da0d26c3c4a40f4caa3de1ff58c745f376b69effbe9.png",
+        "width": 512,
+        "height": 512
+      },
+      "caption_source": "blip"
+    },
+    {
+      "id": "r04-02",
+      "kind": "real_photo",
+      "cell": "r4",
+      "generator": "SD1.4",
+      "modifier": "none",
+      "scene": "laion_blip:6324",
+      "scene_id": "6324",
+      "seed": "7324",
+      "experiment": "laion_face_keep1k_blip_base_v1",
+      "sample_id": "3217731010054",
+      "prompt": "a bride and groom standing in front of a large building",
+      "real": {
+        "src": "assets/f57ce3e744dfb5a8b310e6f3a3014675fd1e29eb536ac517f13fc8f5ca2dbe1d.png",
+        "width": 512,
+        "height": 512
+      },
+      "generated": {
+        "src": "assets/58daa8390da82dbc83e2c22704b44172a900898c0a89187ee432845fefc3edf5.png",
+        "width": 512,
+        "height": 512
+      },
+      "caption_source": "blip"
+    },
+    {
+      "id": "r04-03",
+      "kind": "real_photo",
+      "cell": "r4",
+      "generator": "SD1.4",
+      "modifier": "none",
+      "scene": "laion_blip:131",
+      "scene_id": "131",
+      "seed": "1131",
+      "experiment": "laion_face_keep1k_blip_base_v1",
+      "sample_id": "3225793009913",
+      "prompt": "a man and a woman standing next to each other people",
+      "real": {
+        "src": "assets/4e3020a682b0141e70507a8cef5c819d85b768106b8416dda62ddf3db544b917.png",
+        "width": 512,
+        "height": 512
+      },
+      "generated": {
+        "src": "assets/9b25a3730ba4b08dda309ed9eca221acde56869729c281e30fc1ea9b1736b8a2.png",
+        "width": 512,
+        "height": 512
+      },
+      "caption_source": "blip"
+    },
+    {
+      "id": "r04-04",
+      "kind": "real_photo",
+      "cell": "r4",
+      "generator": "SD1.4",
+      "modifier": "none",
+      "scene": "laion_blip:3796",
+      "scene_id": "3796",
+      "seed": "4796",
+      "experiment": "laion_face_keep1k_blip_base_v1",
+      "sample_id": "3828448010733",
+      "prompt": "the man is wearing a pink suit",
+      "real": {
+        "src": "assets/ceb9328a443c8acd119e5b42089f984db839795e45c41f63c1d87f6030c7b11b.png",
+        "width": 512,
+        "height": 512
+      },
+      "generated": {
+        "src": "assets/696b4c83770bb7b3f82d5f9cd142d18981989de95078c04d780d790568d39ac1.png",
+        "width": 512,
+        "height": 512
+      },
+      "caption_source": "blip"
+    },
+    {
+      "id": "r04-05",
+      "kind": "real_photo",
+      "cell": "r4",
+      "generator": "SD1.4",
+      "modifier": "none",
+      "scene": "laion_blip:581",
+      "scene_id": "581",
+      "seed": "1581",
+      "experiment": "laion_face_keep1k_blip_base_v1",
+      "sample_id": "2745390008104",
+      "prompt": "a little girl in a white dress holding a pink bucket",
+      "real": {
+        "src": "assets/72e4c101e714c27dd8db4ad744fdaff360b762e3f86d72ec3897380d197e6ec4.png",
+        "width": 512,
+        "height": 512
+      },
+      "generated": {
+        "src": "assets/9fbd038734666a7970614f5679996273b4ada324f0a10e573bf4914c59c3f388.png",
+        "width": 512,
+        "height": 512
+      },
+      "caption_source": "blip"
+    },
+    {
+      "id": "r04-06",
+      "kind": "real_photo",
+      "cell": "r4",
+      "generator": "SD1.4",
+      "modifier": "none",
+      "scene": "laion_blip:1603",
+      "scene_id": "1603",
+      "seed": "2603",
+      "experiment": "laion_face_keep1k_blip_base_v1",
+      "sample_id": "10633030180",
+      "prompt": "a woman in a business suit and glasses reading a book with her colleagues in the background stock photo",
+      "real": {
+        "src": "assets/6ed86f12e8fa6a463017659da51e88ca659b74d2ca6cc2d2539c741fd6b73997.png",
+        "width": 512,
+        "height": 512
+      },
+      "generated": {
+        "src": "assets/876afd47d93cc9d8a3068d6ef76808ccdc0acbedc93e1e45679313e49175b0fa.png",
+        "width": 512,
+        "height": 512
+      },
+      "caption_source": "blip"
+    },
+    {
+      "id": "r04-07",
+      "kind": "real_photo",
+      "cell": "r4",
+      "generator": "SD1.4",
+      "modifier": "none",
+      "scene": "laion_blip:4675",
+      "scene_id": "4675",
+      "seed": "5675",
+      "experiment": "laion_face_keep1k_blip_base_v1",
+      "sample_id": "116047006754",
+      "prompt": "a group of cheerleaders perform during a basketball game",
+      "real": {
+        "src": "assets/c3338008b48a449d66f3d32ef40465751f219b158d97cdb3b87be6e5b12166a9.png",
+        "width": 512,
+        "height": 512
+      },
+      "generated": {
+        "src": "assets/1d8e1a9903a8a5d30cf8eddc8ebf360b630b92a2d199eae1ec6d61188e094a1a.png",
+        "width": 512,
+        "height": 512
+      },
+      "caption_source": "blip"
+    },
+    {
+      "id": "r04-08",
+      "kind": "real_photo",
+      "cell": "r4",
+      "generator": "SD1.4",
+      "modifier": "none",
+      "scene": "laion_blip:4312",
+      "scene_id": "4312",
+      "seed": "5312",
+      "experiment": "laion_face_keep1k_blip_base_v1",
+      "sample_id": "5386105778",
+      "prompt": "a young woman wearing a straw hat and holding a box of rass in her hands",
+      "real": {
+        "src": "assets/8318507cca383bafca411ab45e8584acfd659ea49c9cbe8f632c206f793b5c3f.png",
+        "width": 512,
+        "height": 512
+      },
+      "generated": {
+        "src": "assets/0f1ffedae3cc8c062e6ed422778cbb917c4b1a6f3f74d009e57a8d47a246a51d.png",
+        "width": 512,
+        "height": 512
+      },
+      "caption_source": "blip"
+    },
+    {
+      "id": "r04-09",
+      "kind": "real_photo",
+      "cell": "r4",
+      "generator": "SD1.4",
+      "modifier": "none",
+      "scene": "laion_blip:1475",
+      "scene_id": "1475",
+      "seed": "2475",
+      "experiment": "laion_face_keep1k_blip_base_v1",
+      "sample_id": "3257096017738",
+      "prompt": "a group of little girls sitting on a couch",
+      "real": {
+        "src": "assets/e9ea8b9ca1c7c9f56158020214990b6bb416d049528719b1a4b161406cac5961.png",
+        "width": 512,
+        "height": 512
+      },
+      "generated": {
+        "src": "assets/2b0cbb68ba4b891facec178bbd5a6fc5c0b28df17ecc7f3057a2ce374500585a.png",
+        "width": 512,
+        "height": 512
+      },
+      "caption_source": "blip"
+    },
+    {
+      "id": "r05-00",
+      "kind": "real_photo",
+      "cell": "r5",
+      "generator": "SD1.4",
+      "modifier": "photographic_imperfections",
+      "scene": "laion_blip:4629",
+      "scene_id": "4629",
+      "seed": "5629",
+      "experiment": "laion_face_keep1k_blip_base_v1",
+      "sample_id": "3198245013125",
+      "prompt": "a group of people sitting on the ground",
+      "real": {
+        "src": "assets/9d314112fc08781ba0af6961e5b59726e4090a1e7de174c021590f727c9892d8.png",
+        "width": 512,
+        "height": 512
+      },
+      "generated": {
+        "src": "assets/538246e88840804b1a34099344a0a3b9d541451e1d6c67257c1fde9c75b61d4e.png",
+        "width": 512,
+        "height": 512
+      },
+      "caption_source": "blip"
+    },
+    {
+      "id": "r05-01",
+      "kind": "real_photo",
+      "cell": "r5",
+      "generator": "SD1.4",
+      "modifier": "photographic_imperfections",
+      "scene": "laion_blip:2682",
+      "scene_id": "2682",
+      "seed": "3682",
+      "experiment": "laion_face_keep1k_blip_base_v1",
+      "sample_id": "3475754016720",
+      "prompt": "a group of people standing around a pile of boxes",
+      "real": {
+        "src": "assets/eebbd29a6bc40a74c3f9a332452332a0e3e5144c85e91a90f90ad2ddd80dd29d.png",
+        "width": 512,
+        "height": 512
+      },
+      "generated": {
+        "src": "assets/dc8cffb88e06e64773eea03f6012ebaa954c38c3c50ab72afba0ca93adc25310.png",
+        "width": 512,
+        "height": 512
+      },
+      "caption_source": "blip"
+    },
+    {
+      "id": "r05-02",
+      "kind": "real_photo",
+      "cell": "r5",
+      "generator": "SD1.4",
+      "modifier": "photographic_imperfections",
+      "scene": "laion_blip:4583",
+      "scene_id": "4583",
+      "seed": "5583",
+      "experiment": "laion_face_keep1k_blip_base_v1",
+      "sample_id": "3148133002080",
+      "prompt": "a group of young people posing for a picture",
+      "real": {
+        "src": "assets/708a51aeb5dbe8c3247976d679412d54a1a34ee185146deb21082e3fb71c9597.png",
+        "width": 512,
+        "height": 512
+      },
+      "generated": {
+        "src": "assets/dff6f609dcfde2ce57cfef09b2767b2626fc08eed72c533ead16ac3f5c4c27de.png",
+        "width": 512,
+        "height": 512
+      },
+      "caption_source": "blip"
+    },
+    {
+      "id": "r05-03",
+      "kind": "real_photo",
+      "cell": "r5",
+      "generator": "SD1.4",
+      "modifier": "photographic_imperfections",
+      "scene": "laion_blip:3680",
+      "scene_id": "3680",
+      "seed": "4680",
+      "experiment": "laion_face_keep1k_blip_base_v1",
+      "sample_id": "3620162010261",
+      "prompt": "a girl dressed in a pirate costume",
+      "real": {
+        "src": "assets/d8bf838b2306379cee986ec6cc5b136a4c476d9e7488e7a16216e47f9ea69db2.png",
+        "width": 512,
+        "height": 512
+      },
+      "generated": {
+        "src": "assets/44eb653af965488b173cbfbf5e29e9f20743034929a89f4d0327faf069137882.png",
+        "width": 512,
+        "height": 512
+      },
+      "caption_source": "blip"
+    },
+    {
+      "id": "r05-04",
+      "kind": "real_photo",
+      "cell": "r5",
+      "generator": "SD1.4",
+      "modifier": "photographic_imperfections",
+      "scene": "laion_blip:3556",
+      "scene_id": "3556",
+      "seed": "4556",
+      "experiment": "laion_face_keep1k_blip_base_v1",
+      "sample_id": "2538814007308",
+      "prompt": "a little boy wearing a white shirt and blue shorts",
+      "real": {
+        "src": "assets/b03d6dc59d195decb88659c0689e83e0fb32321723e0c7fc9d1f902791e27124.png",
+        "width": 512,
+        "height": 512
+      },
+      "generated": {
+        "src": "assets/c537cf31c3ab4850f7de331fed090e6f33140e9bec4753344d2968eb0f5d7962.png",
+        "width": 512,
+        "height": 512
+      },
+      "caption_source": "blip"
+    },
+    {
+      "id": "r05-05",
+      "kind": "real_photo",
+      "cell": "r5",
+      "generator": "SD1.4",
+      "modifier": "photographic_imperfections",
+      "scene": "laion_blip:2488",
+      "scene_id": "2488",
+      "seed": "3488",
+      "experiment": "laion_face_keep1k_blip_base_v1",
+      "sample_id": "1292488017537",
+      "prompt": "a man standing on the beach with a plane in the background",
+      "real": {
+        "src": "assets/a3f07bab206833c6e71e8de78c0734b2c5d47c32ab9f1109f088bd5f771a3daf.png",
+        "width": 512,
+        "height": 512
+      },
+      "generated": {
+        "src": "assets/fa1715fd67211801348fc9f71a889f383195caae1acfc0440ac6eaa7af214918.png",
+        "width": 512,
+        "height": 512
+      },
+      "caption_source": "blip"
+    },
+    {
+      "id": "r05-06",
+      "kind": "real_photo",
+      "cell": "r5",
+      "generator": "SD1.4",
+      "modifier": "photographic_imperfections",
+      "scene": "laion_blip:4976",
+      "scene_id": "4976",
+      "seed": "5976",
+      "experiment": "laion_face_keep1k_blip_base_v1",
+      "sample_id": "4087353004901",
+      "prompt": "a bride holding a bouquet of white flowers",
+      "real": {
+        "src": "assets/2273b03e468158eec5d3610502fc2f17cbb2b9f475d7ae45a2a359dbb48a6f89.png",
+        "width": 512,
+        "height": 512
+      },
+      "generated": {
+        "src": "assets/4ebb251069f9f2d9d76e659365a00e7ed7e7cd20d5f6d3696a38b8d04ee79984.png",
+        "width": 512,
+        "height": 512
+      },
+      "caption_source": "blip"
+    },
+    {
+      "id": "r05-07",
+      "kind": "real_photo",
+      "cell": "r5",
+      "generator": "SD1.4",
+      "modifier": "photographic_imperfections",
+      "scene": "laion_blip:3128",
+      "scene_id": "3128",
+      "seed": "4128",
+      "experiment": "laion_face_keep1k_blip_base_v1",
+      "sample_id": "11680048115",
+      "prompt": "two men on a track with one pointing at the other",
+      "real": {
+        "src": "assets/fd0248a33b353566a2570955078ab1b3a03d81ae0430f10f13f44b5d711e9082.png",
+        "width": 512,
+        "height": 512
+      },
+      "generated": {
+        "src": "assets/2d9565ea7d3cf31cbc5710826563e1e726d3317e2014084ecde3ad2fcfb162a3.png",
+        "width": 512,
+        "height": 512
+      },
+      "caption_source": "blip"
+    },
+    {
+      "id": "r05-08",
+      "kind": "real_photo",
+      "cell": "r5",
+      "generator": "SD1.4",
+      "modifier": "photographic_imperfections",
+      "scene": "laion_blip:293",
+      "scene_id": "293",
+      "seed": "1293",
+      "experiment": "laion_face_keep1k_blip_base_v1",
+      "sample_id": "4238423001903",
+      "prompt": "a pregnant woman standing in front of a bunch of flowers",
+      "real": {
+        "src": "assets/08f52975d77828f6df57199f464bde10dc0c35f36e796904be6aa4bee15e5cc5.png",
+        "width": 512,
+        "height": 512
+      },
+      "generated": {
+        "src": "assets/344c43787779ede08f924f3f9ed89de2c09f994ff8e662c0faec8de5a117c113.png",
+        "width": 512,
+        "height": 512
+      },
+      "caption_source": "blip"
+    },
+    {
+      "id": "r05-09",
+      "kind": "real_photo",
+      "cell": "r5",
+      "generator": "SD1.4",
+      "modifier": "photographic_imperfections",
+      "scene": "laion_blip:347",
+      "scene_id": "347",
+      "seed": "1347",
+      "experiment": "laion_face_keep1k_blip_base_v1",
+      "sample_id": "3293655022929",
+      "prompt": "two young girls playing soccer on a field",
+      "real": {
+        "src": "assets/071c04b0f3f35057f467c74ccdc743cded8263da033e875b6ed69cfb16827802.png",
+        "width": 512,
+        "height": 512
+      },
+      "generated": {
+        "src": "assets/986afb6598bd7eab84ae6bd65f18e88e1bcbf586778cf6a21d86985e46f000d8.png",
+        "width": 512,
+        "height": 512
+      },
+      "caption_source": "blip"
+    }
+  ],
+  "sources": {
+    "071c04b0f3f35057f467c74ccdc743cded8263da033e875b6ed69cfb16827802.png": {
+      "source": "/mnt/personal/galieraf/t2i-realism/data/laion_face/images/3293655022929.png",
+      "source_sha256": "1e7fa2c217a4292a25b7d69925b5a8eb1bdf143f1025b1e14938bca24556c389",
+      "sha256": "071c04b0f3f35057f467c74ccdc743cded8263da033e875b6ed69cfb16827802",
+      "bytes": 429535,
+      "width": 512,
+      "height": 512
+    },
+    "08f52975d77828f6df57199f464bde10dc0c35f36e796904be6aa4bee15e5cc5.png": {
+      "source": "/mnt/personal/galieraf/t2i-realism/data/laion_face/images/4238423001903.png",
+      "source_sha256": "d7014009653c5aca1c9dbd6eddcd8ed6235717fc90769c2ac9c69358947109ee",
+      "sha256": "08f52975d77828f6df57199f464bde10dc0c35f36e796904be6aa4bee15e5cc5",
+      "bytes": 278758,
+      "width": 512,
+      "height": 512
+    },
+    "0c543bf53036dee717266f620ca1fa981c1eeaac315cade15cd636e4ad8ca345.png": {
+      "source": "/mnt/personal/galieraf/t2i-realism/data/laion_face/images/3642565012852.png",
+      "source_sha256": "d7dc5107a991918769f4eb620c13584b6396c0707d27f29f7ec09f4e5437e6c8",
+      "sha256": "0c543bf53036dee717266f620ca1fa981c1eeaac315cade15cd636e4ad8ca345",
+      "bytes": 212699,
+      "width": 512,
+      "height": 512
+    },
+    "0f1ffedae3cc8c062e6ed422778cbb917c4b1a6f3f74d009e57a8d47a246a51d.png": {
+      "source": "data/generated/laion_face_keep1k_blip_base_v1/512/SD1.4/images/p4998_s5312.png",
+      "source_sha256": "0f1ffedae3cc8c062e6ed422778cbb917c4b1a6f3f74d009e57a8d47a246a51d",
+      "sha256": "0f1ffedae3cc8c062e6ed422778cbb917c4b1a6f3f74d009e57a8d47a246a51d",
+      "bytes": 482238,
+      "width": 512,
+      "height": 512
+    },
+    "0fb0964a1dfdb7ce112ccf3f001357e2df5cde4e6996c658d6c1c3de89edb147.png": {
+      "source": "data/generated/laion_face_keep1k_blip_base_v1/512/SD3.5/images/p2037_s2311.png",
+      "source_sha256": "0fb0964a1dfdb7ce112ccf3f001357e2df5cde4e6996c658d6c1c3de89edb147",
+      "sha256": "0fb0964a1dfdb7ce112ccf3f001357e2df5cde4e6996c658d6c1c3de89edb147",
+      "bytes": 333563,
+      "width": 512,
+      "height": 512
+    },
+    "1150cdbc219339791f4881a97f8f251fbabb8d30ac5b2bb6bc338810b768e05b.png": {
+      "source": "data/generated/laion_face_keep1k_blip_base_v1/512/SD3.5/images/p3394_s3817.png",
+      "source_sha256": "1150cdbc219339791f4881a97f8f251fbabb8d30ac5b2bb6bc338810b768e05b",
+      "sha256": "1150cdbc219339791f4881a97f8f251fbabb8d30ac5b2bb6bc338810b768e05b",
+      "bytes": 403596,
+      "width": 512,
+      "height": 512
+    },
+    "124afdc92db6430867cabb6ebe5da6b5e8bcac58aa0d01a9c9149af5c829fd04.png": {
+      "source": "data/generated/laion_face_keep1k_blip_base_v1/512/SD3.5/images/p2457_s2726.png",
+      "source_sha256": "124afdc92db6430867cabb6ebe5da6b5e8bcac58aa0d01a9c9149af5c829fd04",
+      "sha256": "124afdc92db6430867cabb6ebe5da6b5e8bcac58aa0d01a9c9149af5c829fd04",
+      "bytes": 409059,
+      "width": 512,
+      "height": 512
+    },
+    "1351208e6ff791eac1791924f8d08859f4a218417b7e47126558f7efb6a3be76.png": {
+      "source": "data/generated/laion_face_keep1k_blip_base_v1/512/SD3.5/images/p4976_s5300.png",
+      "source_sha256": "1351208e6ff791eac1791924f8d08859f4a218417b7e47126558f7efb6a3be76",
+      "sha256": "1351208e6ff791eac1791924f8d08859f4a218417b7e47126558f7efb6a3be76",
+      "bytes": 326771,
+      "width": 512,
+      "height": 512
+    },
+    "140c0c86f89bbc736f504704de4b23d3c9e0da9e48a5abb0013812b8478c6371.png": {
+      "source": "/mnt/personal/galieraf/t2i-realism/data/laion_face/images/1742236015603.png",
+      "source_sha256": "b554d61c434ba56a3ebe954173121dfe4a81f9d97cf09255b7f9e4fb8b495157",
+      "sha256": "140c0c86f89bbc736f504704de4b23d3c9e0da9e48a5abb0013812b8478c6371",
+      "bytes": 418127,
+      "width": 512,
+      "height": 512
+    },
+    "181f62aac1816c942f3784b343aa191806db303ceef44722e46c281a7856703d.png": {
+      "source": "data/generated/laion_face_keep1k_blip_base_v1/512/FLUX.2_klein_9B/images/p5452_s5645.png",
+      "source_sha256": "181f62aac1816c942f3784b343aa191806db303ceef44722e46c281a7856703d",
+      "sha256": "181f62aac1816c942f3784b343aa191806db303ceef44722e46c281a7856703d",
+      "bytes": 352191,
+      "width": 512,
+      "height": 512
+    },
+    "1d8194c710c1d7e8e4a2925f725b0cbefd19f349face1248d45e3b6a5aa24698.png": {
+      "source": "/mnt/personal/galieraf/t2i-realism/data/laion_face/images/4077189013608.png",
+      "source_sha256": "44fa079eec7a7a73db36b01098c5f56bcca95044125ca2e21ed1855c7cd7ff88",
+      "sha256": "1d8194c710c1d7e8e4a2925f725b0cbefd19f349face1248d45e3b6a5aa24698",
+      "bytes": 159485,
+      "width": 512,
+      "height": 512
+    },
+    "1d8e1a9903a8a5d30cf8eddc8ebf360b630b92a2d199eae1ec6d61188e094a1a.png": {
+      "source": "data/generated/laion_face_keep1k_blip_base_v1/512/SD1.4/images/p5509_s5675.png",
+      "source_sha256": "1d8e1a9903a8a5d30cf8eddc8ebf360b630b92a2d199eae1ec6d61188e094a1a",
+      "sha256": "1d8e1a9903a8a5d30cf8eddc8ebf360b630b92a2d199eae1ec6d61188e094a1a",
+      "bytes": 430760,
+      "width": 512,
+      "height": 512
+    },
+    "2273b03e468158eec5d3610502fc2f17cbb2b9f475d7ae45a2a359dbb48a6f89.png": {
+      "source": "/mnt/personal/galieraf/t2i-realism/data/laion_face/images/4087353004901.png",
+      "source_sha256": "70008d8f2dd27057ab753e39df67138b913fb2442122e5949c72f9c1833c39ef",
+      "sha256": "2273b03e468158eec5d3610502fc2f17cbb2b9f475d7ae45a2a359dbb48a6f89",
+      "bytes": 294135,
+      "width": 512,
+      "height": 512
+    },
+    "22992f3bda3068b569f3f7972800207f7f1a2790691ff0dbf66c6642b21e6562.png": {
+      "source": "data/generated/laion_face_keep1k_blip_base_v1/512/FLUX.2_klein_9B/images/p3373_s3800.png",
+      "source_sha256": "22992f3bda3068b569f3f7972800207f7f1a2790691ff0dbf66c6642b21e6562",
+      "sha256": "22992f3bda3068b569f3f7972800207f7f1a2790691ff0dbf66c6642b21e6562",
+      "bytes": 461452,
+      "width": 512,
+      "height": 512
+    },
+    "23696b43aecf9e44db63b4128007b47289d13531236710b5dd5a865cbefe14df.png": {
+      "source": "data/generated/laion_face_keep1k_blip_base_v1/512/FLUX.2_klein_9B/images/p1253_s1528.png",
+      "source_sha256": "23696b43aecf9e44db63b4128007b47289d13531236710b5dd5a865cbefe14df",
+      "sha256": "23696b43aecf9e44db63b4128007b47289d13531236710b5dd5a865cbefe14df",
+      "bytes": 534283,
+      "width": 512,
+      "height": 512
+    },
+    "2858cf7fd20f8aab40057e86b0270d24831fca6ce060d95919a6db2a138d6e52.png": {
+      "source": "/mnt/personal/galieraf/t2i-realism/data/laion_face/images/3179191001133.png",
+      "source_sha256": "c72ffc67537e9aee93225880fb7e3b45fd18c21ec71c6a5c10c2cc1426ec7462",
+      "sha256": "2858cf7fd20f8aab40057e86b0270d24831fca6ce060d95919a6db2a138d6e52",
+      "bytes": 404903,
+      "width": 512,
+      "height": 512
+    },
+    "28b3e4060c3b7ed9ecf7705c7803f48be098fa075dc74c1362da23981ed8ddae.png": {
+      "source": "data/generated/laion_face_keep1k_blip_base_v1/512/FLUX.2_klein_9B/images/p3982_s4505.png",
+      "source_sha256": "28b3e4060c3b7ed9ecf7705c7803f48be098fa075dc74c1362da23981ed8ddae",
+      "sha256": "28b3e4060c3b7ed9ecf7705c7803f48be098fa075dc74c1362da23981ed8ddae",
+      "bytes": 400631,
+      "width": 512,
+      "height": 512
+    },
+    "2968d801fdf7852f7c14584c995cc63675bc464d58322799e4dc9b2adca3002d.png": {
+      "source": "/mnt/personal/galieraf/t2i-realism/data/laion_face/images/4079421004687.png",
+      "source_sha256": "3a7eaf5b8408ac999ea241a8952a60c11ba76bee1cf46aa5d0229dc526b451bd",
+      "sha256": "2968d801fdf7852f7c14584c995cc63675bc464d58322799e4dc9b2adca3002d",
+      "bytes": 452670,
+      "width": 512,
+      "height": 512
+    },
+    "2b0cbb68ba4b891facec178bbd5a6fc5c0b28df17ecc7f3057a2ce374500585a.png": {
+      "source": "data/generated/laion_face_keep1k_blip_base_v1/512/SD1.4/images/p2226_s2475.png",
+      "source_sha256": "2b0cbb68ba4b891facec178bbd5a6fc5c0b28df17ecc7f3057a2ce374500585a",
+      "sha256": "2b0cbb68ba4b891facec178bbd5a6fc5c0b28df17ecc7f3057a2ce374500585a",
+      "bytes": 423156,
+      "width": 512,
+      "height": 512
+    },
+    "2d9565ea7d3cf31cbc5710826563e1e726d3317e2014084ecde3ad2fcfb162a3.png": {
+      "source": "data/generated/laion_face_keep1k_blip_base_v1/512/SD1.4/images/p3695_s4128.png",
+      "source_sha256": "2d9565ea7d3cf31cbc5710826563e1e726d3317e2014084ecde3ad2fcfb162a3",
+      "sha256": "2d9565ea7d3cf31cbc5710826563e1e726d3317e2014084ecde3ad2fcfb162a3",
+      "bytes": 524548,
+      "width": 512,
+      "height": 512
+    },
+    "3379be055e34cdc2d7befd3dd860bebf16b1b3e60bb4e653128fcf336bfc6016.png": {
+      "source": "/mnt/personal/galieraf/t2i-realism/data/laion_face/images/2720882000155.png",
+      "source_sha256": "53a964023923b37bf66c381c0a5ea804d7b4c59d4a3678f6b509a4c3948887bd",
+      "sha256": "3379be055e34cdc2d7befd3dd860bebf16b1b3e60bb4e653128fcf336bfc6016",
+      "bytes": 426368,
+      "width": 512,
+      "height": 512
+    },
+    "344c43787779ede08f924f3f9ed89de2c09f994ff8e662c0faec8de5a117c113.png": {
+      "source": "data/generated/laion_face_keep1k_blip_base_v1/512/SD1.4/images/p0776_s1293.png",
+      "source_sha256": "344c43787779ede08f924f3f9ed89de2c09f994ff8e662c0faec8de5a117c113",
+      "sha256": "344c43787779ede08f924f3f9ed89de2c09f994ff8e662c0faec8de5a117c113",
+      "bytes": 508266,
+      "width": 512,
+      "height": 512
+    },
+    "3a1c969a8b78089209dd4bfca374c30588d0d6c18b2ed5fca168e5a5e088b539.png": {
+      "source": "/mnt/personal/galieraf/t2i-realism/data/laion_face/images/467340000643.png",
+      "source_sha256": "ddaa1e521bf3cc558f7450b957b76c51c15420cd18a16081664bd774be8f10b0",
+      "sha256": "3a1c969a8b78089209dd4bfca374c30588d0d6c18b2ed5fca168e5a5e088b539",
+      "bytes": 334007,
+      "width": 512,
+      "height": 512
+    },
+    "3b2f34e0473943768c49e11bf21f2e226ee116ebcddd764b432153919ed74c4a.png": {
+      "source": "/mnt/personal/galieraf/t2i-realism/data/laion_face/images/1828772009906.png",
+      "source_sha256": "e6cacc7f0d94b65fe8a85347ff24300eb0581277fbcbe65f5b302ba4f5185fa6",
+      "sha256": "3b2f34e0473943768c49e11bf21f2e226ee116ebcddd764b432153919ed74c4a",
+      "bytes": 353964,
+      "width": 512,
+      "height": 512
+    },
+    "402edaca61c0750ad7cadeb8ef2bb282ffa5dd18bb6df263da348dbf4a7c26ff.png": {
+      "source": "/mnt/personal/galieraf/t2i-realism/data/laion_face/images/72049010981.png",
+      "source_sha256": "410182f94fc2f764b6588af775cb0580623ca422965d5f8c2ee5dfe8a9cbdda6",
+      "sha256": "402edaca61c0750ad7cadeb8ef2bb282ffa5dd18bb6df263da348dbf4a7c26ff",
+      "bytes": 401879,
+      "width": 512,
+      "height": 512
+    },
+    "406bc65802fafd44908af43912aa3dc30900777773c7aab15843d91c7d87f8a2.png": {
+      "source": "data/generated/laion_face_keep1k_blip_base_v1/512/FLUX.2_klein_9B/images/p6873_s7274.png",
+      "source_sha256": "406bc65802fafd44908af43912aa3dc30900777773c7aab15843d91c7d87f8a2",
+      "sha256": "406bc65802fafd44908af43912aa3dc30900777773c7aab15843d91c7d87f8a2",
+      "bytes": 405140,
+      "width": 512,
+      "height": 512
+    },
+    "4132c522ddb114e669b2a79c3a8daacdf86dd7046c8f371334a5cacf844d7990.png": {
+      "source": "/mnt/personal/galieraf/t2i-realism/data/laion_face/images/4060175005247.png",
+      "source_sha256": "6e795669d58697ce70d8d19fdfcc9788c080c52d23f9c476819ed43445456627",
+      "sha256": "4132c522ddb114e669b2a79c3a8daacdf86dd7046c8f371334a5cacf844d7990",
+      "bytes": 377842,
+      "width": 512,
+      "height": 512
+    },
+    "4447d1de2b85919e8a363595ad7f301fe76dce57133062fc5384ed82a348c85c.png": {
+      "source": "data/generated/laion_face_keep1k_blip_base_v1/512/FLUX.2_klein_9B/images/p2016_s2290.png",
+      "source_sha256": "4447d1de2b85919e8a363595ad7f301fe76dce57133062fc5384ed82a348c85c",
+      "sha256": "4447d1de2b85919e8a363595ad7f301fe76dce57133062fc5384ed82a348c85c",
+      "bytes": 327798,
+      "width": 512,
+      "height": 512
+    },
+    "44eb653af965488b173cbfbf5e29e9f20743034929a89f4d0327faf069137882.png": {
+      "source": "data/generated/laion_face_keep1k_blip_base_v1/512/SD1.4/images/p4171_s4680.png",
+      "source_sha256": "44eb653af965488b173cbfbf5e29e9f20743034929a89f4d0327faf069137882",
+      "sha256": "44eb653af965488b173cbfbf5e29e9f20743034929a89f4d0327faf069137882",
+      "bytes": 496134,
+      "width": 512,
+      "height": 512
+    },
+    "45cd32c5320425ea40376977c19e0090bd95767dfeab4cdaebd065bdeeae6d69.png": {
+      "source": "/mnt/personal/galieraf/t2i-realism/data/laion_face/images/3166841027760.png",
+      "source_sha256": "eafe4a6b5c81cdfdd6fe03ba7b7fbf0c44c5f9fb4e08bec42953270a904a56e5",
+      "sha256": "45cd32c5320425ea40376977c19e0090bd95767dfeab4cdaebd065bdeeae6d69",
+      "bytes": 181878,
+      "width": 512,
+      "height": 512
+    },
+    "49f0a4309ce2abfdc06136cc6e05207d0f099f90c216647bd4b3447b85c6537c.png": {
+      "source": "data/generated/laion_face_keep1k_blip_base_v1/512/SD3.5/images/p6538_s6746.png",
+      "source_sha256": "49f0a4309ce2abfdc06136cc6e05207d0f099f90c216647bd4b3447b85c6537c",
+      "sha256": "49f0a4309ce2abfdc06136cc6e05207d0f099f90c216647bd4b3447b85c6537c",
+      "bytes": 207619,
+      "width": 512,
+      "height": 512
+    },
+    "4e3020a682b0141e70507a8cef5c819d85b768106b8416dda62ddf3db544b917.png": {
+      "source": "/mnt/personal/galieraf/t2i-realism/data/laion_face/images/3225793009913.png",
+      "source_sha256": "1f3a8786f1f63a78e4f8862b0bdf7fe319928d83814aedf1e9820080fa2518d5",
+      "sha256": "4e3020a682b0141e70507a8cef5c819d85b768106b8416dda62ddf3db544b917",
+      "bytes": 242131,
+      "width": 512,
+      "height": 512
+    },
+    "4ebb251069f9f2d9d76e659365a00e7ed7e7cd20d5f6d3696a38b8d04ee79984.png": {
+      "source": "data/generated/laion_face_keep1k_blip_base_v1/512/SD1.4/images/p5858_s5976.png",
+      "source_sha256": "4ebb251069f9f2d9d76e659365a00e7ed7e7cd20d5f6d3696a38b8d04ee79984",
+      "sha256": "4ebb251069f9f2d9d76e659365a00e7ed7e7cd20d5f6d3696a38b8d04ee79984",
+      "bytes": 398811,
+      "width": 512,
+      "height": 512
+    },
+    "513b5867c7a7d11a89d8367cbffcc52dbc3954bb72fc5d64b27eafaa54fe90f0.png": {
+      "source": "data/generated/laion_face_keep1k_blip_base_v1/512/SD3.5/images/p1855_s2066.png",
+      "source_sha256": "513b5867c7a7d11a89d8367cbffcc52dbc3954bb72fc5d64b27eafaa54fe90f0",
+      "sha256": "513b5867c7a7d11a89d8367cbffcc52dbc3954bb72fc5d64b27eafaa54fe90f0",
+      "bytes": 466378,
+      "width": 512,
+      "height": 512
+    },
+    "5315df9499b6b6032baa6dd46275e20558a1bc33be8c598040ccca93ddd211a7.png": {
+      "source": "data/generated/laion_face_keep1k_blip_base_v1/512/FLUX.2_klein_9B/images/p3647_s4080.png",
+      "source_sha256": "5315df9499b6b6032baa6dd46275e20558a1bc33be8c598040ccca93ddd211a7",
+      "sha256": "5315df9499b6b6032baa6dd46275e20558a1bc33be8c598040ccca93ddd211a7",
+      "bytes": 276083,
+      "width": 512,
+      "height": 512
+    },
+    "538246e88840804b1a34099344a0a3b9d541451e1d6c67257c1fde9c75b61d4e.png": {
+      "source": "data/generated/laion_face_keep1k_blip_base_v1/512/SD1.4/images/p5431_s5629.png",
+      "source_sha256": "538246e88840804b1a34099344a0a3b9d541451e1d6c67257c1fde9c75b61d4e",
+      "sha256": "538246e88840804b1a34099344a0a3b9d541451e1d6c67257c1fde9c75b61d4e",
+      "bytes": 502882,
+      "width": 512,
+      "height": 512
+    },
+    "58daa8390da82dbc83e2c22704b44172a900898c0a89187ee432845fefc3edf5.png": {
+      "source": "data/generated/laion_face_keep1k_blip_base_v1/512/SD1.4/images/p6902_s7324.png",
+      "source_sha256": "58daa8390da82dbc83e2c22704b44172a900898c0a89187ee432845fefc3edf5",
+      "sha256": "58daa8390da82dbc83e2c22704b44172a900898c0a89187ee432845fefc3edf5",
+      "bytes": 442225,
+      "width": 512,
+      "height": 512
+    },
+    "5924322bc5de3949cdcb80cfda3cd54f41ade304cd6ae0911fcb661313ae9507.png": {
+      "source": "/mnt/personal/galieraf/t2i-realism/data/laion_face/images/1707986008368.png",
+      "source_sha256": "cbf72484cdcd3e81f87cd161343fc0bd4d3fb13e39eb7316ef7a8e139ebc17a5",
+      "sha256": "5924322bc5de3949cdcb80cfda3cd54f41ade304cd6ae0911fcb661313ae9507",
+      "bytes": 241419,
+      "width": 512,
+      "height": 512
+    },
+    "5a7015cb95d63e339dfa98dca21a7b72d608b3a982e07a04a4c2517bcac871eb.png": {
+      "source": "/mnt/personal/galieraf/t2i-realism/data/laion_face/images/1834116012263.png",
+      "source_sha256": "9490db1ebfb0ba50feb73f745b4fe9e0153c8cec33a50de40683070611f44810",
+      "sha256": "5a7015cb95d63e339dfa98dca21a7b72d608b3a982e07a04a4c2517bcac871eb",
+      "bytes": 440683,
+      "width": 512,
+      "height": 512
+    },
+    "5b0283fc913326e99c384178e38123ca16cbf27d6273e9727516f273590cde86.png": {
+      "source": "/mnt/personal/galieraf/t2i-realism/data/laion_face/images/3937476005774.png",
+      "source_sha256": "06a2ed2eeca19ff28a93300778a140fbdad96a91c503244099d26c6857e6f57d",
+      "sha256": "5b0283fc913326e99c384178e38123ca16cbf27d6273e9727516f273590cde86",
+      "bytes": 225494,
+      "width": 512,
+      "height": 512
+    },
+    "5c12b6623c75a62f28d5877cf6b433b3ff47cfb4fef1c855cc0ec283f968f95c.png": {
+      "source": "data/generated/laion_face_keep1k_blip_base_v1/512/SD3.5/images/p5508_s5670.png",
+      "source_sha256": "5c12b6623c75a62f28d5877cf6b433b3ff47cfb4fef1c855cc0ec283f968f95c",
+      "sha256": "5c12b6623c75a62f28d5877cf6b433b3ff47cfb4fef1c855cc0ec283f968f95c",
+      "bytes": 332605,
+      "width": 512,
+      "height": 512
+    },
+    "602fb3ebbeedfce6c3410a1dd6a0bcc7635aa7b769f1519d2c40120097c2f7eb.png": {
+      "source": "/mnt/personal/galieraf/t2i-realism/data/laion_face/images/4002639000821.png",
+      "source_sha256": "3804068cea7143bfc3156e1f3e49f6a54582a683bcbd2b2b73f3fd0e20418827",
+      "sha256": "602fb3ebbeedfce6c3410a1dd6a0bcc7635aa7b769f1519d2c40120097c2f7eb",
+      "bytes": 305668,
+      "width": 512,
+      "height": 512
+    },
+    "60a5d06c2305015c494299202402b957949efabe9a48fe0d962b0078ba511879.png": {
+      "source": "data/generated/laion_face_keep1k_blip_base_v1/512/FLUX.2_klein_9B/images/p2751_s3069.png",
+      "source_sha256": "60a5d06c2305015c494299202402b957949efabe9a48fe0d962b0078ba511879",
+      "sha256": "60a5d06c2305015c494299202402b957949efabe9a48fe0d962b0078ba511879",
+      "bytes": 501881,
+      "width": 512,
+      "height": 512
+    },
+    "636b0d6578f145caafbf6412d29b19f4f1fc0bef499e401589f7f03b90f29dd8.png": {
+      "source": "data/generated/laion_face_keep1k_blip_base_v1/512/SD3.5/images/p3471_s3902.png",
+      "source_sha256": "636b0d6578f145caafbf6412d29b19f4f1fc0bef499e401589f7f03b90f29dd8",
+      "sha256": "636b0d6578f145caafbf6412d29b19f4f1fc0bef499e401589f7f03b90f29dd8",
+      "bytes": 288157,
+      "width": 512,
+      "height": 512
+    },
+    "63e200eb638f9fa98664f3e5ee26ea5fc8d433a03648eb7979fc87da677ec600.png": {
+      "source": "data/generated/laion_face_keep1k_blip_base_v1/512/SD3.5/images/p5690_s5838.png",
+      "source_sha256": "63e200eb638f9fa98664f3e5ee26ea5fc8d433a03648eb7979fc87da677ec600",
+      "sha256": "63e200eb638f9fa98664f3e5ee26ea5fc8d433a03648eb7979fc87da677ec600",
+      "bytes": 314171,
+      "width": 512,
+      "height": 512
+    },
+    "6968a14fe41bd30dcaf21d9ab2aa12830f9f507b4410c0b273b9869c6f9d873f.png": {
+      "source": "/mnt/personal/galieraf/t2i-realism/data/laion_face/images/3908891003393.png",
+      "source_sha256": "5b89a3566fb521e6b01a6e756deb547c2f9ce39932c0eca8d88d8845d637bd08",
+      "sha256": "6968a14fe41bd30dcaf21d9ab2aa12830f9f507b4410c0b273b9869c6f9d873f",
+      "bytes": 476301,
+      "width": 512,
+      "height": 512
+    },
+    "696b4c83770bb7b3f82d5f9cd142d18981989de95078c04d780d790568d39ac1.png": {
+      "source": "data/generated/laion_face_keep1k_blip_base_v1/512/SD1.4/images/p4312_s4796.png",
+      "source_sha256": "696b4c83770bb7b3f82d5f9cd142d18981989de95078c04d780d790568d39ac1",
+      "sha256": "696b4c83770bb7b3f82d5f9cd142d18981989de95078c04d780d790568d39ac1",
+      "bytes": 357100,
+      "width": 512,
+      "height": 512
+    },
+    "6c7f16a837e6112fc9fe74d9d7ae03b0620a2b9dd4ced64249490bcf3e2fc3d2.png": {
+      "source": "/mnt/personal/galieraf/t2i-realism/data/laion_face/images/1036920008601.png",
+      "source_sha256": "07b1e12c19f0cbdf5bb65d80c7eb3b0d2b6e4b256de9a42b6b29ec070a129781",
+      "sha256": "6c7f16a837e6112fc9fe74d9d7ae03b0620a2b9dd4ced64249490bcf3e2fc3d2",
+      "bytes": 361920,
+      "width": 512,
+      "height": 512
+    },
+    "6ca9c772f58ce58c532817e57823ec7fde2a454826e5956280cd56fa66d9d2ac.png": {
+      "source": "data/generated/laion_face_keep1k_blip_base_v1/512/FLUX.2_klein_9B/images/p2617_s2942.png",
+      "source_sha256": "6ca9c772f58ce58c532817e57823ec7fde2a454826e5956280cd56fa66d9d2ac",
+      "sha256": "6ca9c772f58ce58c532817e57823ec7fde2a454826e5956280cd56fa66d9d2ac",
+      "bytes": 468958,
+      "width": 512,
+      "height": 512
+    },
+    "6dc270e4b14af66a48ccc9249c3ed5c79b4263fd1dcc2ca236d09eb4773c210d.png": {
+      "source": "data/generated/laion_face_keep1k_blip_base_v1/512/FLUX.2_klein_9B/images/p0321_s1120.png",
+      "source_sha256": "6dc270e4b14af66a48ccc9249c3ed5c79b4263fd1dcc2ca236d09eb4773c210d",
+      "sha256": "6dc270e4b14af66a48ccc9249c3ed5c79b4263fd1dcc2ca236d09eb4773c210d",
+      "bytes": 455025,
+      "width": 512,
+      "height": 512
+    },
+    "6ed86f12e8fa6a463017659da51e88ca659b74d2ca6cc2d2539c741fd6b73997.png": {
+      "source": "/mnt/personal/galieraf/t2i-realism/data/laion_face/images/10633030180.png",
+      "source_sha256": "e511495903d3b7cafa023b6c996f8555e56035fc0fe287cac31c5aaa1cc14b51",
+      "sha256": "6ed86f12e8fa6a463017659da51e88ca659b74d2ca6cc2d2539c741fd6b73997",
+      "bytes": 308369,
+      "width": 512,
+      "height": 512
+    },
+    "708a51aeb5dbe8c3247976d679412d54a1a34ee185146deb21082e3fb71c9597.png": {
+      "source": "/mnt/personal/galieraf/t2i-realism/data/laion_face/images/3148133002080.png",
+      "source_sha256": "054ef8d27e2e0402a14c465f95c29c09357e1adbcab58f40563f57f3235f6093",
+      "sha256": "708a51aeb5dbe8c3247976d679412d54a1a34ee185146deb21082e3fb71c9597",
+      "bytes": 452835,
+      "width": 512,
+      "height": 512
+    },
+    "72e4c101e714c27dd8db4ad744fdaff360b762e3f86d72ec3897380d197e6ec4.png": {
+      "source": "/mnt/personal/galieraf/t2i-realism/data/laion_face/images/2745390008104.png",
+      "source_sha256": "ea09cc94c05e20e582bc03b6b414786cae440bcdb68506cdd27933a65ffd2fe1",
+      "sha256": "72e4c101e714c27dd8db4ad744fdaff360b762e3f86d72ec3897380d197e6ec4",
+      "bytes": 387165,
+      "width": 512,
+      "height": 512
+    },
+    "749b141995e771e7a39cb85ab4759952ca51568794ad97a13eeb2baf3b15a13b.png": {
+      "source": "data/generated/laion_face_keep1k_blip_base_v1/512/SD3.5/images/p6461_s6622.png",
+      "source_sha256": "749b141995e771e7a39cb85ab4759952ca51568794ad97a13eeb2baf3b15a13b",
+      "sha256": "749b141995e771e7a39cb85ab4759952ca51568794ad97a13eeb2baf3b15a13b",
+      "bytes": 441951,
+      "width": 512,
+      "height": 512
+    },
+    "7a1050bf91687b94b225a50f14de5e3c66a1d564298cd045008aabbad65b1115.png": {
+      "source": "/mnt/personal/galieraf/t2i-realism/data/laion_face/images/3229355020206.png",
+      "source_sha256": "3e9c10838f1e1baff00b03c424718ffc8559a9e0919411cd49404d9f2f15cee9",
+      "sha256": "7a1050bf91687b94b225a50f14de5e3c66a1d564298cd045008aabbad65b1115",
+      "bytes": 464811,
+      "width": 512,
+      "height": 512
+    },
+    "7bbffdc30bed5a9ad28ff7225db2e88a2b691f7e9381ba451c3d2367d7eb1ec5.png": {
+      "source": "data/generated/laion_face_keep1k_blip_base_v1/512/FLUX.2_klein_9B/images/p1168_s1469.png",
+      "source_sha256": "7bbffdc30bed5a9ad28ff7225db2e88a2b691f7e9381ba451c3d2367d7eb1ec5",
+      "sha256": "7bbffdc30bed5a9ad28ff7225db2e88a2b691f7e9381ba451c3d2367d7eb1ec5",
+      "bytes": 422061,
+      "width": 512,
+      "height": 512
+    },
+    "7bdaf5f46cd9ccc94adb77d41398654f75ad01f9fa0e32d341b95484e3e016e0.png": {
+      "source": "/mnt/personal/galieraf/t2i-realism/data/laion_face/images/1619083014189.png",
+      "source_sha256": "0cb01cc07416f07877cdcce865febde7f545fcfab482e783a8c521102a1ae420",
+      "sha256": "7bdaf5f46cd9ccc94adb77d41398654f75ad01f9fa0e32d341b95484e3e016e0",
+      "bytes": 185816,
+      "width": 512,
+      "height": 512
+    },
+    "7e4673c768d5078a68d4979c75ec764ce37004fb7b4113f73b1b22f09fe31331.png": {
+      "source": "data/generated/laion_face_keep1k_blip_base_v1/512/FLUX.2_klein_9B/images/p1666_s1828.png",
+      "source_sha256": "7e4673c768d5078a68d4979c75ec764ce37004fb7b4113f73b1b22f09fe31331",
+      "sha256": "7e4673c768d5078a68d4979c75ec764ce37004fb7b4113f73b1b22f09fe31331",
+      "bytes": 340670,
+      "width": 512,
+      "height": 512
+    },
+    "7eacb8aaa18e5a3849c3fcbf547a50400c4467c7a396fb82b3243565c5f8c6fb.png": {
+      "source": "data/generated/laion_face_keep1k_blip_base_v1/512/FLUX.2_klein_9B/images/p0952_s1361.png",
+      "source_sha256": "7eacb8aaa18e5a3849c3fcbf547a50400c4467c7a396fb82b3243565c5f8c6fb",
+      "sha256": "7eacb8aaa18e5a3849c3fcbf547a50400c4467c7a396fb82b3243565c5f8c6fb",
+      "bytes": 386901,
+      "width": 512,
+      "height": 512
+    },
+    "81d5503b61dd56b839874c88c608e64857f9b1082627d2ddbdba1f9c422a5632.png": {
+      "source": "/mnt/personal/galieraf/t2i-realism/data/laion_face/images/570442005212.png",
+      "source_sha256": "3240efc733a5533ed43c17163779515d4ac35836f0993d6491c67b3bffe0f5f8",
+      "sha256": "81d5503b61dd56b839874c88c608e64857f9b1082627d2ddbdba1f9c422a5632",
+      "bytes": 378954,
+      "width": 512,
+      "height": 512
+    },
+    "8318507cca383bafca411ab45e8584acfd659ea49c9cbe8f632c206f793b5c3f.png": {
+      "source": "/mnt/personal/galieraf/t2i-realism/data/laion_face/images/5386105778.png",
+      "source_sha256": "358d9b104a7d89b5a9370203dd07d6b5037792318d7edc95da19e0c990f57c0b",
+      "sha256": "8318507cca383bafca411ab45e8584acfd659ea49c9cbe8f632c206f793b5c3f",
+      "bytes": 407229,
+      "width": 512,
+      "height": 512
+    },
+    "8586e2b1f00f5fbeae4a79191a4996f58868d7fd3d5ad551a739f50310f798d3.png": {
+      "source": "/mnt/personal/galieraf/t2i-realism/data/laion_face/images/3361304035475.png",
+      "source_sha256": "a20f21577e8b8579e63988507d7df7dff37bc5776c5d4d2dd5548cce23490ef8",
+      "sha256": "8586e2b1f00f5fbeae4a79191a4996f58868d7fd3d5ad551a739f50310f798d3",
+      "bytes": 432145,
+      "width": 512,
+      "height": 512
+    },
+    "876afd47d93cc9d8a3068d6ef76808ccdc0acbedc93e1e45679313e49175b0fa.png": {
+      "source": "data/generated/laion_face_keep1k_blip_base_v1/512/SD1.4/images/p2338_s2603.png",
+      "source_sha256": "876afd47d93cc9d8a3068d6ef76808ccdc0acbedc93e1e45679313e49175b0fa",
+      "sha256": "876afd47d93cc9d8a3068d6ef76808ccdc0acbedc93e1e45679313e49175b0fa",
+      "bytes": 329214,
+      "width": 512,
+      "height": 512
+    },
+    "87e52f019b6d3d4afb8a59047d871b03aa2c7b022839a308a0bbbacd01faea49.png": {
+      "source": "/mnt/personal/galieraf/t2i-realism/data/laion_face/images/3275954023984.png",
+      "source_sha256": "31d7ca232e492974f8cdeefe8b1d1258b099345639d38d869947260ff9f9437c",
+      "sha256": "87e52f019b6d3d4afb8a59047d871b03aa2c7b022839a308a0bbbacd01faea49",
+      "bytes": 370163,
+      "width": 512,
+      "height": 512
+    },
+    "88e275b5465b37233e0f5d7238157a8bdee247a004f41579721ab12f05dff4c4.png": {
+      "source": "data/generated/laion_face_keep1k_blip_base_v1/512/SD3.5/images/p4606_s5052.png",
+      "source_sha256": "88e275b5465b37233e0f5d7238157a8bdee247a004f41579721ab12f05dff4c4",
+      "sha256": "88e275b5465b37233e0f5d7238157a8bdee247a004f41579721ab12f05dff4c4",
+      "bytes": 330061,
+      "width": 512,
+      "height": 512
+    },
+    "89926fe661f0ffaad74776ef8b73fccd11aee4b005cbd297163fe6650e76307a.png": {
+      "source": "/mnt/personal/galieraf/t2i-realism/data/laion_face/images/3631072021635.png",
+      "source_sha256": "e05ed2ea49e77eb67e44f1489188d59b960069ae47befa7c3d2c3e760ecace2e",
+      "sha256": "89926fe661f0ffaad74776ef8b73fccd11aee4b005cbd297163fe6650e76307a",
+      "bytes": 407273,
+      "width": 512,
+      "height": 512
+    },
+    "93545b0421fa1c6392416e1472afa6369f78337abbe1ea9e408b97f65b307ee4.png": {
+      "source": "data/generated/laion_face_keep1k_blip_base_v1/512/SD3.5/images/p0714_s1268.png",
+      "source_sha256": "93545b0421fa1c6392416e1472afa6369f78337abbe1ea9e408b97f65b307ee4",
+      "sha256": "93545b0421fa1c6392416e1472afa6369f78337abbe1ea9e408b97f65b307ee4",
+      "bytes": 373588,
+      "width": 512,
+      "height": 512
+    },
+    "958dcaf236be191c354d1da0d26c3c4a40f4caa3de1ff58c745f376b69effbe9.png": {
+      "source": "data/generated/laion_face_keep1k_blip_base_v1/512/SD1.4/images/p2975_s3390.png",
+      "source_sha256": "958dcaf236be191c354d1da0d26c3c4a40f4caa3de1ff58c745f376b69effbe9",
+      "sha256": "958dcaf236be191c354d1da0d26c3c4a40f4caa3de1ff58c745f376b69effbe9",
+      "bytes": 429327,
+      "width": 512,
+      "height": 512
+    },
+    "96eb598c7d7ee3be7a4ef08900ea5aae47bb02c42d132e81ede7adea2204202e.png": {
+      "source": "data/generated/laion_face_keep1k_blip_base_v1/512/SD3.5/images/p3010_s3432.png",
+      "source_sha256": "96eb598c7d7ee3be7a4ef08900ea5aae47bb02c42d132e81ede7adea2204202e",
+      "sha256": "96eb598c7d7ee3be7a4ef08900ea5aae47bb02c42d132e81ede7adea2204202e",
+      "bytes": 334532,
+      "width": 512,
+      "height": 512
+    },
+    "986afb6598bd7eab84ae6bd65f18e88e1bcbf586778cf6a21d86985e46f000d8.png": {
+      "source": "data/generated/laion_face_keep1k_blip_base_v1/512/SD1.4/images/p0881_s1347.png",
+      "source_sha256": "986afb6598bd7eab84ae6bd65f18e88e1bcbf586778cf6a21d86985e46f000d8",
+      "sha256": "986afb6598bd7eab84ae6bd65f18e88e1bcbf586778cf6a21d86985e46f000d8",
+      "bytes": 419447,
+      "width": 512,
+      "height": 512
+    },
+    "989a608bf935064d84170985350b7b2e53759de008cadad09078d75e88bf2b99.png": {
+      "source": "data/generated/laion_face_keep1k_blip_base_v1/512/SD3.5/images/p2750_s3065.png",
+      "source_sha256": "989a608bf935064d84170985350b7b2e53759de008cadad09078d75e88bf2b99",
+      "sha256": "989a608bf935064d84170985350b7b2e53759de008cadad09078d75e88bf2b99",
+      "bytes": 385802,
+      "width": 512,
+      "height": 512
+    },
+    "9ae9892de94b340a01863e056015cd3bd55ac05d9cf1c9e060fe2fe82f186ac1.png": {
+      "source": "/mnt/personal/galieraf/t2i-realism/data/laion_face/images/3479025024120.png",
+      "source_sha256": "b103ba6a4c6d4c7d3274ab682c0758f74c07db0c11196fd44c82d389fe35b0b6",
+      "sha256": "9ae9892de94b340a01863e056015cd3bd55ac05d9cf1c9e060fe2fe82f186ac1",
+      "bytes": 367624,
+      "width": 512,
+      "height": 512
+    },
+    "9b25a3730ba4b08dda309ed9eca221acde56869729c281e30fc1ea9b1736b8a2.png": {
+      "source": "data/generated/laion_face_keep1k_blip_base_v1/512/SD1.4/images/p0364_s1131.png",
+      "source_sha256": "9b25a3730ba4b08dda309ed9eca221acde56869729c281e30fc1ea9b1736b8a2",
+      "sha256": "9b25a3730ba4b08dda309ed9eca221acde56869729c281e30fc1ea9b1736b8a2",
+      "bytes": 382681,
+      "width": 512,
+      "height": 512
+    },
+    "9d314112fc08781ba0af6961e5b59726e4090a1e7de174c021590f727c9892d8.png": {
+      "source": "/mnt/personal/galieraf/t2i-realism/data/laion_face/images/3198245013125.png",
+      "source_sha256": "d864da7608e6ed189882faa47106f3f7aa4910cec28a59ca0ebef6d5e4960180",
+      "sha256": "9d314112fc08781ba0af6961e5b59726e4090a1e7de174c021590f727c9892d8",
+      "bytes": 528761,
+      "width": 512,
+      "height": 512
+    },
+    "9fbd038734666a7970614f5679996273b4ada324f0a10e573bf4914c59c3f388.png": {
+      "source": "data/generated/laion_face_keep1k_blip_base_v1/512/SD1.4/images/p1323_s1581.png",
+      "source_sha256": "9fbd038734666a7970614f5679996273b4ada324f0a10e573bf4914c59c3f388",
+      "sha256": "9fbd038734666a7970614f5679996273b4ada324f0a10e573bf4914c59c3f388",
+      "bytes": 441358,
+      "width": 512,
+      "height": 512
+    },
+    "a04d3ec1ab7100415dd2ae0eaaee3eb9682460486889af9c968b27fc2b2ec0d1.png": {
+      "source": "data/generated/laion_face_keep1k_blip_base_v1/512/FLUX.2_klein_9B/images/p1869_s2083.png",
+      "source_sha256": "a04d3ec1ab7100415dd2ae0eaaee3eb9682460486889af9c968b27fc2b2ec0d1",
+      "sha256": "a04d3ec1ab7100415dd2ae0eaaee3eb9682460486889af9c968b27fc2b2ec0d1",
+      "bytes": 432980,
+      "width": 512,
+      "height": 512
+    },
+    "a3f07bab206833c6e71e8de78c0734b2c5d47c32ab9f1109f088bd5f771a3daf.png": {
+      "source": "/mnt/personal/galieraf/t2i-realism/data/laion_face/images/1292488017537.png",
+      "source_sha256": "11d5593c4e4c33c67308515e4be56fb55bfcf3251db1f7aa2c1975591db9eb0b",
+      "sha256": "a3f07bab206833c6e71e8de78c0734b2c5d47c32ab9f1109f088bd5f771a3daf",
+      "bytes": 418101,
+      "width": 512,
+      "height": 512
+    },
+    "a42a74522c74e5aca01d33f53148bb757882d603c8a16f4f7d7312d1f823d635.png": {
+      "source": "data/generated/laion_face_keep1k_blip_base_v1/512/FLUX.2_klein_9B/images/p4003_s4542.png",
+      "source_sha256": "a42a74522c74e5aca01d33f53148bb757882d603c8a16f4f7d7312d1f823d635",
+      "sha256": "a42a74522c74e5aca01d33f53148bb757882d603c8a16f4f7d7312d1f823d635",
+      "bytes": 458561,
+      "width": 512,
+      "height": 512
+    },
+    "a8e849436c70f2ab2d20f4bdb549034f088c69d36443a0096a05102ed9897e92.png": {
+      "source": "data/generated/laion_face_keep1k_blip_base_v1/512/SD3.5/images/p5278_s5538.png",
+      "source_sha256": "a8e849436c70f2ab2d20f4bdb549034f088c69d36443a0096a05102ed9897e92",
+      "sha256": "a8e849436c70f2ab2d20f4bdb549034f088c69d36443a0096a05102ed9897e92",
+      "bytes": 451223,
+      "width": 512,
+      "height": 512
+    },
+    "ab461d355543dbd5610f44cfaa0c8ef6057d1979ada72789a53b80d972391628.png": {
+      "source": "data/generated/laion_face_keep1k_blip_base_v1/512/FLUX.2_klein_9B/images/p0791_s1309.png",
+      "source_sha256": "ab461d355543dbd5610f44cfaa0c8ef6057d1979ada72789a53b80d972391628",
+      "sha256": "ab461d355543dbd5610f44cfaa0c8ef6057d1979ada72789a53b80d972391628",
+      "bytes": 270123,
+      "width": 512,
+      "height": 512
+    },
+    "acc196e6a6a21d9993562e93b79a5f4f00a828dc16e52adf4e7389145d015fe5.png": {
+      "source": "data/generated/laion_face_keep1k_blip_base_v1/512/FLUX.2_klein_9B/images/p3198_s3667.png",
+      "source_sha256": "acc196e6a6a21d9993562e93b79a5f4f00a828dc16e52adf4e7389145d015fe5",
+      "sha256": "acc196e6a6a21d9993562e93b79a5f4f00a828dc16e52adf4e7389145d015fe5",
+      "bytes": 414324,
+      "width": 512,
+      "height": 512
+    },
+    "adc430e47b68fbceb62dfe083ed741e45390b64075ab3e270b7161eca07839e2.png": {
+      "source": "/mnt/personal/galieraf/t2i-realism/data/laion_face/images/1190014017567.png",
+      "source_sha256": "b8668963b4c412206e887d7afd46477c3dc01de6f5af49a6df597b97e4450c80",
+      "sha256": "adc430e47b68fbceb62dfe083ed741e45390b64075ab3e270b7161eca07839e2",
+      "bytes": 312976,
+      "width": 512,
+      "height": 512
+    },
+    "b03d6dc59d195decb88659c0689e83e0fb32321723e0c7fc9d1f902791e27124.png": {
+      "source": "/mnt/personal/galieraf/t2i-realism/data/laion_face/images/2538814007308.png",
+      "source_sha256": "4f10f91a859c8207db67c33ac294525296b78be6788c8b9b3be5c1148a19fb42",
+      "sha256": "b03d6dc59d195decb88659c0689e83e0fb32321723e0c7fc9d1f902791e27124",
+      "bytes": 311275,
+      "width": 512,
+      "height": 512
+    },
+    "b32b9a398e216e0b03afdab4693fb44e97fc9b09ca47400c5d05f5939423a982.png": {
+      "source": "/mnt/personal/galieraf/t2i-realism/data/laion_face/images/3882602010984.png",
+      "source_sha256": "d3f4aa8496341361eb314b65c6e6d9b55e624f64f3222a320467947454cb473d",
+      "sha256": "b32b9a398e216e0b03afdab4693fb44e97fc9b09ca47400c5d05f5939423a982",
+      "bytes": 546950,
+      "width": 512,
+      "height": 512
+    },
+    "b8c0bdfa5d391aff2413b50add3248e4e0b6576d9a78f8265be9c282caea9986.png": {
+      "source": "/mnt/personal/galieraf/t2i-realism/data/laion_face/images/4226580013713.png",
+      "source_sha256": "25b0bade49219894812c391b81dfd46b66b7de86ac1e72d6e248c2942e12d487",
+      "sha256": "b8c0bdfa5d391aff2413b50add3248e4e0b6576d9a78f8265be9c282caea9986",
+      "bytes": 607093,
+      "width": 512,
+      "height": 512
+    },
+    "bd89d0a4d1a6a46ecf64b6fa1c550a03d3aafda8fbe4ba43f25fc759c4c44cf3.png": {
+      "source": "data/generated/laion_face_keep1k_blip_base_v1/512/SD3.5/images/p3758_s4210.png",
+      "source_sha256": "bd89d0a4d1a6a46ecf64b6fa1c550a03d3aafda8fbe4ba43f25fc759c4c44cf3",
+      "sha256": "bd89d0a4d1a6a46ecf64b6fa1c550a03d3aafda8fbe4ba43f25fc759c4c44cf3",
+      "bytes": 333924,
+      "width": 512,
+      "height": 512
+    },
+    "bed11f748735ae164aa26786513af4db33e8fe6fe1e0603c2ee1e6b507bd92af.png": {
+      "source": "/mnt/personal/galieraf/t2i-realism/data/laion_face/images/1954753013002.png",
+      "source_sha256": "3997b7c599dbbcd45281656cd5e604b60ee6639275b89cd2ccc1d463d75723a5",
+      "sha256": "bed11f748735ae164aa26786513af4db33e8fe6fe1e0603c2ee1e6b507bd92af",
+      "bytes": 225042,
+      "width": 512,
+      "height": 512
+    },
+    "c004b719ef74ed5e2c8a80736992e175f33740023d58475db16246ebc0f0f9a7.png": {
+      "source": "/mnt/personal/galieraf/t2i-realism/data/laion_face/images/3528726015500.png",
+      "source_sha256": "f2756666e59ed51c37200430be88423983b1c1dc1c65a8b09f6d016480634113",
+      "sha256": "c004b719ef74ed5e2c8a80736992e175f33740023d58475db16246ebc0f0f9a7",
+      "bytes": 130339,
+      "width": 512,
+      "height": 512
+    },
+    "c16e00e87c84361716eda20b36c116caa3adbd980a5ac6a81cd7c733a4c70d38.png": {
+      "source": "/mnt/personal/galieraf/t2i-realism/data/laion_face/images/23944011129.png",
+      "source_sha256": "8aaaa4c1feef8e42201adc4465d530a949cdda50cab3f9e829a0f6031183eeff",
+      "sha256": "c16e00e87c84361716eda20b36c116caa3adbd980a5ac6a81cd7c733a4c70d38",
+      "bytes": 234985,
+      "width": 512,
+      "height": 512
+    },
+    "c3338008b48a449d66f3d32ef40465751f219b158d97cdb3b87be6e5b12166a9.png": {
+      "source": "/mnt/personal/galieraf/t2i-realism/data/laion_face/images/116047006754.png",
+      "source_sha256": "ab1c882558aa407f66895b2cbd445cfe2ebb7f1fd1781771e919b8d3d526dbea",
+      "sha256": "c3338008b48a449d66f3d32ef40465751f219b158d97cdb3b87be6e5b12166a9",
+      "bytes": 507915,
+      "width": 512,
+      "height": 512
+    },
+    "c537cf31c3ab4850f7de331fed090e6f33140e9bec4753344d2968eb0f5d7962.png": {
+      "source": "data/generated/laion_face_keep1k_blip_base_v1/512/SD1.4/images/p4045_s4556.png",
+      "source_sha256": "c537cf31c3ab4850f7de331fed090e6f33140e9bec4753344d2968eb0f5d7962",
+      "sha256": "c537cf31c3ab4850f7de331fed090e6f33140e9bec4753344d2968eb0f5d7962",
+      "bytes": 418846,
+      "width": 512,
+      "height": 512
+    },
+    "c5e65724777c99b6c8fd442a9be6bbd752aba672681402e4fd5001a9af0e52f2.png": {
+      "source": "/mnt/personal/galieraf/t2i-realism/data/laion_face/images/2419049031856.png",
+      "source_sha256": "ff74467158bf1043bc930629cb3f7a8376560b84db2902d3ab6393909e259084",
+      "sha256": "c5e65724777c99b6c8fd442a9be6bbd752aba672681402e4fd5001a9af0e52f2",
+      "bytes": 424017,
+      "width": 512,
+      "height": 512
+    },
+    "c7ac37ee8bc18710b201ec7fa167e5fbba3db4b93423e43249d9304833b04fc1.png": {
+      "source": "/mnt/personal/galieraf/t2i-realism/data/laion_face/images/71937006911.png",
+      "source_sha256": "731df1fcfb806314c18245e77af25fa84f3fe4c97bd02a98af2bcfd6a54073e7",
+      "sha256": "c7ac37ee8bc18710b201ec7fa167e5fbba3db4b93423e43249d9304833b04fc1",
+      "bytes": 365378,
+      "width": 512,
+      "height": 512
+    },
+    "c87e407e31ac9ac1f4d2b42132a61b13e2b1669e18f1c96bbfba93fee84cbe27.png": {
+      "source": "/mnt/personal/galieraf/t2i-realism/data/laion_face/images/1901058007766.png",
+      "source_sha256": "649149993b63508db16f735449ae8047060219b48edd27efd128a806ac9b577f",
+      "sha256": "c87e407e31ac9ac1f4d2b42132a61b13e2b1669e18f1c96bbfba93fee84cbe27",
+      "bytes": 574281,
+      "width": 512,
+      "height": 512
+    },
+    "c939bcf567254cc0de9cdd1e51b9472229d6ca6d5dde9aa2f6ee6c702525cd38.png": {
+      "source": "/mnt/personal/galieraf/t2i-realism/data/laion_face/images/2600555060965.png",
+      "source_sha256": "1922a7026c7dca26478a2672402feffedacfc8d607ffa9fd9d2dfb9ed55c2cc7",
+      "sha256": "c939bcf567254cc0de9cdd1e51b9472229d6ca6d5dde9aa2f6ee6c702525cd38",
+      "bytes": 291017,
+      "width": 512,
+      "height": 512
+    },
+    "cca4a7b287db8b322a307b49acc3e9bbc53b9b2dec7b294118005d38fda7e646.png": {
+      "source": "/mnt/personal/galieraf/t2i-realism/data/laion_face/images/3010849011117.png",
+      "source_sha256": "7f49f1d8e8d33a5e76993e9596f0e8dcd0a10c37f0b17236f4469b19f8015d5b",
+      "sha256": "cca4a7b287db8b322a307b49acc3e9bbc53b9b2dec7b294118005d38fda7e646",
+      "bytes": 468082,
+      "width": 512,
+      "height": 512
+    },
+    "cd86c30e348f84f50ddd1a2fce9ef42a2d235390b8fccd0d772ebf33e6af33e5.png": {
+      "source": "/mnt/personal/galieraf/t2i-realism/data/laion_face/images/3443068024021.png",
+      "source_sha256": "1ae8a1b7351ba32f0e60ae2591b2398625879f4099f85ab46f7c707914f9fb80",
+      "sha256": "cd86c30e348f84f50ddd1a2fce9ef42a2d235390b8fccd0d772ebf33e6af33e5",
+      "bytes": 138837,
+      "width": 512,
+      "height": 512
+    },
+    "ceb9328a443c8acd119e5b42089f984db839795e45c41f63c1d87f6030c7b11b.png": {
+      "source": "/mnt/personal/galieraf/t2i-realism/data/laion_face/images/3828448010733.png",
+      "source_sha256": "5af980c5241a22c0a9d629ffe6f021715d39290bae77dd6393f6ca9982017c22",
+      "sha256": "ceb9328a443c8acd119e5b42089f984db839795e45c41f63c1d87f6030c7b11b",
+      "bytes": 345885,
+      "width": 512,
+      "height": 512
+    },
+    "d115f766374f1fd851ab4ef06b8f0bcf0e7c669d45e1f7f6b1b66e72c6c0bf25.png": {
+      "source": "data/generated/laion_face_keep1k_blip_base_v1/512/SD3.5/images/p6250_s6304.png",
+      "source_sha256": "d115f766374f1fd851ab4ef06b8f0bcf0e7c669d45e1f7f6b1b66e72c6c0bf25",
+      "sha256": "d115f766374f1fd851ab4ef06b8f0bcf0e7c669d45e1f7f6b1b66e72c6c0bf25",
+      "bytes": 374551,
+      "width": 512,
+      "height": 512
+    },
+    "d2dbda8fe3ff07eb14f1a53df9782ed39e1dba3c6c64c88b696522f748a19f90.png": {
+      "source": "/mnt/personal/galieraf/t2i-realism/data/laion_face/images/1943113011167.png",
+      "source_sha256": "504cb8ca59bd472da394185e3e738d0411c54245c48d7222f8be77483008aa90",
+      "sha256": "d2dbda8fe3ff07eb14f1a53df9782ed39e1dba3c6c64c88b696522f748a19f90",
+      "bytes": 200480,
+      "width": 512,
+      "height": 512
+    },
+    "d4ec4115a3b9b27dbcdd9bc4fc2f8a8a316bd53610eca2a0854fb975177ee8ba.png": {
+      "source": "/mnt/personal/galieraf/t2i-realism/data/laion_face/images/2958150004788.png",
+      "source_sha256": "56680bd0a1b6a3e223085ef633a9f5f46e2c07a98aa8610404c3fbf2861a086c",
+      "sha256": "d4ec4115a3b9b27dbcdd9bc4fc2f8a8a316bd53610eca2a0854fb975177ee8ba",
+      "bytes": 460421,
+      "width": 512,
+      "height": 512
+    },
+    "d5f391eeb77bdb2b4bf83df50a1b61c03847badec4bd6ab4b887577f398ec4b8.png": {
+      "source": "data/generated/laion_face_keep1k_blip_base_v1/512/SD1.4/images/p0595_s1225.png",
+      "source_sha256": "d5f391eeb77bdb2b4bf83df50a1b61c03847badec4bd6ab4b887577f398ec4b8",
+      "sha256": "d5f391eeb77bdb2b4bf83df50a1b61c03847badec4bd6ab4b887577f398ec4b8",
+      "bytes": 466287,
+      "width": 512,
+      "height": 512
+    },
+    "d7b2bc1c9c1949dae805c2152d20f492fdfbb6f35d174caf895a2f43f8c1804d.png": {
+      "source": "data/generated/laion_face_keep1k_blip_base_v1/512/SD3.5/images/p1350_s1608.png",
+      "source_sha256": "d7b2bc1c9c1949dae805c2152d20f492fdfbb6f35d174caf895a2f43f8c1804d",
+      "sha256": "d7b2bc1c9c1949dae805c2152d20f492fdfbb6f35d174caf895a2f43f8c1804d",
+      "bytes": 240756,
+      "width": 512,
+      "height": 512
+    },
+    "d8bf838b2306379cee986ec6cc5b136a4c476d9e7488e7a16216e47f9ea69db2.png": {
+      "source": "/mnt/personal/galieraf/t2i-realism/data/laion_face/images/3620162010261.png",
+      "source_sha256": "64e33ba9972bccf3cc252c6a7557d56be5700fc67ab7b9e25a02cf1bad1242d2",
+      "sha256": "d8bf838b2306379cee986ec6cc5b136a4c476d9e7488e7a16216e47f9ea69db2",
+      "bytes": 148077,
+      "width": 512,
+      "height": 512
+    },
+    "dc8cffb88e06e64773eea03f6012ebaa954c38c3c50ab72afba0ca93adc25310.png": {
+      "source": "data/generated/laion_face_keep1k_blip_base_v1/512/SD1.4/images/p3219_s3682.png",
+      "source_sha256": "dc8cffb88e06e64773eea03f6012ebaa954c38c3c50ab72afba0ca93adc25310",
+      "sha256": "dc8cffb88e06e64773eea03f6012ebaa954c38c3c50ab72afba0ca93adc25310",
+      "bytes": 426620,
+      "width": 512,
+      "height": 512
+    },
+    "de2d04a20a86adbb96a342b41a644fa8b8c11bc3b547d5d99a46ff4d175b83fe.png": {
+      "source": "data/generated/laion_face_keep1k_blip_base_v1/512/SD3.5/images/p5936_s6034.png",
+      "source_sha256": "de2d04a20a86adbb96a342b41a644fa8b8c11bc3b547d5d99a46ff4d175b83fe",
+      "sha256": "de2d04a20a86adbb96a342b41a644fa8b8c11bc3b547d5d99a46ff4d175b83fe",
+      "bytes": 338301,
+      "width": 512,
+      "height": 512
+    },
+    "de7bc4ceb66ac38b994ad46dfc3a5b7b95e7d969b1f93d7b9e89c017dfc1061b.png": {
+      "source": "data/generated/laion_face_keep1k_blip_base_v1/512/SD3.5/images/p3268_s3737.png",
+      "source_sha256": "de7bc4ceb66ac38b994ad46dfc3a5b7b95e7d969b1f93d7b9e89c017dfc1061b",
+      "sha256": "de7bc4ceb66ac38b994ad46dfc3a5b7b95e7d969b1f93d7b9e89c017dfc1061b",
+      "bytes": 357149,
+      "width": 512,
+      "height": 512
+    },
+    "dff6f609dcfde2ce57cfef09b2767b2626fc08eed72c533ead16ac3f5c4c27de.png": {
+      "source": "data/generated/laion_face_keep1k_blip_base_v1/512/SD1.4/images/p5368_s5583.png",
+      "source_sha256": "dff6f609dcfde2ce57cfef09b2767b2626fc08eed72c533ead16ac3f5c4c27de",
+      "sha256": "dff6f609dcfde2ce57cfef09b2767b2626fc08eed72c533ead16ac3f5c4c27de",
+      "bytes": 461868,
+      "width": 512,
+      "height": 512
+    },
+    "e1048451816ca4069c4d166a79a3d04135cecdde9c5a6d7b68451f2ff7551501.png": {
+      "source": "/mnt/personal/galieraf/t2i-realism/data/laion_face/images/3182569010210.png",
+      "source_sha256": "5d8b119f163e8e61de86f6565ef9bb233701ba572bdd1c63a756ee824748eb1a",
+      "sha256": "e1048451816ca4069c4d166a79a3d04135cecdde9c5a6d7b68451f2ff7551501",
+      "bytes": 508055,
+      "width": 512,
+      "height": 512
+    },
+    "e37b90328f61159d446fd07c65d824de144a0980bb524698c325320e73b13be9.png": {
+      "source": "/mnt/personal/galieraf/t2i-realism/data/laion_face/images/3582946025308.png",
+      "source_sha256": "f50244c3198b3ca73be77fbb4957e4203e843331e8561dc5ce296f75fcd7d778",
+      "sha256": "e37b90328f61159d446fd07c65d824de144a0980bb524698c325320e73b13be9",
+      "bytes": 461875,
+      "width": 512,
+      "height": 512
+    },
+    "e3fbddd45b32686f326d7840026d02d00cf39bc4cbaa4224a9be88149a80612a.png": {
+      "source": "data/generated/laion_face_keep1k_blip_base_v1/512/FLUX.2_klein_9B/images/p5144_s5432.png",
+      "source_sha256": "e3fbddd45b32686f326d7840026d02d00cf39bc4cbaa4224a9be88149a80612a",
+      "sha256": "e3fbddd45b32686f326d7840026d02d00cf39bc4cbaa4224a9be88149a80612a",
+      "bytes": 487741,
+      "width": 512,
+      "height": 512
+    },
+    "e9ea8b9ca1c7c9f56158020214990b6bb416d049528719b1a4b161406cac5961.png": {
+      "source": "/mnt/personal/galieraf/t2i-realism/data/laion_face/images/3257096017738.png",
+      "source_sha256": "89ed474464aebfb02341ce92cee3c6aa849a17702ca7b97d228bfadd221eb34a",
+      "sha256": "e9ea8b9ca1c7c9f56158020214990b6bb416d049528719b1a4b161406cac5961",
+      "bytes": 446441,
+      "width": 512,
+      "height": 512
+    },
+    "eebbd29a6bc40a74c3f9a332452332a0e3e5144c85e91a90f90ad2ddd80dd29d.png": {
+      "source": "/mnt/personal/galieraf/t2i-realism/data/laion_face/images/3475754016720.png",
+      "source_sha256": "27718fed44e576f37f8493a09ff4f4f069135a1a42d4e369f2e0acf13238813e",
+      "sha256": "eebbd29a6bc40a74c3f9a332452332a0e3e5144c85e91a90f90ad2ddd80dd29d",
+      "bytes": 561823,
+      "width": 512,
+      "height": 512
+    },
+    "f1370df942a2e99c6213990b95d4ea1f47b6449dfcc9bb6be42737ef8239860f.png": {
+      "source": "/mnt/personal/galieraf/t2i-realism/data/laion_face/images/1073832026418.png",
+      "source_sha256": "6d31b81e3dfbcc2243370a5fb2cf5bc531f991881f9ab771544042465de10089",
+      "sha256": "f1370df942a2e99c6213990b95d4ea1f47b6449dfcc9bb6be42737ef8239860f",
+      "bytes": 360456,
+      "width": 512,
+      "height": 512
+    },
+    "f168b91311871a5b519b7d389669bcd620be39ff6c210f493910f33ea0b63fc4.png": {
+      "source": "data/generated/laion_face_keep1k_blip_base_v1/512/FLUX.2_klein_9B/images/p4214_s4733.png",
+      "source_sha256": "f168b91311871a5b519b7d389669bcd620be39ff6c210f493910f33ea0b63fc4",
+      "sha256": "f168b91311871a5b519b7d389669bcd620be39ff6c210f493910f33ea0b63fc4",
+      "bytes": 558724,
+      "width": 512,
+      "height": 512
+    },
+    "f57ce3e744dfb5a8b310e6f3a3014675fd1e29eb536ac517f13fc8f5ca2dbe1d.png": {
+      "source": "/mnt/personal/galieraf/t2i-realism/data/laion_face/images/3217731010054.png",
+      "source_sha256": "6916a7e35c7c915e66915526eb29260842828b9280e877b810c1f3e8782f9173",
+      "sha256": "f57ce3e744dfb5a8b310e6f3a3014675fd1e29eb536ac517f13fc8f5ca2dbe1d",
+      "bytes": 385681,
+      "width": 512,
+      "height": 512
+    },
+    "f82fd037f16ce00847f64aa6dc999a5f43cc3a9525825a1fa3d8b403502be270.png": {
+      "source": "data/generated/laion_face_keep1k_blip_base_v1/512/FLUX.2_klein_9B/images/p1547_s1725.png",
+      "source_sha256": "f82fd037f16ce00847f64aa6dc999a5f43cc3a9525825a1fa3d8b403502be270",
+      "sha256": "f82fd037f16ce00847f64aa6dc999a5f43cc3a9525825a1fa3d8b403502be270",
+      "bytes": 181278,
+      "width": 512,
+      "height": 512
+    },
+    "f9c1177f6a876bf7130ae792e0dfa9d274ec56a464da8453a0fe43b1bdcd23d7.png": {
+      "source": "/mnt/personal/galieraf/t2i-realism/data/laion_face/images/3682100015552.png",
+      "source_sha256": "ceda5a3498e500d0ddc0756d6459782885cc66fb827c1e2d8cb79a3c6c19d631",
+      "sha256": "f9c1177f6a876bf7130ae792e0dfa9d274ec56a464da8453a0fe43b1bdcd23d7",
+      "bytes": 365290,
+      "width": 512,
+      "height": 512
+    },
+    "fa1715fd67211801348fc9f71a889f383195caae1acfc0440ac6eaa7af214918.png": {
+      "source": "data/generated/laion_face_keep1k_blip_base_v1/512/SD1.4/images/p3079_s3488.png",
+      "source_sha256": "fa1715fd67211801348fc9f71a889f383195caae1acfc0440ac6eaa7af214918",
+      "sha256": "fa1715fd67211801348fc9f71a889f383195caae1acfc0440ac6eaa7af214918",
+      "bytes": 317499,
+      "width": 512,
+      "height": 512
+    },
+    "fd0248a33b353566a2570955078ab1b3a03d81ae0430f10f13f44b5d711e9082.png": {
+      "source": "/mnt/personal/galieraf/t2i-realism/data/laion_face/images/11680048115.png",
+      "source_sha256": "4a83980b672935eb1849d689053497835460587be1f53c13ded30d5593cbf9d4",
+      "sha256": "fd0248a33b353566a2570955078ab1b3a03d81ae0430f10f13f44b5d711e9082",
+      "bytes": 281076,
+      "width": 512,
+      "height": 512
+    }
+  },
+  "exclusions": [
+    {
+      "sample_id": "2209679004836",
+      "decision": "exclude",
+      "reason": "real photograph: large central agency watermark",
+      "reviewed_generated_sha256": "a898da0853c21bdd268c3ee787a2c74b69f5a21158ebc68959d2ff2d8d81d629"
+    },
+    {
+      "sample_id": "3563122007717",
+      "decision": "exclude",
+      "reason": "real photograph: product collage with mask insets",
+      "reviewed_generated_sha256": "8a6c6188d600b6e2192bc4f260ebbf6045f7595a2f6779021a04daea448b7d93"
+    },
+    {
+      "sample_id": "2300447011723",
+      "decision": "exclude",
+      "reason": "generated image: obvious overlaid watermark across skirt",
+      "reviewed_generated_sha256": "8821f6f4903dafd8e6c4fbe072c37fe727dee3e543a580e77c4ceb1b183e3147"
+    },
+    {
+      "sample_id": "2041168006881",
+      "decision": "exclude",
+      "reason": "real photo: repeated diagonal watermark and promotional logo",
+      "reviewed_generated_sha256": "0df086bd389cb6bc337f3bd5d0735b7966458536c0c3300460e726bce4c81455"
+    },
+    {
+      "sample_id": "2401574022586",
+      "decision": "exclude",
+      "reason": "real photo: large stock-photo watermark",
+      "reviewed_generated_sha256": "357a76077dbba2cb69117e080ed2cf9bf4e69276b42870c03e9e6ce1893e2829"
+    },
+    {
+      "sample_id": "4090321009275",
+      "decision": "exclude",
+      "reason": "real photograph: photographer watermark lower right",
+      "reviewed_generated_sha256": "c763696e637c47bfde339879c598fd053cd686aaa027a48bb98d45ce285ad950"
+    },
+    {
+      "sample_id": "4181124004625",
+      "decision": "exclude",
+      "reason": "real photo: floating promotional badge",
+      "reviewed_generated_sha256": "45cfafa4d62cfa3e4e879b2eb2a8cbbec3f60d354ca02f211570ebca94939042"
+    }
+  ]
+}

@@ -1,7 +1,26 @@
-# Verification — pilot-2026-11-v1
+# Verification — pilot-2026-11-v2
 
-Performed 2026-11-03 on login4.rci.cvut.cz, with temporary loopback listeners and
-SQLite databases under `/tmp`. Test responses are not pilot participant data.
+Original application/browser checks: 2026-11-03 on login4.rci.cvut.cz.
+The sample and HTTP integration checks were repeated for v2 on 2026-11-12.
+All test servers use temporary loopback listeners and SQLite databases under `/tmp`.
+Test responses are not pilot participant data. Browser/Gunicorn results below
+refer to the previously tested, unchanged application interface and entrypoint.
+
+## V2 sample change (2026-11-12)
+
+- Same 120 preference pairs, 20 per cell, now randomly drawn only from
+  base_prompt_id 0–199 inclusive. All 120 outcome scenes remain distinct.
+- Instruction/demo moved from scene 516 to reserved scene 0 (seed 1000), so every
+  prompt_v2 image, including instruction/demo, belongs to the allowed range.
+- All 60 BLIP identification pairs, their source paths and checksums remain exactly
+  equal to v1. `identification_pool.json` makes this pool independent of preference
+  random draws; original BLIP caption/photo/generation links are revalidated.
+- `test_sample.py` verifies range, per-cell counts, scene uniqueness, instruction
+  separation, BLIP identity, and every prepared PNG's checksum/dimensions/metadata.
+- V1 manifest and metric tables retained under `samples/pilot-2026-11-v1/`.
+  Existing attempts retain their original assignment; a new attempt uses v2.
+- Matched metric tables regenerated: all 840 preference scores present.
+- Rebuilt deployment archive uses v2; the previous v1 archive is retained.
 
 ## Data
 

@@ -9,8 +9,8 @@ def main():
     m=json.loads((HERE/'sample_manifest.json').read_text())
     assert m['review_complete']
     assert json.loads((HERE/'build/manifest.private.json').read_text())==m
-    files=list(HERE.glob('*.py'))+list((HERE/'deploy').glob('*'))
-    files += [HERE/n for n in ['requirements-runtime.txt','sample_manifest.json','photo_review.json','pair_metrics.csv','metric_sources.json','README.md','DEPLOYMENT.md','VERIFICATION.md','build/manifest.private.json']]
+    files=list((HERE/'samples').rglob('*.json'))+list((HERE/'samples').rglob('*.csv'))+list(HERE.glob('*.py'))+list((HERE/'deploy').glob('*'))
+    files += [HERE/n for n in ['requirements-runtime.txt','sample_manifest.json','photo_review.json','identification_pool.json','pair_metrics.csv','metric_sources.json','README.md','DEPLOYMENT.md','VERIFICATION.md','build/manifest.private.json']]
     files += [ROOT/'human_study/prototype/dist'/n for n in ['index.html','styles.css','app.js','transport.js','study-core.js','favicon.svg']]
     for name,r in m['sources'].items():
         file=HERE/'build/public/assets'/name

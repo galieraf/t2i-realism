@@ -3,7 +3,7 @@
 The existing questionnaire now uses a Python WSGI backend and SQLite. The visual
 layout and instructions remain based on `../prototype/dist/`. It is an online
 application, not a static-site export. **No public deployment is active yet.**
-The release is `pilot-2026-11-v1` (study and sample), phase `pilot`.
+The release is `pilot-2026-11-v2` (study and sample), phase `pilot`.
 
 ## Run and reproduce
 
@@ -56,7 +56,12 @@ separate database chosen with `--database`; they are not actual recruitment data
 ## Frozen selection and screening
 
 Random seed: **20261103**, Python `random.Random`, sorted metadata IDs then
-shuffle; random matched seed per scene. Inputs and their SHA-256 hashes are in
+shuffle; random matched seed per scene. In v2, preference candidates are restricted
+to **base_prompt_id 0–199 inclusive**, with scene 0 reserved for instruction/demo.
+This is the scene ID, not the variant-specific prompt_id or generation seed.
+The temporary restriction avoids scenes currently being repaired; there is no
+score-based or visual-quality filtering. The 60 identification pairs are frozen
+independently in `identification_pool.json` and unchanged from v1. Inputs and their SHA-256 hashes are in
 `metadata_sources` in the manifest.
 
 - Preference pool: 20 scenes per cell, 120 matched baseline/modified pairs,
@@ -91,12 +96,17 @@ shuffle; random matched seed per scene. Inputs and their SHA-256 hashes are in
   photos (watermarks/collage/promotional badge) and one watermarked generation.
   Final 60 pairs were reviewed using contact sheets, with suspect images and
   replacements inspected enlarged. The server refuses an unreviewed build.
-- The instruction/demo pair uses prompt_v2 scene 516, excluded from the pool.
+- The instruction/demo pair uses prompt_v2 scene 0, seed 1000, excluded from the pool.
   It is not an outcome trial. Its instruction explicitly asks to select B.
 
 The review is a recorded visual eligibility check, not an automated guarantee
 that every small watermark is detectable. Center cropping can remove content;
 that fixed preparation is part of this pilot's stimulus definition.
+
+Previous v1 provenance and metric tables are retained under `samples/pilot-2026-11-v1/`.
+Existing browser attempts intentionally resume their original sample. To see v2,
+restart the local server/gallery and explicitly start a new attempt, or use a
+separate preview database. No preview service is started by the sample rebuild.
 
 ## Assignment and saving
 
@@ -208,6 +218,7 @@ generator/modifier combinations, not every modifier on all generators.
 ## Validation and release packaging
 
 ```bash
+.venv/bin/python human_study/online/test_sample.py
 .venv/bin/python human_study/online/test_server.py
 # In an environment with Playwright and its Chromium installed:
 .venv/bin/python human_study/online/test_browser.py

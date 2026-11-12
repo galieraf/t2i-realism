@@ -49,7 +49,7 @@ def main():
     for p in manifest['pool']:
         if p['kind']=='real_photo':output.append({'pair_id':p['id'],'metric':'m3_authenticity','baseline':None,'modified':None,'delta':None,'status':'not_calculated_on_these_images'})
     with (HERE/'pair_metrics.csv').open('w',newline='') as f:
-        writer=csv.DictWriter(f,fieldnames=list(output[0]));writer.writeheader();writer.writerows(output)
+        writer=csv.DictWriter(f,fieldnames=list(output[0]),lineterminator="\n");writer.writeheader();writer.writerows(output)
     (HERE/'metric_sources.json').write_text(json.dumps(provenance,indent=2)+'\n')
     print(f'{len(output)} metric rows; {sum(r["status"]=="missing" for r in output)} missing preference scores')
 
