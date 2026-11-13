@@ -46,11 +46,10 @@
       feedbackHelp: "Podělte se o své dojmy, připomínky nebo návrhy.",
       feedbackPlaceholder: "Napište sem…",
       answersStat: "odpovědi", timeStat: "čas vyplňování", storageStat: "uložení odpovědí", storageValue: "Lokálně",
-      json: "Stáhnout JSON", csv: "Stáhnout CSV", reviewAnswers: "Zobrazit své odpovědi", newRound: "Vyplnit znovu",
+      reviewAnswers: "Zobrazit své odpovědi", newRound: "Vyplnit znovu",
       overviewTitle: "Přehled úloh", overviewBody: "Po souhlasu s účastí se můžete vrátit k úlohám.",
       overviewFoot: "Odpovědi se ukládají online; prohlížeč propojuje opakované pokusy.",
-      close: "Zavřít", downloaded: "Soubor s odpověďmi byl stažen", picked: "Odpověď vybrána", noAnswer: "Bez odpovědi",
-      storageError: "Automatické ukládání v prohlížeči není dostupné. Odpovědi si můžete na konci stáhnout.",
+      close: "Zavřít", picked: "Odpověď vybrána", noAnswer: "Bez odpovědi",
       loadError: "Dotazník se nepodařilo načíst", loadErrorBody: "Zkontrolujte připojení a zkuste to znovu. Povolte cookies a místní úložiště.",
       imageError: "Některé obrázky se nepodařilo načíst. Před výběrem odpovědi obnovte stránku.",
       resetConfirm: "Začít nový pokus s jiným vzorkem? Předchozí pokusy zůstanou uložené.",
@@ -92,11 +91,10 @@
       feedbackHelp: "Share your impressions, comments, or suggestions.",
       feedbackPlaceholder: "Write here…",
       answersStat: "responses", timeStat: "time spent", storageStat: "response storage", storageValue: "Local",
-      json: "Download JSON", csv: "Download CSV", reviewAnswers: "Review your answers", newRound: "Take the survey again",
+      reviewAnswers: "Review your answers", newRound: "Take the survey again",
       overviewTitle: "Task overview", overviewBody: "You can revisit tasks after agreeing to take part.",
       overviewFoot: "Responses are saved online; this browser links your repeated attempts.",
-      close: "Close", downloaded: "Response file downloaded", picked: "Answer selected", noAnswer: "No response",
-      storageError: "Browser autosave is unavailable. You can download responses at the end.",
+      close: "Close", picked: "Answer selected", noAnswer: "No response",
       loadError: "The survey could not be loaded", loadErrorBody: "Check your connection and retry. Please keep browser cookies and local storage enabled.",
       imageError: "Some images could not be loaded. Refresh the page before choosing an answer.",
       resetConfirm: "Start a new attempt with another sample? Earlier attempts will remain saved.",
@@ -297,7 +295,6 @@
     main.innerHTML = `<section class="result-page"><div class="completion-symbol">${check}</div><h1 tabindex="-1">${esc(t("thanks"))}</h1>
       <p class="result-description">${esc(t("thanksLocal"))}</p>
       <section class="feedback-section"><label for="participant-feedback">${esc(t("feedbackLabel"))}<span>${esc(t("feedbackOptional"))}</span></label><p id="feedback-help">${esc(t("feedbackHelp"))}</p><textarea id="participant-feedback" rows="5" maxlength="10000" aria-describedby="feedback-help" placeholder="${esc(t("feedbackPlaceholder"))}"></textarea></section>
-      <div class="download-actions"><button class="button button-primary" type="button" data-download="json">${esc(t("json"))} ↓</button><button class="button button-secondary" type="button" data-download="csv">${esc(t("csv"))} ↓</button></div>
       <details class="result-details"><summary>${esc(t("reviewAnswers"))}</summary>${study.trials.map((trial, index) => `<div class="answer-row"><span class="overview-number">${String(index + 1).padStart(2, "0")}</span><span>${esc(t(trial.criterion))}</span><span class="answer-value">${esc(answerLabel(session.answers[trial.id]?.choice))}</span></div>`).join("")}</details>
       <div class="result-restart"><button class="text-button" data-action="reset" type="button">${esc(t("newRound"))} ↗</button></div>
     </section>`;
@@ -307,7 +304,6 @@
       session.feedback = feedback.value.slice(0, 10000);
       persist();
     });
-    main.querySelectorAll("[data-download]").forEach(button => button.addEventListener("click", () => download(button.dataset.download)));
     bindResetButtons();
   }
 
@@ -324,26 +320,13 @@
     }));
   }
 
-  function download(format) {
-    flushTime(); persist();
-    const content = format === "csv" ? C.csv(study, session) : JSON.stringify(C.exportData(study, session), null, 2);
-    const blob = new Blob([content], {type: format === "csv" ? "text/csv;charset=utf-8" : "application/json;charset=utf-8"});
-    const href = URL.createObjectURL(blob);
-    const anchor = document.createElement("a");
-    anchor.href = href; anchor.download = "image-study-pilot-" + session.id.slice(0, 8) + "." + format;
-    document.body.appendChild(anchor); anchor.click(); anchor.remove();
-    setTimeout(() => URL.revokeObjectURL(href), 1500);
-    toast(t("downloaded")); beginTime();
-  }
-
   function openOverview() {
     if (!study) return;
     flushTime(); persist();
     document.getElementById("overview-content").innerHTML = `<div class="overview-top"><div><h2 id="overview-title">${esc(t("overviewTitle"))}</h2><p>${esc(t("overviewBody"))}</p></div><button class="icon-button" type="button" id="close-overview" aria-label="${esc(t("close"))}">×</button></div>
       <div class="overview-grid">${study.trials.map((trial, index) => `<button class="overview-item ${session.view === "survey" && session.currentIndex === index ? "is-current" : ""}" type="button" data-jump="${index}"><span class="overview-number">${String(index + 1).padStart(2, "0")}</span><span><b>${esc(t(trial.criterion))}</b><small>${esc(trial.criterion === "attention" ? t("attentionInstruction") : t("choose"))}</small></span>${session.answers[trial.id] ? `<span class="overview-answer" aria-label="${esc(t("completed"))}">✓</span>` : ""}</button>`).join("")}</div>
-      <div class="overview-foot"><span>${esc(t("overviewFoot"))}</span><button class="text-button" type="button" id="overview-export">${esc(t("json"))} ↓</button></div>`;
+      <div class="overview-foot"><span>${esc(t("overviewFoot"))}</span></div>`;
     document.getElementById("close-overview").addEventListener("click", () => overviewDialog.close());
-    document.getElementById("overview-export").addEventListener("click", () => download("json"));
     overviewDialog.querySelectorAll("[data-jump]").forEach(button => button.addEventListener("click", () => {
       if (!session.consentAt) return;
       session.currentIndex = Number(button.dataset.jump);
