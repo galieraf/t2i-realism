@@ -20,5 +20,5 @@ HTTPS, persistent disk, systemd and backup/restore.
 
 `dist/` is no longer a standalone static survey. Assignments come from the
 server API. `example_sources.json` is retained privately as historical prototype provenance.
-The current v2 instruction/demo pair uses reserved prompt_v2 scene 0; participant
+The current v3 instruction/demo pair uses reserved prompt_v3 scene 0; participant
 manifests do not expose research metadata.

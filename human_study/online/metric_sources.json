@@ -1,37 +1,90 @@
 [
   {
     "metric": "fg_iaa_solo",
-    "source": "outputs/image_scores/fg_iaa/per_image_scores.csv",
-    "sha256": "d3aaf5898a827d960580d7e06a03287faef26187c265ac5c2fa160598635b2ea"
+    "source": "outputs/image_scores_prompt_v3/fg_iaa/per_image_scores.csv",
+    "experiment": "prompt_v3",
+    "sample_version": "pilot-2026-11-v3",
+    "status": "not_available",
+    "sha256": null
   },
   {
     "metric": "hps_v3_base",
-    "source": "outputs/image_scores/hps_v3/per_image_scores.csv",
-    "sha256": "3a18ccdbd177c4ec2881870e4b032e4ca3371020fc6b9775057486e024109e3b"
+    "source": "outputs/image_scores_prompt_v3/hps_v3/base_prompt/per_image_scores.csv",
+    "experiment": "prompt_v3",
+    "sample_version": "pilot-2026-11-v3",
+    "status": "available",
+    "sha256": "c74dbb937d0ad83da52f406b7feb9c36d3ce6f7df31fd2535704aaaff1f5e16e"
   },
   {
     "metric": "laion_aesthetic",
-    "source": "outputs/image_scores/laion_aesthetic_v1/per_image_scores.csv",
-    "sha256": "f948db176fa00ee27947c3975b89cc5068365e28117b92c9b4e04d3629e6086a"
+    "source": "outputs/image_scores_prompt_v3/laion_aesthetic_v1/per_image_scores.csv",
+    "experiment": "prompt_v3",
+    "sample_version": "pilot-2026-11-v3",
+    "status": "available",
+    "sha256": "7a381ca5f4f5fe95df4abc8f4b950771f1f015e832f622823e94395e34c5c93c"
   },
   {
     "metric": "m3_quality_base",
-    "source": "outputs/image_scores/m3_agiqa_jobs/base_prompt/quality/per_image_scores.csv",
-    "sha256": "d6a4c8643c157a261f7f9492ea947434a036e7694aec47e87dd2030a761de263"
+    "source": "outputs/image_scores_prompt_v3/m3_agiqa/base_prompt/quality/FLUX.2_klein_9B_prompt_v3/per_image_scores.csv",
+    "experiment": "prompt_v3",
+    "sample_version": "pilot-2026-11-v3",
+    "status": "not_available",
+    "sha256": null
+  },
+  {
+    "metric": "m3_quality_base",
+    "source": "outputs/image_scores_prompt_v3/m3_agiqa/base_prompt/quality/SD1.4_prompt_v3/per_image_scores.csv",
+    "experiment": "prompt_v3",
+    "sample_version": "pilot-2026-11-v3",
+    "status": "not_available",
+    "sha256": null
+  },
+  {
+    "metric": "m3_quality_base",
+    "source": "outputs/image_scores_prompt_v3/m3_agiqa/base_prompt/quality/SD3.5_prompt_v3/per_image_scores.csv",
+    "experiment": "prompt_v3",
+    "sample_version": "pilot-2026-11-v3",
+    "status": "not_available",
+    "sha256": null
   },
   {
     "metric": "clip_base",
-    "source": "outputs/image_scores/clip_correspondence/per_image_scores.csv",
-    "sha256": "d9eb11c051c954bf7ecadee5b3747fd2611f09225ac1b0d267aceac7ac5959f3"
+    "source": "outputs/image_scores_prompt_v3/clip_correspondence/base_prompt/per_image_scores.csv",
+    "experiment": "prompt_v3",
+    "sample_version": "pilot-2026-11-v3",
+    "status": "available",
+    "sha256": "1dd3d88814ade96782df27eeab7d6acc0afe8b513c9f3df052f5b4aef0a22cf2"
   },
   {
     "metric": "m3_correspondence_base",
-    "source": "outputs/image_scores/m3_agiqa_jobs/base_prompt/correspondence/per_image_scores.csv",
-    "sha256": "9e765ed6562e55ecc6b2fb5329b089c72343c148d78049ef33da3492575f40fa"
+    "source": "outputs/image_scores_prompt_v3/m3_agiqa/base_prompt/correspondence/FLUX.2_klein_9B_prompt_v3/per_image_scores.csv",
+    "experiment": "prompt_v3",
+    "sample_version": "pilot-2026-11-v3",
+    "status": "not_available",
+    "sha256": null
+  },
+  {
+    "metric": "m3_correspondence_base",
+    "source": "outputs/image_scores_prompt_v3/m3_agiqa/base_prompt/correspondence/SD1.4_prompt_v3/per_image_scores.csv",
+    "experiment": "prompt_v3",
+    "sample_version": "pilot-2026-11-v3",
+    "status": "not_available",
+    "sha256": null
+  },
+  {
+    "metric": "m3_correspondence_base",
+    "source": "outputs/image_scores_prompt_v3/m3_agiqa/base_prompt/correspondence/SD3.5_prompt_v3/per_image_scores.csv",
+    "experiment": "prompt_v3",
+    "sample_version": "pilot-2026-11-v3",
+    "status": "not_available",
+    "sha256": null
   },
   {
     "metric": "fg_iaa_pairwise",
-    "source": "outputs/image_scores/fg_iaa/pairwise/per_pair_scores.csv",
-    "sha256": "20c40a192bd58f90e4a34e1fffacb8d2b8dfdea0bda221cd16581fbb44ec11ce"
+    "source": "outputs/image_scores_prompt_v3/fg_iaa/pairwise/per_pair_scores.csv",
+    "experiment": "prompt_v3",
+    "sample_version": "pilot-2026-11-v3",
+    "status": "available",
+    "sha256": "859ae6c3d9249885f5e215285a632cc14a156b705977040506320e8ffac4115c"
   }
 ]

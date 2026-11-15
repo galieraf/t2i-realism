@@ -2,13 +2,14 @@
 
 The proposal in this document has been implemented. The existing questionnaire
 now has a backend, a frozen 120-pair preference pool and 60 real-photo pairs.
-Study/sample version: `pilot-2026-11-v2`; phase: `pilot`.
+Study/sample version: `pilot-2026-11-v3`; phase: `pilot`.
 
 - [Application, sampling, persistence, export and analysis](online/README.md)
 - [Hosting investigation, deployment steps and exact administrator request](online/DEPLOYMENT.md)
 - [Recorded verification and remaining launch checks](online/VERIFICATION.md)
-- Preference scenes are temporarily restricted to base_prompt_id 0–199, sampled
+- Preference stimuli now come only from all-scenes prompt_v3 folders, sampled
   reproducibly with unchanged counts. The 60 BLIP identification pairs are unchanged.
+- Missing v3 metric outputs are explicitly marked; prompt_v2 scores are not reused.
 - Private frozen provenance: `online/sample_manifest.json`
 - Visual eligibility decisions: `online/photo_review.json`
 - Matched metric deltas: `online/pair_metrics.csv`

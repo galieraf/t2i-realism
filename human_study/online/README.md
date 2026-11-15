@@ -3,7 +3,7 @@
 The existing questionnaire now uses a Python WSGI backend and SQLite. The visual
 layout and instructions remain based on `../prototype/dist/`. It is an online
 application, not a static-site export. **No public deployment is active yet.**
-The release is `pilot-2026-11-v2` (study and sample), phase `pilot`.
+The release is `pilot-2026-11-v3` (study and sample), phase `pilot`.
 
 ## Run and reproduce
 
@@ -56,19 +56,18 @@ separate database chosen with `--database`; they are not actual recruitment data
 ## Frozen selection and screening
 
 Random seed: **20261103**, Python `random.Random`, sorted metadata IDs then
-shuffle; random matched seed per scene. In v2, preference candidates are restricted
-to **base_prompt_id 0–199 inclusive**, with scene 0 reserved for instruction/demo.
-This is the scene ID, not the variant-specific prompt_id or generation seed.
-The temporary restriction avoids scenes currently being repaired; there is no
-score-based or visual-quality filtering. The 60 identification pairs are frozen
-independently in `identification_pool.json` and unchanged from v1. Inputs and their SHA-256 hashes are in
-`metadata_sources` in the manifest.
+shuffle; one random matched seed per scene. The final pilot uses **all 1000 scenes
+(base_prompt_id 0–999)** from each generator's **prompt_v3** directory, with scene 0
+reserved for instruction/demo. The temporary v2 restriction to 0–199 is removed.
+Selection does not inspect metric scores or image beauty. The 60 identification
+pairs remain frozen independently in `identification_pool.json`, unchanged from
+v1/v2. Inputs and their SHA-256 hashes are recorded in `metadata_sources`.
 
 - Preference pool: 20 scenes per cell, 120 matched baseline/modified pairs,
   240 images. Cells: FLUX.2 klein 9B × detail_quality / photographic_imperfections;
   SD3.5 Medium × human_anatomy / photographic_style;
   SD1.4 × lighting / filename_cue. Scene IDs are distinct across the entire pool.
-  Sources: `data/generated/{GENERATOR}_prompt_v2/{metadata.csv,images/}`.
+  Sources: `data/generated/{GENERATOR}_prompt_v3/{metadata.csv,images/}`.
 - Identification: 10 pairs per generator × condition, 60 pairs, 120 images.
   Generators: FLUX.2 klein 9B, SD3.5, SD1.4; conditions: none (baseline) and
   photographic_imperfections. All 60 source scenes are distinct.
@@ -96,15 +95,15 @@ independently in `identification_pool.json` and unchanged from v1. Inputs and th
   photos (watermarks/collage/promotional badge) and one watermarked generation.
   Final 60 pairs were reviewed using contact sheets, with suspect images and
   replacements inspected enlarged. The server refuses an unreviewed build.
-- The instruction/demo pair uses prompt_v2 scene 0, seed 1000, excluded from the pool.
+- The instruction/demo pair uses prompt_v3 scene 0, seed 1000, excluded from the pool.
   It is not an outcome trial. Its instruction explicitly asks to select B.
 
 The review is a recorded visual eligibility check, not an automated guarantee
 that every small watermark is detectable. Center cropping can remove content;
 that fixed preparation is part of this pilot's stimulus definition.
 
-Previous v1 provenance and metric tables are retained under `samples/pilot-2026-11-v1/`.
-Existing browser attempts intentionally resume their original sample. To see v2,
+Previous v1/v2 provenance and metric tables are retained under `samples/`.
+Existing browser attempts intentionally resume their original sample. To see v3,
 restart the local server/gallery and explicitly start a new attempt, or use a
 separate preview database. No preview service is started by the sample rebuild.
 
@@ -189,12 +188,21 @@ browser resumes its assignment and answers. Restore the matching release/assets
 as well. Restoring an older snapshot can produce revision conflicts for newer
 client queues; preserve those queues for reconciliation rather than discarding them.
 
-`pair_metrics.csv` contains exact matched image/seed deltas: FG-IAA Pairwise/Solo,
-HPSv3 Base, LAION aesthetics, M3 quality Base, CLIP Base, M3 correspondence Base.
-All **840 preference metric rows** are present. FG-IAA Pairwise uses its own
-pair-conditioned baseline, with image paths checked. `metric_sources.json` freezes
-source table checksums. The 60 authenticity rows explicitly say
-`not_calculated_on_these_images`; no different experiment's M3 scores are reused.
+`pair_metrics.csv` reserves 840 preference metric rows (120 pairs × 7 metrics).
+Scores are joined **only** from `outputs/image_scores_prompt_v3/`, by exact
+generator/experiment, image filename, scene, seed and modifier. As of 2026-11-15,
+480 rows are available: FG-IAA Pairwise, HPSv3 Base, LAION aesthetics and CLIP Base
+(120 pairs each). FG-IAA Solo, M3 quality and M3 correspondence have no published
+v3 per-image tables yet, so their 360 rows explicitly say `missing` and have no
+delta. No prompt_v2 scores are substituted; missing scores do not prevent taking
+the pilot. When the v3 evaluators finish, rerun `metrics.py` then `package.py` to
+refresh the analysis tables/bundle without changing the frozen sample or answers.
+This workflow does not start, stop or modify evaluator jobs/caches.
+
+FG-IAA Pairwise uses its own pair-conditioned baseline, with image paths checked.
+`metric_sources.json` records exact table checksums, experiment/sample version and
+unavailable source paths. The 60 BLIP authenticity rows still explicitly say
+`not_calculated_on_these_images`; prompt_v3 scores do not describe those images.
 
 `analyze.py` writes long responses, metric agreement/disagreement, per-pair human
 rates and descriptive cell/criterion summaries. The long tables retain participant

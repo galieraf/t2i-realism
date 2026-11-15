@@ -1,26 +1,36 @@
-# Verification — pilot-2026-11-v2
+# Verification — pilot-2026-11-v3
 
 Original application/browser checks: 2026-11-03 on login4.rci.cvut.cz.
-The sample and HTTP integration checks were repeated for v2 on 2026-11-12.
+Sample checks and HTTP integration were repeated for v2 on 2026-11-12 and
+for the final all-scenes prompt_v3 pool on 2026-11-15.
 All test servers use temporary loopback listeners and SQLite databases under `/tmp`.
 Test responses are not pilot participant data. Browser/Gunicorn results below
 refer to the previously tested, unchanged application interface and entrypoint.
 
-## V2 sample change (2026-11-12)
+## Final V3 pool (2026-11-15)
 
-- Same 120 preference pairs, 20 per cell, now randomly drawn only from
-  base_prompt_id 0–199 inclusive. All 120 outcome scenes remain distinct.
-- Instruction/demo moved from scene 516 to reserved scene 0 (seed 1000), so every
-  prompt_v2 image, including instruction/demo, belongs to the allowed range.
-- All 60 BLIP identification pairs, their source paths and checksums remain exactly
-  equal to v1. `identification_pool.json` makes this pool independent of preference
-  random draws; original BLIP caption/photo/generation links are revalidated.
-- `test_sample.py` verifies range, per-cell counts, scene uniqueness, instruction
-  separation, BLIP identity, and every prepared PNG's checksum/dimensions/metadata.
-- V1 manifest and metric tables retained under `samples/pilot-2026-11-v1/`.
-  Existing attempts retain their original assignment; a new attempt uses v2.
-- Matched metric tables regenerated: all 840 preference scores present.
-- Rebuilt deployment archive uses v2; the previous v1 archive is retained.
+- Each v3 generator directory has all 35,000 files referenced by metadata,
+  covering 1000 scenes (0–999), 5 seeds and 7 variants. Every metadata prompt
+  matches canonical `prompts_v3.json`; zero missing files or prompt mismatches.
+- 120 distinct outcome scenes, 20 matched baseline/modified pairs per original
+  cell, sampled without consulting scores. All generators draw from the full
+  scene range; 89 selected scenes exceed 199. All 240 preference source paths
+  belong to their generator's `_prompt_v3` directory.
+- Instruction/demo also uses v3, scene 0 and seed 1000, excluded from outcome pairs.
+- All 60 BLIP identification pair records, source paths/checksums and prepared
+  assets are identical to the previous releases. BLIP/LAION source data, review
+  decisions and frozen identification pool are not edited.
+- `test_sample.py` checks v3-only paths, unchanged counts, uniqueness, full-range
+  use, instruction separation, exact BLIP identity, and all 362 prepared PNGs.
+- V1/v2 manifest/metric snapshots and previous deployment archives are retained.
+  Existing attempts resume their old stimuli; explicitly create a new attempt
+  or separate preview database to use the v3 pool.
+- Current v3 metric snapshot: 480 available pair/metric rows (FG-IAA Pairwise,
+  HPSv3 Base, aesthetics, CLIP Base); 360 missing (FG-IAA Solo and both M3 aspects).
+  Missing v3 outputs are not replaced with old v2 scores. BLIP authenticity stays
+  unavailable. No evaluator jobs, user-modified evaluators or caches are changed.
+- Reproducibility: two builds match the frozen manifest. New deployment archive
+  includes the v3 assets and retains older provenance separately.
 
 ## Data
 
@@ -36,8 +46,8 @@ refer to the previously tested, unchanged application interface and entrypoint.
   PNG format, RGB mode, 512×512 dimensions and empty image metadata.
 - All 240 preference sources are already 512×512. Pixel-by-pixel equality of
   displayed RGB images and originals was verified; metrics join the exact original files and seed.
-- 840 matched preference metric rows present, zero missing. Sixty explicit
-  unavailable M3 authenticity rows for the BLIP identification images.
+- 840 preference metric slots present: 480 scored and 360 explicitly missing.
+  Sixty explicit unavailable M3 authenticity rows for BLIP identification images.
 
 ## HTTP integration
 

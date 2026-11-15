@@ -12,9 +12,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 BUILD = HERE / 'build'
 SEED = 20261103
-VERSION = 'pilot-2026-11-v2'
-SCENE_MIN = 0
-SCENE_MAX = 199
+VERSION = 'pilot-2026-11-v3'
+EXPERIMENT = 'prompt_v3'
 ATTENTION_SCENE = '0'
 CELLS = [('FLUX.2_klein_9B', 'detail_quality'), ('FLUX.2_klein_9B', 'photographic_imperfections'),
          ('SD3.5', 'human_anatomy'), ('SD3.5', 'photographic_style'),
@@ -51,16 +50,18 @@ def main():
         content = out.getvalue()
         sha = hashlib.sha256(content).hexdigest()
         name = sha + '.png'
-        (assets / name).write_bytes(content)
+        target=assets/name
+        if not target.exists() or digest(target)!=sha:
+            target.write_bytes(content)
         sources[name] = {'source': str(path.relative_to(ROOT)) if path.is_relative_to(ROOT) else str(path), 'source_sha256': source_hash, 'sha256': sha, 'bytes':len(content), 'width':512, 'height':512}
         return {'src':'assets/' + name,'width':512,'height':512}
     pool = []
     used = {ATTENTION_SCENE}  # keep the instruction/demo scene out of outcome trials
     for ci,(gen,mod) in enumerate(CELLS):
-        directory = ROOT / 'data/generated' / (gen + '_prompt_v2')
+        directory = ROOT / 'data/generated' / (gen + '_' + EXPERIMENT)
         data = rows(directory / 'metadata.csv')
         index = {(r['base_prompt_id'],r['seed'],r['modifier_name']):r for r in data}
-        scenes = sorted({r['base_prompt_id'] for r in data if SCENE_MIN <= int(r['base_prompt_id']) <= SCENE_MAX}, key=int)
+        scenes = sorted({r['base_prompt_id'] for r in data}, key=int)
         rng.shuffle(scenes)
         chosen = 0
         for scene in scenes:
@@ -73,8 +74,8 @@ def main():
             try:
                 a,b = asset(directory/base['image_path']),asset(directory/modified['image_path'])
             except (OSError, ValueError) as e:
-                exclusions.append({'experiment':'prompt_v2','scene':scene,'generator':gen,'reason':str(e)}); continue
-            pool.append({'id':f'p{ci:02d}-{chosen:02d}', 'kind':'preference','cell':f'p{ci}', 'generator':gen,'modifier':mod,'scene':'prompt_v2:'+scene,'scene_id':scene,'seed':seed,'experiment':'prompt_v2','prompt':base['base_prompt'],'baseline':a,'modified':b})
+                exclusions.append({'experiment':EXPERIMENT,'scene':scene,'generator':gen,'reason':str(e)}); continue
+            pool.append({'id':f'p{ci:02d}-{chosen:02d}', 'kind':'preference','cell':f'p{ci}', 'generator':gen,'modifier':mod,'scene':EXPERIMENT+':'+scene,'scene_id':scene,'seed':seed,'experiment':EXPERIMENT,'prompt':base['base_prompt'],'baseline':a,'modified':b})
             used.add(scene); chosen+=1
             if chosen==20: break
         assert chosen==20
@@ -108,16 +109,17 @@ def main():
             assert prepared==pair[role] and sources[prepared['src'].split('/')[-1]]==source
         pending.append(pair);pool.append(pair)
     assert len(pending)==60 and len({p['scene'] for p in pending})==60
-    directory=ROOT/'data/generated/FLUX.2_klein_9B_prompt_v2'
+    directory=ROOT/'data/generated'/('FLUX.2_klein_9B_'+EXPERIMENT)
     check_rows=[r for r in rows(directory/'metadata.csv') if r['base_prompt_id']==ATTENTION_SCENE and r['seed']=='1000']
     baseline=next(r for r in check_rows if r['modifier_name']=='none')
     modified=next(r for r in check_rows if r['modifier_name']=='detail_quality')
-    check={'id':'attention','kind':'attention','scene':'prompt_v2:'+ATTENTION_SCENE,'scene_id':ATTENTION_SCENE,'seed':'1000','expected':'B',
+    check={'id':'attention','kind':'attention','scene':EXPERIMENT+':'+ATTENTION_SCENE,'scene_id':ATTENTION_SCENE,'seed':'1000','expected':'B',
            'A':asset(directory/baseline['image_path']), 'B':asset(directory/modified['image_path'])}
     manifest={'study_version':VERSION,'sample_version':VERSION,'phase':'pilot','random_seed':SEED,'preparation':'exif-orient, center-square crop, RGB, LANCZOS 512, fresh buffer PNG compress_level=6; identical for both classes','pool':pool,'attention':check,'sources':sources,'exclusions':exclusions,'review_complete':all(review.get(r['sample_id'],{}).get('decision')=='keep' and review[r['sample_id']].get('reviewed_generated_sha256')==r['generated']['src'].split('/')[-1][:-4] for r in pending), 'pillow_version':PIL.__version__}
-    manifest['preference_selection']={'base_prompt_id_min':SCENE_MIN,'base_prompt_id_max':SCENE_MAX,'bounds':'inclusive','reserved_attention_scene':ATTENTION_SCENE,'sampling':'score-independent shuffled unique scenes, one random matched seed per scene'}
+    manifest['preference_selection']={'experiment':EXPERIMENT,'scene_scope':'all scenes in each generator metadata.csv; no 0-199 restriction','reserved_attention_scene':ATTENTION_SCENE,'sampling':'score-independent shuffled unique scenes, one random matched seed per scene'}
     manifest['identification_selection']={'source_sample_version':fixed['source_sample_version'],'frozen_pool':'identification_pool.json','sha256':digest(HERE/'identification_pool.json')}
-    provenance_paths = [ROOT/'data/generated'/(g+'_prompt_v2')/'metadata.csv' for g in dict(CELLS)] + [exp/'metadata.csv',exp/'selection.json',exp/'captioning/captions.jsonl'] + [ROOT/'data/generated/laion_face_keep1k_blip_base_v1/512'/g/'metadata.csv' for g in ['FLUX.2_klein_9B','SD3.5','SD1.4']]
+    provenance_paths = [ROOT/'data/generated'/(g+'_'+EXPERIMENT)/'metadata.csv' for g in dict(CELLS)] + [exp/'metadata.csv',exp/'selection.json',exp/'captioning/captions.jsonl'] + [ROOT/'data/generated/laion_face_keep1k_blip_base_v1/512'/g/'metadata.csv' for g in ['FLUX.2_klein_9B','SD3.5','SD1.4']]
+    provenance_paths += [ROOT/'data/prompts/prompts_v3.json', ROOT/'data/prompts/prompt_splits_v3.json']
     manifest['metadata_sources'] = [{'source':str(p.relative_to(ROOT)), 'sha256':digest(p)} for p in provenance_paths]
     frozen = HERE/'sample_manifest.json'
     if frozen.exists():
