@@ -85,10 +85,12 @@ class BatchTests(unittest.TestCase):
             args = cli.parse_args(["--output-dir", tmp, "--prompt-modes", "full_prompt",
                                    "base_prompt", "--rebuild-reports-only"])
             with patch("image_scoring_utils.save_distribution_plots", return_value=[]) as scores, \
-                    patch("image_scoring_utils.save_delta_distribution_plots", return_value=[]) as deltas:
+                    patch("image_scoring_utils.save_delta_distribution_plots", return_value=[]) as deltas, \
+                    patch("image_scoring_utils.save_paired_scatter_plots", return_value=[]) as scatters:
                 cli.run(args)
                 self.assertEqual(scores.call_args.args[1], columns)
                 self.assertEqual(deltas.call_args.args[1], columns)
+                self.assertEqual(scatters.call_args.args[1], columns)
             data.drop(columns="m3_quality_base_prompt").to_csv(
                 Path(tmp) / "per_image_scores.csv", index=False)
             with patch.object(rebuild, "save_distribution_plots") as scores, \
