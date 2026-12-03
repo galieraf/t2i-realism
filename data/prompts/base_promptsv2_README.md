@@ -89,13 +89,13 @@ SHA-256 of the unchanged source `base_prompts.json` at preparation:
 
 ## Suggested description for the thesis
 
-> Для эксперимента подготовлен набор из 1000 коротких англоязычных описаний
-> правдоподобных повседневных сцен с участием людей. При подготовке использовалась
-> языковая модель. Первые 200 описаний сохранены из исходного набора; дополнительно
-> составлены 800 описаний, распределённых по 20 тематическим группам по 40 сцен.
-> Темы охватывают домашние дела, работу, учёбу, покупки, транспорт, отдых,
-> взаимодействие людей и другие повседневные занятия. Дополнительные описания
-> составлялись как целостные ситуации с согласованными действиями, местами и
-> деталями окружения. Итоговый список сохранён в репозитории. Он предназначен
-> для сравнения влияния модификаторов на генерацию изображений и не заявляется
-> как репрезентативная выборка всех пользовательских запросов.
+> The experiment used 1,000 short English descriptions of plausible everyday
+> scenes involving people. A language model helped prepare the set. The first
+> 200 descriptions came from the original dataset, and 800 additional
+> descriptions were organized into 20 groups of 40 scenes. The topics include
+> household chores, work, school, shopping, transport, leisure, social
+> interactions, and other everyday activities. The additional scenes describe
+> coherent situations with consistent actions, settings, and background
+> details. The repository contains the complete list. The set was designed
+> to compare the effects of prompt modifiers on image generation.
+> Representativeness across user requests is outside its scope.

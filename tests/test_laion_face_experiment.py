@@ -37,7 +37,7 @@ class Fixture:
             image = self.source / f"images/{sid}.png"
             Image.new("RGB", (64, 80), (index * 30, 10, 20)).save(image)
             self.rows.append(dict(sample_id=sid, base_prompt_id=base_id,
-                                  caption=f"  Photograph {index}, человек  ", image_path=f"images/{sid}.png",
+                                  caption=f"  Photograph {index}, a café portrait  ", image_path=f"images/{sid}.png",
                                   sha256=common.sha256_file(image), width=64, height=80, faces="[]"))
         (self.source / "metadata.csv").write_bytes(common.csv_bytes(self.rows))
         with sqlite3.connect(self.db) as db:

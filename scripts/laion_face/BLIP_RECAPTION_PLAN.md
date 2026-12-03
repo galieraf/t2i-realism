@@ -1,307 +1,319 @@
-**План эксперимента LAION-Face → BLIP-caption → повторная генерация**
+# LAION-Face experiment plan for BLIP recaptioning and image regeneration
 
-Дата проверки проекта: 23 октября 2026 года. Это план разработки; captioning,
-генерация, установка зависимостей и пересчёт метрик ещё не запускались.
+This plan records the project review on 23 October 2026. At the time of review,
+captioning, generation, dependency installation, and metric recalculation
+were pending.
 
-Уточнённая схема реализована; команды и форматы файлов приведены в
-[BLIP_README.md](BLIP_README.md). По согласованию для новых графиков остаются
-два расстояния: generated → реальное фото и generated → BLIP-caption этого фото
-без модификатора. Перекрёстное сравнение с исходным LAION-caption не требуется.
+The revised workflow has been implemented. [BLIP_README.md](BLIP_README.md)
+documents the commands and file formats. For the new plots, use two distances:
+from each generated image to its source photograph and to the modifier-free
+BLIP caption of that photograph. Use the original LAION captions for the
+original experiment's plots.
 
-Цель — проверить, как замена исходного LAION-текста описанием изображения от
-`Salesforce/blip-image-captioning-base` меняет близость синтетических изображений
-к реальным фотографиям, соответствие тексту и эффект каждого модификатора.
-Главное сравнение: прежний и новый caption при одинаковых фото, генераторе,
-модификаторе, seed и настройках генерации.
+The goal is to measure how replacing the original LAION text with descriptions
+from `Salesforce/blip-image-captioning-base` affects similarity to real photos,
+text correspondence, and the effect of each modifier. The primary comparison
+holds the photograph, generator, modifier, seed, and generation settings fixed
+while changing the caption source.
 
-1. **Зафиксировать исходный эксперимент и протокол сравнения.**
+1. **Freeze the original experiment and comparison protocol.**
 
-   Использовать ровно 1 000 записей из `data/laion_face_keep1k_v1`, в сохранённом
-   порядке. Читать эту замороженную выборку через `load_experiment()`, проверять
-   SHA-256 фотографий. Сохранить исходные `sample_id`, `base_prompt_id`,
-   `image_path`, `sha256`, порядок и snapshot модификаторов. Повторное чтение
-   актуальных решений галереи для новой выборки не требуется.
+   Use exactly the 1,000 records in `data/laion_face_keep1k_v1` in their saved
+   order. Read the frozen selection through `load_experiment()` and verify the
+   photographs' SHA-256 hashes. Preserve the original `sample_id`,
+   `base_prompt_id`, `image_path`, `sha256`, record order, and modifier
+   snapshot. Use the recorded gallery decisions from the frozen selection.
 
-   На момент проверки все три исходных `generation_status.json` сообщают
-   `complete=true`, а metadata содержат по 7 000 строк. Уже сохранены FID/KID,
-   precision/recall и CLIP-расстояния. Перед повторным использованием результатов
-   проверить соответствие их manifest/hash текущим изображениям и протоколу.
+   At review time, all three original `generation_status.json` files reported
+   `complete=true`, and each metadata file contained 7,000 rows. FID/KID,
+   precision/recall, and CLIP distances were already saved. Before reusing
+   results, verify that their manifests and hashes match the current images
+   and protocol.
 
-   Матрица нового эксперимента: 1 000 BLIP-caption × 7 вариантов × 3 генератора
-   = **21 000 новых изображений**, по 7 000 на генератор. Старые изображения
-   составляют контрольную ветку; повторная генерация этой ветки не нужна при
-   подтверждённом совпадении конфигураций и исходных данных.
+   Generate **21,000 new images** from the 1,000 BLIP captions, seven variants,
+   and three generators, with 7,000 images per generator. The original images
+   serve as the control when their configuration and source data match.
 
-   Семь вариантов: `none`, `detail_quality`, `lighting`, `photographic_style`,
-   `human_anatomy`, `filename_cue`, `photographic_imperfections`. Каждый prompt
-   содержит либо один caption, либо `caption + ", " + modifier_text`.
+   The seven variants are `none`, `detail_quality`, `lighting`,
+   `photographic_style`, `human_anatomy`, `filename_cue`, and
+   `photographic_imperfections`. Each prompt consists of the caption alone
+   or `caption + ", " + modifier_text`.
 
-   Настройки ниже подтверждены сохранёнными `run_config.json`. При реализации
-   источником настроек должны быть сами конфигурации, включая batch size,
-   dtype, offload, scheduler/параметры engine и версии библиотек.
+   The saved `run_config.json` files confirm the settings below. Use those
+   files as the source for batch size, dtype, offload, scheduler and engine
+   parameters, and package versions.
 
-   | Генератор | Модель | Размер | Steps | CFG | Dtype |
+   | Generator | Model | Size | Steps | CFG | Dtype |
    | --- | --- | --- | --- | --- | --- |
    | SD1.4 | CompVis/stable-diffusion-v1-4 | 512×512 | 50 | 7.5 | FP16 |
    | SD3.5 | stabilityai/stable-diffusion-3.5-medium | 512×512 | 40 | 4.5 | BF16 |
    | FLUX.2_klein_9B | black-forest-labs/FLUX.2-klein-9B | 512×512 | 4 | 1.0 | BF16 |
 
-   Во всех трёх ветках batch size = 2 и `seed = base_prompt_id + 1000`.
-   У FLUX включён model CPU offload. У существующего SD1.4 в каталоге `SD1.4`
-   **фактически отключён safety checker**. Новому запуску SD1.4 следует передать
-   `--disable-safety-checker`; при необходимости задать `--output-dir` явно,
-   поскольку флаг меняет имя выходного каталога по умолчанию. Численно одинаковый
-   seed в разных архитектурах не означает одинаковый latent noise.
+   All three runs used batch size 2 and `seed = base_prompt_id + 1000`. FLUX
+   uses model CPU offload. The existing run in `SD1.4` used a disabled safety
+   checker. Pass `--disable-safety-checker` to reproduce that run and specify
+   `--output-dir` if needed because the flag changes the default directory name.
+   The same numeric seed can produce different latent noise across architectures.
 
-2. **Проверить BLIP и подготовить отдельный captioning job.**
+2. **Verify BLIP and prepare a dedicated captioning job.**
 
-   Выбранный checkpoint — BLIP с ViT-base для image captioning на COCO.
-   Он поддерживает генерацию по изображению как с текстовым префиксом, так и
-   без него. Для основного эксперимента выбрать режим **без текстового ввода**:
-   модель получает только исходное фото. Это соответствует задаче независимого
-   переописания изображения. [Карточка модели](https://huggingface.co/Salesforce/blip-image-captioning-base).
+   The selected checkpoint is BLIP with ViT-base trained for COCO image
+   captioning. It can generate captions with or without a text prefix. For
+   this experiment, feed the original photograph alone so the model writes
+   an independent description. [Model card](https://huggingface.co/Salesforce/blip-image-captioning-base).
 
-   Использовать `BlipProcessor` и `BlipForConditionalGeneration` напрямую.
-   Pipeline `image-to-text` удалён в Transformers v5, установленная версия
-   проекта — 5.12.1. [Инструкции загрузки](https://huggingface.co/Salesforce/blip-image-captioning-base#usage).
+   Use `BlipProcessor` and `BlipForConditionalGeneration` directly. Transformers
+   v5 removed the `image-to-text` pipeline, and the project used version 5.12.1
+   at review time. [Loading instructions](https://huggingface.co/Salesforce/blip-image-captioning-base#usage).
 
-   Есть предварительный вопрос совместимости: основная ветка checkpoint
-   содержит `pytorch_model.bin` размером около 990 MB; `model.safetensors` в её
-   списке файлов отсутствует. Установленный Transformers запрещает этот путь
-   загрузки `.bin` с PyTorch ниже 2.6, а проект использует 2.5.1+cu124.
-   Основное решение — отдельное окружение captioning с совместимыми,
-   зафиксированными PyTorch >= 2.6 и Transformers, проверенное коротким запуском.
-   Окружение генераторов сохраняется для сопоставимости эксперимента.
-   Ограничение загрузчика не обходить. [Файлы checkpoint](https://huggingface.co/Salesforce/blip-image-captioning-base/tree/main).
-   Локальная проверка ограничения:
-   `.venv/lib/python3.12/site-packages/transformers/utils/import_utils.py`,
-   функция `check_torch_load_is_safe()`.
+   The checkpoint's main branch offered its weights in a `pytorch_model.bin`
+   file of about 990 MB. That version of Transformers requires PyTorch 2.6 or
+   newer to load the file, and the main project uses 2.5.1+cu124. Create a separate
+   captioning environment with pinned, compatible versions of PyTorch and
+   Transformers and verify it with a short run. Keep the generation environment
+   for experimental comparability. Use the loader's supported PyTorch versions.
+   The local check is `check_torch_load_is_safe()` in
+   `.venv/lib/python3.12/site-packages/transformers/utils/import_utils.py`.
+   [Checkpoint files](https://huggingface.co/Salesforce/blip-image-captioning-base/tree/main).
 
-   Зафиксировать полный resolved commit SHA модели и processor/tokenizer,
-   hashes скачанных файлов, версии пакетов, device, dtype и параметры decoding.
-   Одинаковый immutable revision использовать для всех `from_pretrained()`.
-   Проверить доступ к весам и одну реальную генерацию до большого задания.
+   Record the resolved commit SHA for the model and processor/tokenizer, hashes
+   of downloaded files, package versions, device, dtype, and decoding settings.
+   Use the same immutable revision for every `from_pretrained()` call. Verify
+   access to the weights and generate one caption before submitting the full job.
 
-   Начальная конфигурация для пилота: `do_sample=False`, `num_beams=3`,
-   `num_return_sequences=1`, `max_new_tokens=50`, `length_penalty=1.0`.
-   После пилота сохранить окончательную конфигурацию перед полным captioning.
-   Один caption на фото; выбор лучшего из нескольких описаний по будущим метрикам
-   в основной протокол не входит. `eval()` и `torch.inference_mode()` обязательны.
-   Воспроизводимость относится к зафиксированному окружению и настройкам;
-   идентичность текста между разными устройствами/dtype не предполагается.
+   Start the pilot with `do_sample=False`, `num_beams=3`,
+   `num_return_sequences=1`, `max_new_tokens=50`, and `length_penalty=1.0`.
+   Freeze the final configuration after the pilot. Generate one caption per
+   photo without selecting among alternatives by their later metric scores.
+   Use `eval()` and `torch.inference_mode()`. Reproducibility applies to the
+   recorded settings and environment. Captions can differ across devices or
+   dtypes.
 
-   Читать сохранённое полное RGB-фото без face crop и повторного изменения файла.
-   Размер входа и нормализацию применять через штатный processor: его config
-   задаёт размер 384. [Preprocessor config](https://huggingface.co/Salesforce/blip-image-captioning-base/blob/main/preprocessor_config.json).
+   Read the full RGB photograph from disk and pass it to the standard processor.
+   The processor handles resizing and normalization, and its configuration sets
+   the size to 384. [Preprocessor configuration](https://huggingface.co/Salesforce/blip-image-captioning-base/blob/main/preprocessor_config.json).
 
-3. **Добавить возобновляемое получение описаний.**
+3. **Implement resumable captioning.**
 
-   Новый `caption_laion_face_blip.py` принимает `--reference-dir`, `--output-dir`,
-   `--model`, `--revision`, `--device`, `--dtype`, `--batch-size`, параметры
-   decoding, `--max-images`, `--offline`, `--dry-run`. Отдельный
-   `caption_blip.sbatch` запускает его в captioning-окружении.
+   The new `caption_laion_face_blip.py` accepts `--reference-dir`,
+   `--output-dir`, `--model`, `--revision`, `--device`, `--dtype`,
+   `--batch-size`, decoding options, `--max-images`, `--offline`, and
+   `--dry-run`. The dedicated `caption_blip.sbatch` uses the captioning
+   environment.
 
-   `--dry-run` проверяет исходный snapshot, пути, ID и hashes без загрузки весов
-   и записи результатов. `--max-images` ограничивает пилот, сохраняя возможность
-   продолжить его с той же конфигурацией до всех 1 000 фотографий.
+   `--dry-run` validates the source snapshot, paths, IDs, and hashes without
+   loading weights or writing results. `--max-images` limits a pilot so the
+   same run can continue to all 1,000 photographs.
 
-   Выход: `data/captions/laion_face_keep1k_blip_base_v1/` с файлами
-   `run_config.json`, `captions.jsonl`, `status.json`, `caption_audit.csv`.
-   В каждой записи хранить `sample_id`, `base_prompt_id`, путь и hash фото,
-   `original_caption`, `blip_caption`, число выходных токенов, достижение лимита,
-   статус/ошибку. Сохранять именно декодированный текст с
-   `skip_special_tokens=True`; все дополнительные преобразования документировать.
+   Write `run_config.json`, `captions.jsonl`, `status.json`, and
+   `caption_audit.csv` under `data/captions/laion_face_keep1k_blip_base_v1/`.
+   For each photo, record `sample_id`, `base_prompt_id`, image path and hash,
+   `original_caption`, `blip_caption`, output token count, whether decoding
+   reached the token limit, and status or error. Save the text decoded with
+   `skip_special_tokens=True` and document any further transformations.
 
-   Записывать завершённые записи атомарно, использовать lock и возобновлять
-   только отсутствующие ID при совпадающей конфигурации. Ошибки и дубли ID не
-   должны превращаться в пропущенные фотографии или подмену исходным caption.
-   Неудачный/пустой caption оставляет job незавершённым; retry фиксируется.
+   Write completed records atomically. Use a lock and resume missing IDs
+   when the configuration matches. Fail on missing or duplicate IDs and
+   record any retries. Only a successful BLIP caption counts toward
+   completion, so retry failed or empty captions.
 
-   Аудит: длины caption, пустые/повторяющиеся описания, выходы на лимит, примеры
-   потери объектов/контекста. Повтор одного текста для разных фото допустим и
-   учитывается в отчёте. Просмотреть заранее заданные 30–50 фото и их тексты;
-   аудит описаний не меняет состав исходной выборки и не отбирает её по качеству.
-   Измерить throughput и VRAM на пилоте; по ним назначить batch size и Slurm time.
+   Audit caption lengths, empty and duplicate captions, token-limit hits,
+   and examples of missed objects or context. The same caption may occur for
+   different photographs. Record these cases in the audit. Review 30–50
+   predetermined photographs and their captions without changing the source
+   selection. Measure throughput and VRAM use in the pilot to choose batch
+   size and the Slurm time limit.
 
-4. **Подготовить производный frozen experiment.**
+4. **Build the derived experiment snapshot.**
 
-   Новый `prepare_laion_face_blip_experiment.py` получает `--source-experiment`,
-   `--captions-dir`, `--output-dir` и `--dry-run`. Он собирает
-   `data/laion_face_keep1k_blip_base_v1/` из исходного snapshot и полного
-   captioning-результата. Каждому исходному ID должно соответствовать ровно
-   одно успешное BLIP-описание и тот же hash фотографии.
+   The new `prepare_laion_face_blip_experiment.py` accepts
+   `--source-experiment`, `--captions-dir`, `--output-dir`, and `--dry-run`.
+   It builds `data/laion_face_keep1k_blip_base_v1/` from the source snapshot
+   and completed captioning results. Require one successful BLIP caption
+   and a matching photograph hash for each source ID.
 
-   Сохранить привычные `selection.json`, `kept_pool.jsonl`, `metadata.csv` и
-   `prompts/{base_prompts,prompts_v2,prompt_splits_v2,components}.json`.
-   В производном `metadata.csv` поле `caption` содержит BLIP-текст, а
-   `original_caption` — исходный LAION-текст; добавить `caption_source=blip`.
-   Это позволяет существующему `build_prompt_files()` собрать 7 000 prompts.
-   `kept_pool.jsonl` остаётся исходным snapshot всех keep-записей, не подменяется
-   неполным captioning-набором. Фото читаются на месте через `source_dataset`.
+   Keep `selection.json`, `kept_pool.jsonl`, `metadata.csv`, and
+   `prompts/{base_prompts,prompts_v2,prompt_splits_v2,components}.json`. In
+   the derived `metadata.csv`, put the BLIP text in `caption` and preserve
+   the original LAION text in `original_caption`. Set `caption_source=blip`.
+   The existing `build_prompt_files()` can then build 7,000 prompts.
+   Preserve `kept_pool.jsonl` as the original snapshot of all accepted
+   records. Read photographs in place via `source_dataset`.
 
-   Копии финальных captions и captioning config сохранить внутри производного
-   snapshot. В `selection.json` добавить optional-блок `caption_provenance`:
-   источник, parent selection/hash, hash последовательности ID/фото,
-   model/revision и hashes captioning-артефактов. Существующий `artifact_sha256`
-   оставляет прежний набор обязательных файлов, поскольку loader проверяет его
-   точное соответствие `ARTIFACTS`. Расширить `load_experiment()` проверкой
-   optional-блока, сохранив чтение старого schema v1 без изменений.
+   Save a copy of the final captions and captioning configuration inside the
+   derived snapshot. Add an optional `caption_provenance` block to
+   `selection.json` with the source, parent selection and hash, hash of the
+   ID and photo sequence, model and revision, and hashes of captioning
+   artifacts. Keep the existing required file set in `artifact_sha256` to
+   match the loader's exact check against `ARTIFACTS`. Extend
+   `load_experiment()` to validate the optional block while continuing to
+   support the original schema v1.
 
-   После записи всех файлов последним атомарно записать `selection.json`.
-   Повторная подготовка проверяет и использует уже готовый snapshot. Неполный
-   captioning не может сформировать завершённый experiment. Любая смена caption
-   или decoding после заморозки требует нового каталога эксперимента.
+   Write `selection.json` atomically after the other files. On subsequent
+   runs, validate and reuse an existing complete snapshot. Require a
+   complete caption set before finalizing the experiment. Any later change
+   to captions or decoding requires a new experiment directory.
 
-5. **Повторно использовать существующие генераторы.**
+5. **Reuse the existing generators.**
 
-   Передавать новый `--experiment-dir` в `generate_laion_face.py` и существующие
-   `generate_{sd14,sd35,flux2}.sbatch`. Нужные resume, locks, проверка prompts,
-   token audit и metadata уже реализованы; отдельный generation engine не нужен.
+   Pass the new `--experiment-dir` to `generate_laion_face.py` and the
+   existing `generate_{sd14,sd35,flux2}.sbatch` launchers. Reuse their
+   resume, locking, prompt validation, token audit, and metadata handling.
 
-   Новые изображения хранить под
-   `data/generated/laion_face_keep1k_blip_base_v1/512/<RUN>/`.
-   Задать явные пути результатов для выбранных имён запусков. Сопоставлять ветки
-   по `sample_id`, `base_prompt_id`, generator, modifier и seed, а не по имени PNG
-   или имени каталога. Проверить соответствие parent snapshot перед сравнением.
+   Save the new images to `data/generated/laion_face_keep1k_blip_base_v1/512/<RUN>/`.
+   Set explicit output paths for the chosen run names. Match records across
+   the two experiments by `sample_id`, `base_prompt_id`, generator, modifier,
+   and seed. Verify the parent snapshot before comparing results.
 
-   Сначала выполнить dry-run для трёх генераторов, затем пилот из 10 полных групп
-   (70 изображений на генератор), после него продолжить до 7 000 на генератор.
-   Token audit повторяется для новых prompts на всех tokenizer streams.
-   В старом эксперименте 137 prompts обрезаются в CLIP SD1.4 и обоих CLIP-потоках
-   SD3.5. Сравнить количество `full`/`partial`/`missing` модификаторов: изменения
-   эффекта могут объясняться тем, что короткий BLIP-caption освобождает контекст.
+   Start with dry runs for all three generators and a pilot of 10 complete
+   groups with 70 images per generator. Then continue to 7,000 images per
+   generator. Repeat the token audit for the new prompts on every tokenizer
+   stream. The original experiment recorded 137 truncated prompts in the
+   SD1.4 CLIP stream and both SD3.5 CLIP streams. Compare the counts of
+   `full`, `partial`, and `missing` modifiers, since shorter BLIP captions
+   may leave more room for the modifier.
 
-6. **Посчитать FID/KID и k-NN precision/recall тем же протоколом.**
+6. **Compute FID/KID and k-NN precision/recall using the same protocol.**
 
-   Запускать существующие evaluators с явными `--reference-dir`, входными
-   generated-каталогами и отдельными `--output-dir`. Обновить документацию и
-   wrappers, чтобы примеры для BLIP не записывали результаты в старые default paths.
+   Run the existing evaluators with explicit `--reference-dir`, generated
+   image directories, and separate `--output-dir` paths. Use the new paths
+   in BLIP documentation and job wrappers.
 
-   FID/KID: оставить clean-fid/Inception-v3, mode clean, полный RGB-кадр и прежний
-   preprocessing. На каждый generator/modifier — отдельное сравнение с теми же
-   реальными фото. Для KID сохранить seed 42, 100 subsets и размер
-   `min(1000, n_images)`. На 1 000 фото сохранять KID рядом с FID при интерпретации.
+   For FID/KID, retain clean-fid/Inception-v3, clean mode, full RGB images,
+   and the existing preprocessing. Compare each generator and modifier
+   separately against the same real photos. For KID, retain seed 42,
+   100 subsets, and subset size `min(1000, n_images)`. Interpret KID
+   alongside FID for the 1,000-photo sample.
 
-   Precision/recall: существующий k-NN по ненормализованным VGG16 FC2-ReLU
-   признакам, основной `k=3`, тот же preprocessing и фиксированная реальная
-   выборка. Дополнительные k, если используются, должны совпадать в обеих ветках.
-   Это метрики распределений изображений; они не вычисляются по парным caption
-   и не являются precision/recall классификатора.
+   For precision/recall, retain k-NN on unnormalized VGG16 FC2-ReLU features
+   with primary `k=3`, the same preprocessing, and the same reference
+   photos. Use matching values for any additional k in both experiments.
+   These metrics compare image distributions and yield one precision and
+   recall estimate per comparison and value of k.
 
-   Проверять полное покрытие до фильтрации. Основное сравнение использует все
-   1 000 ID при полном новом запуске без блокировок, как в сохранённой старой
-   ветке. Отсутствующие изображения останавливают основной расчёт.
+   Validate full coverage before filtering. The primary comparison uses
+   all 1,000 IDs when the new run is complete and has no blocked images,
+   matching the original run. Missing images stop the primary calculation.
 
-   Если новые блокировки всё же возникнут, построить явный общий manifest
-   допустимых ID для сравниваемых веток/категорий, исключая целиком caption-группы,
-   и пересчитать обе ветки на этом же наборе. Отдельно сохранить причины и counts.
-   Это дополнительный условный протокол; старые full-set scores с ним не смешивать.
-   Текущий `--safety-peer-dir` нельзя напрямую направить на другую caption-ветку:
-   `validate_groups()` требует одинаковый selection/prompts hash. Расширение
-   должно валидировать каждую ветку по её собственному snapshot и затем проверять
-   общую идентичность ID/фото, сохраняя строгую проверку prompts внутри ветки.
+   If the new run has blocked images, create an explicit common manifest
+   of eligible IDs for the compared runs and categories, exclude complete
+   caption groups, and recompute both experiments on that common set.
+   Record the reasons and counts separately. Keep these conditional
+   results separate from the original full-set scores. The current
+   `--safety-peer-dir` works with matching selection and prompt hashes
+   because of `validate_groups()`. An extension must validate each run
+   against its own snapshot and then verify the common IDs and photographs.
 
-   Для precision/recall сохранить существующие 100 stability repeats с долей
-   0.8. Для сравнения LAION ↔ BLIP генерировать одни и те же подвыборки ID в обеих
-   ветках; reference остаётся фиксированным. Процентили этого subsampling
-   описывают устойчивость и не называются bootstrap confidence intervals.
+   Retain 100 stability repeats with sampling fraction 0.8 for
+   precision/recall. Use the same ID subsamples for LAION and BLIP, with
+   the full reference held fixed. Report the subsampling percentiles
+   as a measure of stability. Label these as subsampling percentiles.
 
-   Кэши признаков real переиспользовать только при совпадении hashes и полного
-   feature protocol. Указывать общий `--cache-dir` явно; Inception, VGG и CLIP
-   используют разные кэши. Изменившийся состав/настройки создают отдельный ключ.
+   Reuse cached reference features when hashes and the full feature
+   protocol match. Set the shared `--cache-dir` explicitly. Inception,
+   VGG, and CLIP use separate caches. Changes to the selection or
+   settings generate a new cache key.
 
-7. **Посчитать два расстояния для новой генерации.**
+7. **Compute two distances for the new images.**
 
-   Использовать прежний OpenAI CLIP ViT-B/32 и cosine distance нормализованных
-   embeddings. Пусть `R_i` — исходное фото, `B_i` — BLIP-caption этого фото,
-   `G(m,c,i)` — новое generated при генераторе `m` и модификаторе `c`.
+   Use the original OpenAI CLIP ViT-B/32 and cosine distance between
+   normalized embeddings. Let `R_i` be the original photograph, `B_i` its
+   BLIP caption, and `G(m,c,i)` the image produced by generator `m` with
+   modifier `c`.
 
-   Для **каждого нового generated** сохранить:
+   For each new image, save:
 
-   - `d(G, R_i)` — generated ↔ собственное реальное фото;
-   - `d(G, B_i)` — generated ↔ BLIP-caption.
+   - `d(G, R_i)`, the distance to its source photograph.
+   - `d(G, B_i)`, the distance to the source photograph's BLIP caption.
 
-   Здесь `d(a,b) = 1 - dot(normalize(a), normalize(b))`. BLIP-caption берётся
-   без модификатора. Одна строка соответствует одной matched-тройке G/R/B:
-   `distance_generated_real_image`, `distance_generated_caption`,
-   `caption_source=blip`. При полном покрытии это 21 000 строк.
+   Use `d(a,b) = 1 - dot(normalize(a), normalize(b))` with the modifier-free
+   BLIP caption. Write one row per matched G/R/B triple with
+   `distance_generated_real_image`, `distance_generated_caption`, and
+   `caption_source=blip`. The complete run contains 21,000 rows.
 
-   Plotter подписывает Y как BLIP-caption реального фото. Старые CSV с полем
-   `distance_generated_original_caption` поддерживаются как LAION-результаты.
-   Real и text embeddings общие для генераторов, с проверкой hashes и протокола;
-   token audit сохраняется с учётом лимита CLIP в 77 токенов.
+   Label the plot's Y axis with the real photo's BLIP caption as the text
+   target. Continue reading existing CSVs with
+   `distance_generated_original_caption` as LAION results. Share real-image
+   and caption embeddings across generators after checking hashes and
+   protocol. The token audit accounts for CLIP's 77-token limit.
 
-8. **Собрать сравнение и графики из сохранённых результатов.**
+8. **Compare experiments and plot the saved results.**
 
-   Новый `compare_laion_face_caption_experiments.py` принимает явное соответствие
-   старых и новых runs, проверяет parent/ID/фото, настройки генерации, evaluation
-   protocol и состав выборок; затем сохраняет таблицы и данные графиков.
-   В этой стадии модели не загружаются.
+   The new `compare_laion_face_caption_experiments.py` takes an explicit
+   mapping between the original and new runs. It checks parent selection,
+   IDs, images, generation settings, evaluation protocol, and sample
+   membership before saving tables and plot data. This stage uses saved
+   results.
 
-   Сравнивать три эффекта отдельно:
+   Compute three separate effects:
 
-   - `caption_delta = metric(BLIP, c) - metric(LAION, c)` для каждой категории;
-   - `modifier_delta(s,c) = metric(s,c) - metric(s,none)` внутри источника;
+   - `caption_delta = metric(BLIP, c) - metric(LAION, c)` for each category.
+   - `modifier_delta(s,c) = metric(s,c) - metric(s,none)` within each source.
    - `interaction_delta = modifier_delta(BLIP,c) - modifier_delta(LAION,c)`.
 
-   Для FID/KID уменьшение означает меньшую дистанцию; для precision/recall
-   увеличение означает большую precision/recall. Прямую разность старых и новых
-   image/text distances не считать: они относятся к разным текстовым целям.
+   Lower FID/KID means smaller distance. Higher precision/recall means
+   higher precision/recall. The original and new image-to-text distances
+   use different target descriptions, so analyze them within each source.
 
-   Подготовить PNG и PDF:
+   Save PNG and PDF versions of the following:
 
-   - Scatter: X = `d(G,R)`, Y = `d(G,B)`; 21 generator/category график
-     новой генерации с одинаковыми пределами осей.
-   - FID/KID и precision/recall по generator/modifier, с baseline и caption delta.
-   - Графики modifier/interaction delta для FID/KID и precision/recall.
-   - Аудит truncation для новых captions и generation prompts.
+   - Scatter plots with X = `d(G,R)` and Y = `d(G,B)` for all 21 generator
+     and category combinations in the new experiment, with shared axis limits.
+   - FID/KID and precision/recall by generator and modifier, with baselines
+     and caption deltas.
+   - Modifier and interaction deltas for FID/KID and precision/recall.
+   - Truncation audits for the new captions and generation prompts.
 
-   Сохранить прежние Pearson r, Spearman rho, OLS и R² для scatter, фиксируя n
-   и flagged/truncated counts. Регрессия описывает связь расстояний; диагональ
-   не означает равную шкалу image/image и image/text или идеальную реконструкцию.
-   FID/PR нельзя усреднять как per-image метрики: при subsampling их необходимо
-   пересчитывать. Сравнение отклоняет разные составы выборок вместо молчаливого
-   сопоставления отфильтрованного и полного набора.
+   Keep Pearson r, Spearman rho, OLS, and R² for the scatter plots, along
+   with sample sizes and counts of flagged or truncated prompts. The
+   regression describes the association between distances. Interpret the
+   two axes on their respective scales. Recompute FID and precision/recall
+   for each subsample because they describe distributions. Reject comparisons
+   when sample membership differs.
 
-9. **Проверить реализацию до полного эксперимента.**
+9. **Verify the implementation before the full experiment.**
 
-   Добавить содержательные CPU-тесты с mock captioner: частичный captioning и
-   resume, изменённое фото/revision/config, отсутствующий/повторный ID, пустой
-   caption, сохранение parent ID и исходного текста, совместимость старого
-   snapshot, запрет финализации неполных captions. Не скачивать веса в unit tests.
+   Add CPU tests with a mock captioner for partial runs and resume,
+   changed photographs, revisions or settings, missing or duplicate IDs,
+   empty captions, preservation of parent IDs and original text, support
+   for the original snapshot, and rejection of incomplete caption sets.
+   Use synthetic inputs and mock inference in unit tests.
 
-   Проверить на синтетических embeddings, что join не перепутал тексты/фото,
-   подписи соответствуют BLIP, modifier не входит в оценочный caption,
-   неправильный parent и разные составы выборок отклоняются.
+   Use synthetic embeddings to check that joins match captions and
+   photographs, labels refer to BLIP, metric inputs use the modifier-free
+   caption, and the comparison rejects an incorrect parent or different
+   samples.
 
-   Запустить затронутые существующие тесты LAION experiment, CLIP distances,
-   precision/recall и safety; затем отдельный небольшой GPU integration pilot.
-   Сам пилот из 10 фото проверяет работоспособность, а не качество FID/PR.
-   Основные evaluators запускать после полного покрытия, сохраняя порядок
-   captioning → frozen prompts → generation → evaluation → plots/comparison.
+   Run the affected tests for the LAION experiment, CLIP distances,
+   precision/recall, and safety, followed by a small GPU integration pilot.
+   The 10-photo pilot verifies the workflow. Compute the main FID and
+   precision/recall results after full coverage. The execution order is
+   captioning, freezing prompts, generation, evaluation, and finally
+   plots and comparison.
 
-   Эксперимент готов к анализу, когда есть 1 000 captions, 7 000 новых prompts,
-   21 000 новых изображений, валидные метрики на явно указанном общем reference,
-   сравнение с прежней веткой, две CLIP-дистанции новой генерации и графики с
-   корректными подписями. По одному caption и одному seed на фото этот протокол
-   оценивает конкретную настройку BLIP и генераторов; он не измеряет вариативность
-   результатов по независимым generation seeds.
+   Analysis requires 1,000 captions, 7,000 new prompts, 21,000 new images,
+   valid metrics with an explicit common reference, a comparison with the
+   original experiment, both CLIP distances for the new images, and
+   correctly labeled plots. With one caption and one seed per photograph,
+   the protocol estimates results for the selected BLIP and generator
+   settings. Seed-to-seed variability is outside its scope.
 
-**Изменения по файлам**
+## File changes
 
-| Файл | Планируемая работа |
+| File | Planned work |
 | --- | --- |
-| `caption_laion_face_blip.py` — новый | BLIP inference, provenance, resume, audit |
-| `caption_blip.sbatch`, `requirements-blip.txt` — новые | Отдельное окружение и job captioning |
-| `prepare_laion_face_blip_experiment.py` — новый | Производный snapshot без повторного отбора фото |
-| `laion_face_experiment.py` | Проверка optional caption provenance с поддержкой старого snapshot |
-| `generate_laion_face.py`, существующие engines | Переиспользовать через аргументы; сверить конфигурации |
-| `evaluate_laion_face_fid.py`, `precision_recall_data.py`, PR evaluator | Переиспользовать протоколы; при необходимости добавить явный общий ID manifest |
-| `evaluate_laion_face_clip_distances.py`, `clip_distance_utils.py` | Две дистанции G/R и G/BLIP-caption; общий embedding cache |
-| `plot_laion_face_clip_distances.py` | Группировка по источникам, корректные оси, старый CSV через адаптер |
-| `compare_laion_face_caption_experiments.py` — новый | Проверка сопоставимости, сводные delta и графики сравнения |
-| Затронутые `*.sbatch`, `README.md`, `tests/` | Явные пути, команды запуска и проверки новых контрактов |
+| New `caption_laion_face_blip.py` | BLIP inference, provenance, resume, and audit |
+| New `caption_blip.sbatch` and `requirements-blip.txt` | Dedicated captioning job and environment |
+| New `prepare_laion_face_blip_experiment.py` | Derived snapshot with the frozen photo selection |
+| `laion_face_experiment.py` | Validate optional caption provenance and support the original snapshots |
+| `generate_laion_face.py` and existing engines | Reuse through the existing arguments and verify generation settings |
+| `evaluate_laion_face_fid.py`, `precision_recall_data.py`, and the precision/recall evaluator | Reuse protocols and add a common ID manifest if needed |
+| `evaluate_laion_face_clip_distances.py` and `clip_distance_utils.py` | Distances to source photos and BLIP captions, with a shared embedding cache |
+| `plot_laion_face_clip_distances.py` | Group by caption source, label axes correctly, and support the original CSV |
+| New `compare_laion_face_caption_experiments.py` | Validate comparability and save delta tables and plot data |
+| Affected `*.sbatch`, `README.md`, and `tests/` files | Explicit paths, launch commands, and tests for the new workflow |
 
-Порядок разработки: captioner и проверка окружения → производный snapshot →
-generation pilot → расширение CLIP/comparison и тесты → полный запуск → метрики
-и отчёт. Полный запуск проводится после реализации и проверки этих стадий.
+Implement the captioner and check its environment first. Then build the derived
+snapshot, run the generation pilot, and update the CLIP and comparison tools
+and their tests. Run the full experiment after these checks, then compute the
+metrics and prepare the report.

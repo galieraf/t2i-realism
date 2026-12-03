@@ -6,85 +6,45 @@ const statuses = ["all", "unreviewed", "keep", "exclude", "later"];
 const statusLabel = (status) => t(`status_${status}`);
 const decisionLabel = (decision) => t(`decision_${decision}`);
 const pageSize = 48;
-const locale = () => state.language === "en" ? "en-US" : "ru-RU";
-const format = (value) => new Intl.NumberFormat(locale()).format(value);
-const percent = (value) => `${new Intl.NumberFormat(locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(value * 100)}%`;
+const numberFormat = new Intl.NumberFormat("en-US");
+const percentFormat = new Intl.NumberFormat("en-US", { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const format = (value) => numberFormat.format(value);
+const percent = (value) => percentFormat.format(value);
 const copyReview = (review) => ({ ...review, tags: [...review.tags] });
+// Recognize quick tags saved by older versions of the gallery.
+const legacyQuickTags = {
+  portrait: "\u043f\u043e\u0440\u0442\u0440\u0435\u0442",
+  group: "\u0433\u0440\u0443\u043f\u043f\u0430",
+  illustration: "\u0438\u043b\u043b\u044e\u0441\u0442\u0440\u0430\u0446\u0438\u044f",
+  blurry: "\u0440\u0430\u0437\u043c\u044b\u0442\u043e",
+  watermark: "\u0432\u043e\u0434\u044f\u043d\u043e\u0439 \u0437\u043d\u0430\u043a",
+};
 const state = {
   items: [], byId: new Map(), filtered: [], status: "all", page: 0, token: "", goal: 1000,
-  snapshot: [], index: -1, detail: null, detailRequest: 0, loadingDetail: false,
+  snapshot: [], index: -1, detailRequest: 0, loadingDetail: false,
   showBoxes: true, zoom: false, busy: false, imageReady: false, history: [], saveQueue: Promise.resolve(),
-  draftTimer: null, toastTimer: null, error: false, thumbnails: true,
-  language: "ru", loaded: false, saveStatus: "loading", noteStatus: "", toastMessage: null, detailFailed: false, loadError: null,
+  draftTimer: null, toastTimer: null, thumbnails: true,
 };
 
 function t(key, values = {}) {
-  const template = messages[key] && messages[key][state.language];
-  if (template === undefined) throw new Error(`Missing interface translation: ${key}`);
+  const template = messages[key];
+  if (template === undefined) throw new Error(`Missing interface message: ${key}`);
   return template.replace(/\{(\w+)\}/g, (match, name) => values[name] === undefined ? match : String(values[name]));
 }
 
-function localizedError(key, values = {}) {
-  const error = new Error(t(key, values));
-  error.translationKey = key;
-  error.translationValues = values;
-  return error;
-}
-
 function setSaveStatus(key, error = false) {
-  state.saveStatus = key;
-  state.error = error;
   $("save-status").textContent = t(key);
   $("save-status").classList.toggle("error", error);
 }
 
 function setNoteStatus(key) {
-  state.noteStatus = key;
   $("note-status").textContent = key ? t(key) : "";
 }
 
-function renderViewerLabels() {
-  const item = currentItem();
-  if (!item || !$("viewer").open) return;
-  $("viewer-counter").textContent = t("viewer_count", { index: format(state.index + 1), total: format(state.snapshot.length) });
-  $("viewer-image").alt = item.caption || t("photo_alt", { id: item.sample_id });
-  $("detail-caption").textContent = item.caption || t("missing_caption");
-  $("detail-faces").textContent = format(item.face_count);
-  $("detail-area").textContent = percent(item.max_face_area_ratio);
-  refreshReviewBadge();
-  setNoteStatus(state.noteStatus);
-  if (state.detail) {
-    const confidences = state.detail.faces.map((face) => face.confidence).filter(Number.isFinite);
-    $("detail-confidence").textContent = confidences.length ? `${Math.round(Math.min(...confidences) * 100)}–${Math.round(Math.max(...confidences) * 100)}%` : t("no_data");
-  } else {
-    $("raw-metadata").textContent = t(state.detailFailed ? "metadata_failed" : "loading");
-  }
-}
-
-function setLanguage(language) {
-  state.language = language === "en" ? "en" : "ru";
-  savePref("language", state.language);
-  document.documentElement.lang = state.language;
-  document.title = t("title");
-  $("language").value = state.language;
-  $("viewer-language").value = state.language;
-  document.querySelectorAll("[data-i18n]").forEach((node) => { node.textContent = t(node.dataset.i18n); });
-  ["placeholder", "title", "aria-label"].forEach((attr) => {
-    document.querySelectorAll(`[data-i18n-${attr}]`).forEach((node) => { node.setAttribute(attr, t(node.getAttribute(`data-i18n-${attr}`))); });
-  });
-  setSaveStatus(state.saveStatus, state.error);
-  if (state.loaded) renderCollection();
-  if (state.loadError) renderLoadError();
-  renderViewerLabels();
-  updateQuickTags();
-  if (state.toastMessage && !$("toast").hidden) $("toast").textContent = typeof state.toastMessage === "string" ? state.toastMessage : t(state.toastMessage.key, state.toastMessage.values);
-}
-
-function renderLoadError() {
+function renderLoadError(error) {
   $("collection-subtitle").textContent = t("unavailable_collection");
   $("error-banner").hidden = false;
-  const error = state.loadError;
-  $("error-banner").textContent = error.translationKey ? t(error.translationKey, error.translationValues) : error.message || t("connection_failed");
+  $("error-banner").textContent = error.message || t("connection_failed");
   const retry = element("button", "button", t("retry"));
   retry.addEventListener("click", () => location.reload());
   $("error-banner").append(retry);
@@ -113,11 +73,11 @@ function editable(target) { return target && (target.closest("input, textarea, s
 async function api(url, options = {}) {
   let response;
   try { response = await fetch(url, { cache: "no-store", ...options }); }
-  catch (_) { throw localizedError("connection_failed"); }
+  catch (_) { throw new Error(t("connection_failed")); }
   let body;
-  try { body = await response.json(); } catch (_) { throw localizedError("unexpected_response"); }
+  try { body = await response.json(); } catch (_) { throw new Error(t("unexpected_response")); }
   if (!response.ok) {
-    const error = messages[body.error_code] ? localizedError(body.error_code) : new Error(body.error || t("server_error", { status: response.status }));
+    const error = new Error(messages[body.error_code] || body.error || t("server_error", { status: response.status }));
     error.body = body;
     error.status = response.status;
     throw error;
@@ -129,8 +89,7 @@ function toast(message, error = false) {
   // A modal dialog is in the browser's top layer, so move the toast into it while reviewing.
   const node = $("toast");
   if ($("viewer").open) $("viewer").append(node); else document.body.append(node);
-  state.toastMessage = message;
-  node.textContent = typeof message === "string" ? message : t(message.key, message.values);
+  node.textContent = message;
   node.classList.toggle("error", error);
   node.hidden = false;
   clearTimeout(state.toastTimer);
@@ -138,9 +97,8 @@ function toast(message, error = false) {
 }
 
 function report(error) {
-  state.error = true;
   setSaveStatus("not_saved", true);
-  toast(error.translationKey ? { key: error.translationKey, values: error.translationValues } : error.message || { key: "connection_failed" }, true);
+  toast(error.message || t("connection_failed"), true);
 }
 
 function updateCounts() {
@@ -243,7 +201,7 @@ function buildCard(item) {
     button.addEventListener("click", () => {
       button.disabled = true;
       saveReview(item, { decision: item.review.decision === decision ? "unreviewed" : decision })
-        .then(() => { renderCollection(); toast({ key: "saved" }); })
+        .then(() => { renderCollection(); toast(t("saved")); })
         .catch(report).finally(() => { button.disabled = false; });
     });
     actions.append(button);
@@ -297,7 +255,6 @@ function saveReview(item, changes, recordHistory = true) {
       item.review = body.review;
       if (recordHistory) state.history.push({ id: item.sample_id, before, after: copyReview(item.review) });
       if (state.history.length > 200) state.history.shift();
-      state.error = false;
       setSaveStatus("all_saved");
       updateCounts();
       if (currentItem() && currentItem().sample_id === item.sample_id) refreshReviewBadge();
@@ -355,7 +312,10 @@ function updateQuickTags() {
   document.querySelectorAll("#quick-tags button").forEach((button) => { button.classList.toggle("selected", tagAliases(button).some((tag) => tags.includes(tag))); });
 }
 
-function tagAliases(button) { return Object.values(messages[button.dataset.tagKey]); }
+function tagAliases(button) {
+  const tag = button.dataset.tag;
+  return [tag, legacyQuickTags[tag]];
+}
 
 function parseTags() { return [...new Set($("tags").value.split(",").map((tag) => tag.trim()).filter(Boolean))]; }
 
@@ -399,8 +359,6 @@ async function showPhoto(index) {
   if (index < 0 || index >= state.snapshot.length) return;
   clearTimeout(state.draftTimer);
   state.index = index;
-  state.detail = null;
-  state.detailFailed = false;
   state.loadingDetail = true;
   state.imageReady = false;
   state.zoom = false;
@@ -433,7 +391,6 @@ async function showPhoto(index) {
   try {
     const detail = await api(`/api/items/${encodeURIComponent(item.sample_id)}`);
     if (request !== state.detailRequest || !$("viewer").open) return;
-    state.detail = detail;
     // The detail request may finish after a queued save. Never roll back a newer revision.
     if (detail.review.revision >= item.review.revision) item.review = detail.review;
     state.loadingDetail = false;
@@ -451,9 +408,8 @@ async function showPhoto(index) {
     updateCounts();
   } catch (error) {
     if (request !== state.detailRequest) return;
-    state.detailFailed = true;
     $("raw-metadata").textContent = t("metadata_failed");
-    toast(error.translationKey ? { key: error.translationKey, values: error.translationValues } : error.message, true);
+    toast(error.message, true);
   }
   // Warm up the next thumbnail; original files are loaded only when opened.
   const next = state.snapshot[index + 1];
@@ -488,7 +444,7 @@ async function decide(decision) {
     await saveReview(item, changes);
     setNoteStatus("note_saved");
     if ($("auto-next").checked && decision !== "unreviewed" && state.index < state.snapshot.length - 1) await showPhoto(state.index + 1);
-    else toast({ key: state.index === state.snapshot.length - 1 && decision !== "unreviewed" ? "saved_last" : "saved" });
+    else toast(t(state.index === state.snapshot.length - 1 && decision !== "unreviewed" ? "saved_last" : "saved"));
   } catch (error) { report(error); }
   finally { setBusy(false); }
 }
@@ -501,14 +457,14 @@ async function undo() {
     const change = state.history[state.history.length - 1];
     const item = state.byId.get(change.id);
     if (["decision", "note", "tags"].some((key) => JSON.stringify(item.review[key]) !== JSON.stringify(change.after[key]))) {
-      throw localizedError("undo_conflict");
+      throw new Error(t("undo_conflict"));
     }
     await saveReview(item, { decision: change.before.decision, note: change.before.note, tags: change.before.tags }, false);
     state.history.pop();
     const index = state.snapshot.indexOf(change.id);
     if ($("viewer").open && index !== -1) await showPhoto(index);
     else renderCollection();
-    toast({ key: "undone" });
+    toast(t("undone"));
   } catch (error) { report(error); }
   finally { setBusy(false); }
 }
@@ -541,7 +497,6 @@ function toggleZoom() {
 }
 
 function bindEvents() {
-  ["language", "viewer-language"].forEach((id) => $(id).addEventListener("change", () => setLanguage($(id).value)));
   document.querySelectorAll(".nav-item").forEach((button) => button.addEventListener("click", () => setStatus(button.dataset.status)));
   ["face-filter", "area-filter", "resolution-filter", "sort"].forEach((id) => $(id).addEventListener("change", () => { state.page = 0; renderCollection(); }));
   let searchTimer;
@@ -578,12 +533,12 @@ function bindEvents() {
   [["keep-button", "keep"], ["reject-button", "exclude"], ["later-button", "later"], ["clear-button", "unreviewed"]].forEach(([id, decision]) => $(id).addEventListener("click", () => decide(decision)));
   $("undo-button").addEventListener("click", undo);
   ["note", "tags"].forEach((id) => $(id).addEventListener("input", markDraft));
-  $("save-note").addEventListener("click", () => saveDraft().then(() => toast({ key: "note_saved_toast" })).catch(report));
+  $("save-note").addEventListener("click", () => saveDraft().then(() => toast(t("note_saved_toast"))).catch(report));
   document.querySelectorAll("#quick-tags button").forEach((button) => button.addEventListener("click", () => {
     if (state.loadingDetail || state.busy) return;
     const tags = parseTags();
     const aliases = tagAliases(button);
-    $("tags").value = (aliases.some((tag) => tags.includes(tag)) ? tags.filter((value) => !aliases.includes(value)) : [...tags, t(button.dataset.tagKey)]).join(", ");
+    $("tags").value = (aliases.some((tag) => tags.includes(tag)) ? tags.filter((value) => !aliases.includes(value)) : [...tags, button.dataset.tag]).join(", ");
     markDraft();
   }));
   $("help-button").addEventListener("click", () => $("help-dialog").showModal());
@@ -596,7 +551,7 @@ function bindEvents() {
       await state.saveQueue;
       const decision = $("export-decision").value;
       const response = await fetch(`/api/export?decision=${encodeURIComponent(decision)}&format=${type}`);
-      if (!response.ok) throw localizedError("export_failed");
+      if (!response.ok) throw new Error(t("export_failed"));
       const blob = await response.blob();
       const url = URL.createObjectURL(blob);
       const link = element("a");
@@ -630,7 +585,6 @@ function bindEvents() {
 }
 
 async function init() {
-  setLanguage(pref("language", "ru"));
   bindEvents();
   try {
     const catalog = await api("/api/catalog");
@@ -645,14 +599,11 @@ async function init() {
     $("viewer-box-toggle").setAttribute("aria-pressed", String(state.showBoxes));
     $("grid-boxes").checked = pref("grid-boxes", true);
     $("auto-next").checked = pref("auto-next", true);
-    state.loaded = true;
     setSaveStatus("all_saved");
     renderCollection();
   } catch (error) {
     $("grid").replaceChildren();
-    state.loadError = error;
-    renderLoadError();
-    state.error = true;
+    renderLoadError(error);
     setSaveStatus("offline", true);
   }
 }

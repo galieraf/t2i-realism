@@ -196,11 +196,11 @@ Use the SSH host that reaches the running server. VS Code Remote SSH can forward
 8765 from the Ports panel instead. If that local port is occupied, forward
 `8766:127.0.0.1:8765` and open `http://127.0.0.1:8766`.
 
-- Switch English/Russian in the header or viewer. Browser language preference
-  does not rewrite captions, saved notes, tags, or exports.
+- The gallery interface is in English. Exports preserve original captions,
+  notes, and tags.
 - Open a photo for its original caption, detector boxes/confidence, and source
-  metadata. `A` = keep, `R` = exclude, `L` = later, `U` = clear the decision;
-  physical letter keys also work with a Russian keyboard layout.
+  metadata. Use the physical keys `A`, `R`, `L`, and `U` to accept, reject,
+  defer, or clear a decision.
 - Left/right navigates; `B` toggles boxes; `Z` shows original pixel size;
   Ctrl/Cmd+Z undoes the last change in this browser session; Esc closes.
   Letter shortcuts are inactive while typing.

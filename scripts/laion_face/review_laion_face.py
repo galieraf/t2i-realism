@@ -36,7 +36,7 @@ EMPTY_REVIEW = {"decision": "unreviewed", "note": "", "tags": [], "revision": 0,
 
 class ConflictError(ValueError):
     def __init__(self, review):
-        super().__init__("Фото уже изменено в другой вкладке. Проверьте актуальное решение и повторите сохранение.")
+        super().__init__("This photo was changed in another tab. Check the latest decision and try saving again.")
         self.review = review
 
 
@@ -310,14 +310,14 @@ class GalleryHandler(BaseHTTPRequestHandler):
             else:
                 self.respond({"error": "Not found", "error_code": "not_found"}, status=404)
         except (KeyError, FileNotFoundError):
-            self.respond({"error": "Фото или файл не найден", "error_code": "media_not_found"}, status=404)
+            self.respond({"error": "Photo or file not found", "error_code": "media_not_found"}, status=404)
         except ValueError as error:
             self.respond({"error": str(error), "error_code": "invalid_request"}, status=400)
         except (BrokenPipeError, ConnectionResetError):
             pass
         except Exception as error:
             print("Gallery request failed: {}".format(error), file=sys.stderr)
-            self.respond({"error": "Не удалось прочитать данные. Подробности в терминале сервера.", "error_code": "read_failed"}, status=500)
+            self.respond({"error": "Could not read the data. See the server terminal for details.", "error_code": "read_failed"}, status=500)
 
     def send_file(self, file, cache):
         with file.open("rb") as stream:
@@ -346,7 +346,7 @@ class GalleryHandler(BaseHTTPRequestHandler):
         token = self.headers.get("X-Gallery-Token", "")
         origin = self.headers.get("Origin")
         if not secrets.compare_digest(token, self.server.gallery.token) or (origin and urlsplit(origin).netloc != self.headers.get("Host")):
-            self.respond({"error": "Откройте галерею заново перед сохранением", "error_code": "session_expired"}, status=403)
+            self.respond({"error": "Reload the gallery before saving", "error_code": "session_expired"}, status=403)
             return
         try:
             if self.headers.get("Content-Type", "").split(";")[0].strip() != "application/json":
@@ -362,7 +362,7 @@ class GalleryHandler(BaseHTTPRequestHandler):
             self.respond({"error": str(error), "error_code": "invalid_request"}, status=400)
         except sqlite3.Error as error:
             print("Review save failed: {}".format(error), file=sys.stderr)
-            self.respond({"error": "Не удалось сохранить решение. Проверьте доступ к базе и повторите.", "error_code": "save_failed"}, status=500)
+            self.respond({"error": "Could not save your decision. Check access to the review database and try again.", "error_code": "save_failed"}, status=500)
 
 
 def main():

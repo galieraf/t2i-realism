@@ -30,7 +30,7 @@ class GalleryTests(unittest.TestCase):
             else:
                 (self.dataset / "images" / (sid + ".png")).write_bytes(b"test-image")
             self.rows.append({"base_prompt_id": str(order), "sample_id": sid,
-                              "caption": '  Portrait, "пример"\nSecond line  ',
+                              "caption": '  Portrait, "naïve"\nSecond line  ',
                               "image_path": "images/{}.png".format(sid), "width": "100", "height": "80",
                               "face_count": "1", "max_face_area_ratio": "0.05", "status": "ok",
                               "faces": json.dumps([{"bbox_xyxy": [10, 10, 30, 30], "confidence": 0.9}])})
@@ -56,8 +56,8 @@ class GalleryTests(unittest.TestCase):
 
     def test_review_survives_restart_without_changing_source_and_preserves_caption(self):
         sid = self.rows[0]["sample_id"]
-        review = self.update(decision="keep", note="Good portrait", tags=["портрет", "портрет", "  лицо "])
-        self.assertEqual(review["tags"], ["портрет", "лицо"])
+        review = self.update(decision="keep", note="Good portrait", tags=["portrét", "portrét", "  tvář "])
+        self.assertEqual(review["tags"], ["portrét", "tvář"])
         reopened = gallery_module.Gallery(self.dataset, self.db, self.cache)
         self.assertEqual(reopened.detail(sid)["review"], review)
         self.assertEqual(reopened.catalog()["items"][0]["caption"], self.rows[0]["caption"])
@@ -72,14 +72,14 @@ class GalleryTests(unittest.TestCase):
         self.assertEqual(self.gallery.detail(self.rows[0]["sample_id"])["review"]["decision"], "keep")
 
     def test_exports_only_requested_decisions_with_original_ids_and_nested_faces(self):
-        self.update(decision="keep", note="nice, clear", tags=["портрет"])
+        self.update(decision="keep", note="nice, clear", tags=["portrét"])
         self.update(self.rows[1]["sample_id"], decision="exclude")
         self.update(self.rows[2]["sample_id"], decision="keep")
         json_rows = [json.loads(line) for line in self.gallery.export("keep", "jsonl").decode().splitlines()]
         self.assertEqual([row["sample_id"] for row in json_rows], [self.rows[0]["sample_id"], self.rows[2]["sample_id"]])
         self.assertEqual([row["base_prompt_id"] for row in json_rows], ["0", "2"])
         self.assertIsInstance(json_rows[0]["faces"], list)
-        self.assertEqual(json_rows[0]["review_tags"], ["портрет"])
+        self.assertEqual(json_rows[0]["review_tags"], ["portrét"])
         csv_rows = list(csv.DictReader(io.StringIO(self.gallery.export("keep", "csv").decode("utf-8-sig"))))
         self.assertEqual(csv_rows[0]["caption"], self.rows[0]["caption"])
         self.assertEqual(json.loads(csv_rows[0]["faces"])[0]["bbox_xyxy"], [10, 10, 30, 30])
@@ -133,7 +133,9 @@ class GalleryTests(unittest.TestCase):
         try:
             with urlopen(base + "/") as response:
                 self.assertEqual(response.status, 200)
-                self.assertIn("Отбор фотографий".encode(), response.read())
+                page = response.read()
+                self.assertIn(b'<html lang="en">', page)
+                self.assertIn(b"Photo review", page)
             with urlopen(base + "/api/catalog") as response:
                 catalog = json.load(response)
             self.assertEqual(len(catalog["items"]), 3)
