@@ -15,7 +15,7 @@ import torch
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts/laion_face"))
+sys.path.insert(0, str(ROOT / "experiments/laion_face"))
 import caption_laion_face_blip as captioning
 import prepare_laion_face_blip_experiment as preparation
 import laion_face_experiment as common

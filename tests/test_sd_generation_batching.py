@@ -43,7 +43,7 @@ class Generator:
 class Harness:
     def __init__(self, root, config):
         folder, pipeline_name, self.dtype, self.steps, self.guidance = config
-        path = ROOT / "scripts" / folder / "generate_dataset.py"
+        path = ROOT / "generation" / folder / "generate_dataset.py"
         spec = importlib.util.spec_from_file_location(folder, path)
         self.module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(self.module)

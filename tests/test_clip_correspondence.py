@@ -9,7 +9,7 @@ import pandas as pd
 import torch
 from PIL import Image
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "evaluation"))
 from evaluate_clip_correspondence import (
     CorrespondenceScorer, save_reports, tokenize_texts, paired_report_scores, SCORE_COLUMNS,
 )

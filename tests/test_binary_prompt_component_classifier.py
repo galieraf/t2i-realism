@@ -13,7 +13,7 @@ from unittest.mock import patch
 import torch
 from PIL import Image
 
-from scripts import train_binary_prompt_component_classifier as binary
+from classifiers import train_binary_prompt_component_classifier as binary
 
 
 COMPONENTS = ["lighting", "detail_quality"]

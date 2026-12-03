@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "evaluation"))
 import evaluate_m3_agiqa as cli
 
 
@@ -123,8 +123,8 @@ class BatchTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            (root / "src").mkdir()
-            (root / "src/m3_agiqa_utils.py").write_text("# fixture")
+            (root / "evaluation").mkdir()
+            (root / "evaluation/m3_agiqa_utils.py").write_text("# fixture")
             for aspect in cli.ASPECTS:
                 args = cli.parse_args(["--project-root", tmp, "--aspect", aspect, "--no-plots"])
                 with patch("image_scoring_utils.load_metadata", return_value=data), \

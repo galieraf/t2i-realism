@@ -13,7 +13,7 @@ from PIL import Image
 import torch
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts/laion_face"))
+sys.path.insert(0, str(ROOT / "experiments/laion_face"))
 import laion_face_experiment as common
 import evaluate_laion_face_precision_recall as evaluation
 import precision_recall_data as inventory

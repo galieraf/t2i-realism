@@ -17,7 +17,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location(
-    "classifier", ROOT / "scripts/train_prompt_component_classifier.py"
+    "classifier", ROOT / "classifiers/train_prompt_component_classifier.py"
 )
 classifier = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(classifier)

@@ -10,7 +10,7 @@ import unittest
 
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "evaluation"))
 from image_scoring_utils import REQUIRED, load_metadata, save_reports, score_dataset
 
 
@@ -135,7 +135,7 @@ class ScoringPipelineTests(unittest.TestCase):
 
     def test_notebook_base_pass_reuses_baselines_and_resumes_both_metrics(self):
         notebook = json.loads((Path(__file__).resolve().parents[1] /
-                               "src/evaluate_hpsv3.ipynb").read_text())
+                               "notebooks/evaluation/evaluate_hpsv3.ipynb").read_text())
         source = "".join(notebook["cells"][5]["source"])
         calls = []
 

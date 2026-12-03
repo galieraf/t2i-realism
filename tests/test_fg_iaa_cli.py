@@ -10,8 +10,8 @@ from types import SimpleNamespace
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
-spec = importlib.util.spec_from_file_location("evaluate_fg_iaa", ROOT / "src/evaluate_fg_iaa.py")
+sys.path.insert(0, str(ROOT / "evaluation"))
+spec = importlib.util.spec_from_file_location("evaluate_fg_iaa", ROOT / "evaluation/evaluate_fg_iaa.py")
 cli = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(cli)
 

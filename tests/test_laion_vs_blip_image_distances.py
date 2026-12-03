@@ -13,7 +13,7 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts/laion_face"))
+sys.path.insert(0, str(ROOT / "experiments/laion_face"))
 from laion_face_experiment import sha256_file
 from plot_laion_vs_blip_image_distances import X, Y, build_comparison
 

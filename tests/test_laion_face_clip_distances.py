@@ -14,7 +14,7 @@ import torch
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts/laion_face"))
+sys.path.insert(0, str(ROOT / "experiments/laion_face"))
 from clip_distance_utils import cached_embeddings, linear_statistics, paired_cosine_distances
 import evaluate_laion_face_clip_distances as evaluation
 from plot_laion_face_clip_distances import X, Y, build_plots, validate_distances

@@ -12,7 +12,7 @@ from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
-spec = importlib.util.spec_from_file_location("review_laion_face", ROOT / "scripts/laion_face/review_laion_face.py")
+spec = importlib.util.spec_from_file_location("review_laion_face", ROOT / "experiments/laion_face/review_laion_face.py")
 gallery_module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(gallery_module)
 

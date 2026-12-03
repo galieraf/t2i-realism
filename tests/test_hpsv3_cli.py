@@ -8,7 +8,7 @@ from unittest.mock import patch
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-spec = importlib.util.spec_from_file_location("evaluate_hpsv3", ROOT / "src/evaluate_hpsv3.py")
+spec = importlib.util.spec_from_file_location("evaluate_hpsv3", ROOT / "evaluation/evaluate_hpsv3.py")
 cli = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(cli)
 
@@ -17,8 +17,8 @@ class HpsCliTests(unittest.TestCase):
     def test_base_only_scoring_resume_and_reports(self):
         import sys
         import json
-        sys.path.insert(0, str(ROOT / "src"))
-        self.addCleanup(sys.path.remove, str(ROOT / "src"))
+        sys.path.insert(0, str(ROOT / "evaluation"))
+        self.addCleanup(sys.path.remove, str(ROOT / "evaluation"))
         data = pd.DataFrame([
             dict(generator="a", model="a", image_path=f"{modifier}.png",
                  base_prompt_id=0, seed=1000, modifier_name=modifier,
@@ -48,10 +48,10 @@ class HpsCliTests(unittest.TestCase):
 
     def test_plot_dispatch_uses_both_prompt_modes_without_rendering(self):
         import sys
-        sys.path.insert(0, str(ROOT / "src"))
-        self.addCleanup(sys.path.remove, str(ROOT / "src"))
+        sys.path.insert(0, str(ROOT / "evaluation"))
+        self.addCleanup(sys.path.remove, str(ROOT / "evaluation"))
         rebuild_spec = importlib.util.spec_from_file_location(
-            "rebuild_hpsv3_plots", ROOT / "src/rebuild_hpsv3_plots.py")
+            "rebuild_hpsv3_plots", ROOT / "evaluation/rebuild_hpsv3_plots.py")
         rebuild = importlib.util.module_from_spec(rebuild_spec)
         rebuild_spec.loader.exec_module(rebuild)
         from image_scoring_utils import HPS_PROMPT_MODES, paired_score_deltas
@@ -101,8 +101,8 @@ class HpsCliTests(unittest.TestCase):
 
     def test_rebuild_requires_both_protocols_without_gpu(self):
         import sys
-        sys.path.insert(0, str(ROOT / "src"))
-        self.addCleanup(sys.path.remove, str(ROOT / "src"))
+        sys.path.insert(0, str(ROOT / "evaluation"))
+        self.addCleanup(sys.path.remove, str(ROOT / "evaluation"))
         with tempfile.TemporaryDirectory() as folder:
             out = Path(folder)
             data = pd.DataFrame([

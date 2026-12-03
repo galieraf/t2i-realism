@@ -16,7 +16,7 @@ import scipy.linalg
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts/laion_face"))
+sys.path.insert(0, str(ROOT / "experiments/laion_face"))
 import laion_face_experiment as common
 import prepare_laion_face_experiment as preparation
 import generate_laion_face as generation
