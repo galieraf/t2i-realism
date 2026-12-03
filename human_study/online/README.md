@@ -129,8 +129,13 @@ attempt numbers, study/sample versions and phase. Browser IDs do not prove perso
 identity. No IPs are stored in the study database or app access logs; nginx uses
 IP transiently for rate limiting, not person identification.
 
-Every A/B selection, edit, navigation, image error, language change and feedback
-input creates a durable FIFO event in browser storage and is posted immediately.
+Every A/B selection, edit, navigation, image error, language change and explicit
+feedback submission creates a durable FIFO event in browser storage and is posted
+immediately. Feedback typing stays in a separate per-attempt browser draft until
+Submit feedback is clicked. Navigation, language changes and pagehide do not send
+draft text. Submitted feedback uses the same durable queue and acknowledgement;
+further edits remain drafts until submitted again. Before this UI change, typing
+was autosaved and intermediate feedback versions remain in historical events.
 The server commits the state and revision history together before acknowledging.
 Event IDs make retries idempotent, even when an acknowledgement was lost. A reload
 replays pending events and restores the same assignments and answers. The visible

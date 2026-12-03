@@ -53,8 +53,25 @@ def main():
                     page.locator('#next-button').click()
                 expect(page.locator('#participant-feedback')).to_be_visible();saved()
                 assert state()['completedAt'] and len(state()['answers'])==10
-                page.locator('#participant-feedback').fill('Pilot feedback / Příliš malé?');saved()
+                page.locator('#participant-feedback').fill('Pilot feedback / Příliš malé?')
+                assert state()['feedback']==''
+                expect(page.locator('#feedback-save-status')).to_have_attribute('data-status','draft')
+                page.locator('[data-language="cs"]').click();saved()
+                assert state()['feedback']==''
+                page.locator('[data-language="en"]').click();saved()
+                page.reload();expect(page.locator('#participant-feedback')).to_have_value('Pilot feedback / Příliš malé?');saved()
+                assert state()['feedback']==''
+                expect(page.locator('#feedback-save-status')).to_have_attribute('data-status','draft')
+                page.screenshot(path=str(HERE/'build/complete-feedback-draft.png'),full_page=True,animations='disabled')
+                page.locator('#submit-feedback').click();saved()
+                expect(page.locator('#feedback-save-status')).to_have_attribute('data-status','saved')
                 assert state()['feedback']=='Pilot feedback / Příliš malé?'
+                page.screenshot(path=str(HERE/'build/complete-desktop.png'),full_page=True,animations='disabled')
+                page.set_viewport_size({'width':390,'height':844})
+                assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+                expect(page.locator('.result-restart .button')).to_be_visible()
+                page.screenshot(path=str(HERE/'build/complete-mobile.png'),full_page=True,animations='disabled')
+                page.set_viewport_size({'width':1280,'height':900})
                 page.reload();expect(page.locator('#participant-feedback')).to_have_value('Pilot feedback / Příliš malé?');saved()
                 context.on('dialog',lambda dialog:dialog.accept())
                 page.locator('[data-action="reset"]').click();expect(page.locator('#consent-checkbox')).to_be_visible();saved()

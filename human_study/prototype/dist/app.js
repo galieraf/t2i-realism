@@ -15,8 +15,8 @@
       headline: "Porovnejte obrázky",
       description: "10 krátkých úloh. V každém porovnání vyberte A nebo B.",
       introTitle: "Jak odpovídat",
-      introQuality: "Kvalita: Vyberte přirozenější a kvalitnější obrázek.",
-      introPrompt: "Popis: Vyberte obrázek, který lépe odpovídá textu.",
+      introQuality: "Kvalita: Posuďte celkovou vizuální kvalitu — přirozenost, detaily a rušivé vady.",
+      introPrompt: "Shoda s popisem: Posuďte pouze shodu obsahu s textem, nikoli krásu nebo technickou kvalitu obrázku.",
       introReal: "Fotografie: Vyberte skutečnou fotografii, ne obrázek vygenerovaný AI.",
       introChoices: "Vyberte A nebo B, i když je rozdíl malý. Kliknutím můžete kterýkoli obrázek zvětšit.",
       fact1: "10 úloh", fact1sub: "krátký dotazník", fact2: "Bez stupnic", fact2sub: "porovnání dvojic", fact3: "Bez jména", fact3sub: "zajímá nás váš názor",
@@ -33,9 +33,9 @@
       previous: "Zpět", next: "Pokračovat", finish: "Dokončit", keyboard: "<kbd>1–2</kbd> pro volbu · <kbd>Enter</kbd> pro pokračování",
       quality: "Kvalita", correspondence: "Shoda s popisem", real_photo: "Skutečná fotografie", attention: "Pokyn",
       qualityTitle: "Který obrázek působí kvalitněji?",
-      qualityInstruction: "Posuďte přirozenost, detaily a viditelné vady.",
+      qualityInstruction: "Posuzujte celkovou vizuální kvalitu: přirozenost, přesvědčivost detailů a rušivé vady či deformace. Přirozené rozostření nebo zrno nejsou samy o sobě vadou.",
       correspondenceTitle: "Který obrázek lépe odpovídá popisu?",
-      correspondenceInstruction: "",
+      correspondenceInstruction: "Posuzujte pouze významovou shodu s popisem: objekty, jejich vlastnosti, činnosti a vztahy. Krásu ani technickou kvalitu nehodnoťte; vady zohledněte jen tehdy, pokud mění nebo znejasňují popsaný obsah.",
       real_photoTitle: "Který obrázek je skutečná fotografie?",
       real_photoInstruction: "Jeden obrázek je skutečná fotografie, druhý vygenerovala AI.",
       attentionTitle: "V této úloze vyberte B.",
@@ -44,15 +44,22 @@
       thanksLocal: "Děkujeme. Před zavřením stránky zkontrolujte stav uložení. Níže můžete napsat nepovinnou zpětnou vazbu.",
       feedbackLabel: "Zpětná vazba", feedbackOptional: "nepovinné",
       feedbackHelp: "Podělte se o své dojmy, připomínky nebo návrhy.",
+      feedbackSubmit: "Odeslat zpětnou vazbu", feedbackSubmitting: "Odesílání…",
+      feedbackDraft: "Koncept — zatím neodesláno. Pro odeslání klikněte na tlačítko.",
+      feedbackSendError: "Zpětnou vazbu se nepodařilo odeslat. Nechte stránku otevřenou a zkuste to znovu.",
       feedbackPlaceholder: "Napište sem…",
       answersStat: "odpovědi", timeStat: "čas vyplňování", storageStat: "uložení odpovědí", storageValue: "Lokálně",
       reviewAnswers: "Zobrazit své odpovědi", newRound: "Vyplnit znovu",
+      newRoundTitle: "Chcete porovnat další obrázky?",
+      newRoundHelp: "Začněte dalších 10 úloh s novým vzorkem obrázků. Vaše předchozí odpovědi zůstanou uložené.",
       overviewTitle: "Přehled úloh", overviewBody: "Po souhlasu s účastí se můžete vrátit k úlohám.",
       overviewFoot: "Odpovědi se ukládají online; prohlížeč propojuje opakované pokusy.",
       close: "Zavřít", picked: "Odpověď vybrána", noAnswer: "Bez odpovědi",
       loadError: "Dotazník se nepodařilo načíst", loadErrorBody: "Zkontrolujte připojení a zkuste to znovu. Povolte cookies a místní úložiště.",
+      collectionClosed: "Sběr odpovědí byl ukončen.", collectionClosedBody: "Děkujeme za váš zájem. Nové pokusy již nepřijímáme.",
       imageError: "Některé obrázky se nepodařilo načíst. Před výběrem odpovědi obnovte stránku.",
       resetConfirm: "Začít nový pokus s jiným vzorkem? Předchozí pokusy zůstanou uložené.",
+      resetConfirmDraft: "Začít nový pokus? Rozepsaná zpětná vazba se neodešle. Předchozí odpovědi zůstanou uložené.",
       minutes: "min", seconds: "s", reviewMode: "Režim náhledu", draft: "Koncept", submitIncomplete: "Nejprve odpovězte na všechny úlohy. Chybějící najdete v náhledu úloh.",
     },
     en: {
@@ -60,8 +67,8 @@
       headline: "Compare images",
       description: "10 short tasks. Choose A or B in each comparison.",
       introTitle: "How to answer",
-      introQuality: "Quality: Choose the more natural, higher-quality image.",
-      introPrompt: "Description: Choose the image that matches the text better.",
+      introQuality: "Quality: Judge overall visual quality — naturalness, details and distracting defects.",
+      introPrompt: "Description match: Judge only how well the content matches the text, rather than attractiveness or technical quality.",
       introReal: "Photographs: Choose the real photograph rather than the AI-generated image.",
       introChoices: "Choose A or B, even if the difference is small. Click any image to enlarge it.",
       fact1: "10 tasks", fact1sub: "a short survey", fact2: "No scales", fact2sub: "pairwise choices", fact3: "No name", fact3sub: "just your perspective",
@@ -78,9 +85,9 @@
       previous: "Back", next: "Continue", finish: "Finish", keyboard: "<kbd>1–2</kbd> to choose · <kbd>Enter</kbd> to continue",
       quality: "Quality", correspondence: "Description", real_photo: "Real photograph", attention: "Instruction",
       qualityTitle: "Which image has better quality?",
-      qualityInstruction: "Judge naturalness, details and visible defects.",
+      qualityInstruction: "Judge overall visual quality: naturalness, convincing details and distracting defects or distortions. Natural blur or grain is not automatically a defect.",
       correspondenceTitle: "Which image matches the description better?",
-      correspondenceInstruction: "",
+      correspondenceInstruction: "Judge only how well the content matches the description: objects, attributes, actions and relationships. Ignore attractiveness and technical quality; consider defects only if they change or obscure the described content.",
       real_photoTitle: "Which image is a real photograph?",
       real_photoInstruction: "One image is a real photograph; the other is AI-generated.",
       attentionTitle: "Select B for this question.",
@@ -89,15 +96,22 @@
       thanksLocal: "Thank you. Check the saving status before closing this page. You may leave optional feedback below.",
       feedbackLabel: "Feedback", feedbackOptional: "optional",
       feedbackHelp: "Share your impressions, comments, or suggestions.",
+      feedbackSubmit: "Submit feedback", feedbackSubmitting: "Submitting…",
+      feedbackDraft: "Draft — not submitted yet. Click Submit feedback to send it.",
+      feedbackSendError: "Feedback could not be submitted. Keep this page open and try again.",
       feedbackPlaceholder: "Write here…",
       answersStat: "responses", timeStat: "time spent", storageStat: "response storage", storageValue: "Local",
       reviewAnswers: "Review your answers", newRound: "Take the survey again",
+      newRoundTitle: "Want to compare more images?",
+      newRoundHelp: "Start another 10 tasks with a new image sample. Your previous responses stay saved.",
       overviewTitle: "Task overview", overviewBody: "You can revisit tasks after agreeing to take part.",
       overviewFoot: "Responses are saved online; this browser links your repeated attempts.",
       close: "Close", picked: "Answer selected", noAnswer: "No response",
       loadError: "The survey could not be loaded", loadErrorBody: "Check your connection and retry. Please keep browser cookies and local storage enabled.",
+      collectionClosed: "The survey is now closed.", collectionClosedBody: "Thank you for your interest. We are no longer accepting new attempts.",
       imageError: "Some images could not be loaded. Refresh the page before choosing an answer.",
       resetConfirm: "Start a new attempt with another sample? Earlier attempts will remain saved.",
+      resetConfirmDraft: "Start a new attempt? Your feedback draft will not be submitted. Previous answers will remain saved.",
       minutes: "min", seconds: "s", reviewMode: "Review mode", draft: "Draft", submitIncomplete: "Please answer every task first. Use the overview to open missing tasks.",
     },
   };
@@ -111,6 +125,7 @@
   let galleryIndex = 0;
   let zoomItems = [];
   let consentChecked = false;
+  let collectionClosedView = false;
 
   const t = key => copy[language][key] ?? key;
   function esc(value) { return String(value ?? "").replace(/[&<>"']/g, character => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[character])); }
@@ -176,7 +191,7 @@
         <section class="intro-instructions" aria-labelledby="instructions-title"><h2 id="instructions-title">${esc(t("introTitle"))}</h2><ul>${instructions}</ul><p>${esc(t("introChoices"))}</p></section>
         <label class="consent"><input type="checkbox" id="consent-checkbox" ${consentChecked ? "checked" : ""}><span>${esc(t("consent"))}</span></label>
         <div class="start-actions"><button class="button button-primary" id="start-button" type="button" ${consentChecked ? "" : "disabled"}>${esc(saved ? t("resume") : t("start"))}${arrow}</button></div>
-        ${saved ? `<div class="resume-note"><span>${esc(t("savedProgress"))}: ${answeredCount()} / ${study.trials.length}</span><button class="text-button" data-action="reset" type="button">${esc(t("restart"))}</button></div>` : ""}
+        ${saved ? `<div class="resume-note"><span>${esc(t("savedProgress"))}: ${answeredCount()} / ${study.trials.length}</span>${study.collectionClosed ? "" : `<button class="text-button" data-action="reset" type="button">${esc(t("restart"))}</button>`}</div>` : ""}
       </div>
       <aside class="intro-example" aria-label="${esc(t("example"))}"><span class="example-label">${esc(t("example"))}</span><div class="intro-example-pair">
         <figure><figcaption>A</figcaption><img src="${esc(hero.baseline.src)}" alt="${esc(t("example"))} A" width="512" height="512"></figure>
@@ -292,24 +307,47 @@
   }
 
   function renderComplete() {
+    const draft = transport.feedbackDraft(session);
     main.innerHTML = `<section class="result-page"><div class="completion-symbol">${check}</div><h1 tabindex="-1">${esc(t("thanks"))}</h1>
       <p class="result-description">${esc(t("thanksLocal"))}</p>
-      <section class="feedback-section"><label for="participant-feedback">${esc(t("feedbackLabel"))}<span>${esc(t("feedbackOptional"))}</span></label><p id="feedback-help">${esc(t("feedbackHelp"))}</p><textarea id="participant-feedback" rows="5" maxlength="10000" aria-describedby="feedback-help" placeholder="${esc(t("feedbackPlaceholder"))}"></textarea></section>
+      ${study.collectionClosed ? "" : `<section class="result-restart" aria-labelledby="new-round-title"><div><h2 id="new-round-title">${esc(t("newRoundTitle"))}</h2><p>${esc(t("newRoundHelp"))}</p></div><button class="button button-primary" data-action="reset" type="button"><span aria-hidden="true">↻</span>${esc(t("newRound"))}</button></section>`}
+      <section class="feedback-section"><label for="participant-feedback">${esc(t("feedbackLabel"))}<span>${esc(t("feedbackOptional"))}</span></label><p id="feedback-help">${esc(t("feedbackHelp"))}</p><textarea id="participant-feedback" rows="5" maxlength="10000" aria-describedby="feedback-help feedback-save-status" placeholder="${esc(t("feedbackPlaceholder"))}"></textarea><div class="feedback-actions"><button id="submit-feedback" class="button button-primary" type="button">${esc(t("feedbackSubmit"))}</button></div><p id="feedback-save-status" class="feedback-save-status" role="status" aria-live="polite"></p></section>
       <details class="result-details"><summary>${esc(t("reviewAnswers"))}</summary>${study.trials.map((trial, index) => `<div class="answer-row"><span class="overview-number">${String(index + 1).padStart(2, "0")}</span><span>${esc(t(trial.criterion))}</span><span class="answer-value">${esc(answerLabel(session.answers[trial.id]?.choice))}</span></div>`).join("")}</details>
-      <div class="result-restart"><button class="text-button" data-action="reset" type="button">${esc(t("newRound"))} ↗</button></div>
     </section>`;
     const feedback = document.getElementById("participant-feedback");
-    feedback.value = session.feedback || "";
+    const submit = document.getElementById("submit-feedback");
+    const saved = document.getElementById("feedback-save-status");
+    function syncFeedback() {
+      submit.disabled = draft.submitting || !draft.dirty;
+      submit.textContent = t(draft.submitting ? "feedbackSubmitting" : "feedbackSubmit");
+      saved.hidden = !draft.dirty && !session.feedback && !draft.submitting && !draft.submitted;
+      saved.toggleAttribute("data-save-status", !draft.dirty);
+      if (draft.dirty) {
+        saved.dataset.status = "draft";
+        saved.textContent = t("feedbackDraft");
+      } else transport.refresh();
+    }
+    feedback.value = draft.text;
     feedback.addEventListener("input", () => {
-      session.feedback = feedback.value.slice(0, 10000);
-      persist();
+      draft.edit(feedback.value);
+      syncFeedback();
     });
+    submit.addEventListener("click", async () => {
+      if (submit.disabled) return;
+      const request = draft.submit();
+      syncFeedback();
+      try { await request; }
+      catch (error) { toast(t("feedbackSendError")); }
+      finally { syncFeedback(); }
+    });
+    syncFeedback();
     bindResetButtons();
   }
 
   function bindResetButtons() {
     main.querySelectorAll('[data-action="reset"]').forEach(button => button.addEventListener("click", async () => {
-      if (!window.confirm(t("resetConfirm"))) return;
+      const hasFeedbackDraft = transport.feedbackDraft(session).dirty;
+      if (!window.confirm(t(hasFeedbackDraft ? "resetConfirmDraft" : "resetConfirm"))) return;
       button.disabled = true;
       flushTime(); persist();
       try {
@@ -378,7 +416,10 @@
     flushTime(); session.view = "intro"; persist(); render(true);
   });
   document.querySelectorAll("[data-language]").forEach(button => button.addEventListener("click", () => {
-    if (!session) return;
+    if (!session) {
+      if (collectionClosedView) { language = button.dataset.language; renderCollectionClosed(); }
+      return;
+    }
     flushTime(); language = button.dataset.language; session.language = language;
     persist(); render(false);
   }));
@@ -402,6 +443,13 @@
   });
   window.addEventListener("pagehide", () => { if (session) { flushTime(); persist(); } });
 
+  function renderCollectionClosed() {
+    syncHeader();
+    document.getElementById("overview-button").hidden = true;
+    document.getElementById("save-status").hidden = true;
+    main.innerHTML = `<section class="result-page"><h1 tabindex="-1">${esc(t("collectionClosed"))}</h1><p class="result-description">${esc(t("collectionClosedBody"))}</p></section>`;
+  }
+
   async function initialize() {
     try {
       const requestedLanguage = new URLSearchParams(location.search).get("lang");
@@ -412,6 +460,13 @@
       consentChecked = !!session.consentAt;
       persist(); render();
     } catch (error) {
+      if (error.status === 410) {
+        collectionClosedView = true;
+        const requestedLanguage = new URLSearchParams(location.search).get("lang");
+        if (["en", "cs"].includes(requestedLanguage)) language = requestedLanguage;
+        renderCollectionClosed();
+        return;
+      }
       console.error(error);
       syncHeader();
       main.innerHTML = `<div class="loading-state"><h1>${esc(t("loadError"))}</h1><p>${esc(t("loadErrorBody"))}</p><button class="button button-primary" id="retry-load">Retry / Zkusit znovu</button></div>`;

@@ -1,5 +1,10 @@
 # Hosting hand-off — public launch still pending
 
+For shared CMP hosting with working Python CGI, use [deploy/CGI.md](deploy/CGI.md)
+instead of the dedicated Gunicorn/nginx setup below. Its gateway supports the
+`/~galieraf/index.cgi/` subpath; host permissions and private storage still need
+verification on the web execution host.
+
 Checked on 2026-11-03: execution host `login4.rci.cvut.cz`, Rocky Linux 8.10;
 project/home is NFS (`rcidata:/ifs/home/...`). Python 3.12 is available in the project
 venv, while system Python is 3.6. No nginx/Caddy/httpd configuration was found at

@@ -4,6 +4,7 @@ from collections import Counter
 from contextlib import contextmanager
 from datetime import datetime, timezone
 import hashlib
+from html import escape
 from http.cookies import SimpleCookie
 import json
 import mimetypes
@@ -13,6 +14,7 @@ import random
 import secrets
 import sqlite3
 import time
+from urllib.parse import quote
 from wsgiref.simple_server import make_server, WSGIServer, WSGIRequestHandler
 from socketserver import ThreadingMixIn
 
@@ -27,14 +29,16 @@ class Error(Exception):
     def __init__(self,status,message): self.status,self.message=status,message
 
 class Study:
-    def __init__(self, database, manifest, origin=None):
+    def __init__(self, database, manifest, origin=None, *, initialize=True, closed=False):
         self.database=Path(database)
-        self.database.parent.mkdir(parents=True,exist_ok=True)
         self.manifest=json.loads(Path(manifest).read_text())
         if not self.manifest['review_complete']: raise ValueError('Photo review must be completed before serving')
         self.origin=origin
+        self.closed=closed
         if origin and (not origin.startswith('https://') or origin.endswith('/')): raise ValueError('Public origin must be https://host without trailing slash')
         self.rng=random.SystemRandom()
+        if not initialize:return  # Static CGI requests never open the response database.
+        self.database.parent.mkdir(parents=True,exist_ok=True)
         with self.db() as db:
             db.executescript('''
             CREATE TABLE IF NOT EXISTS participants(id TEXT PRIMARY KEY,token_hash TEXT UNIQUE,created TEXT);
@@ -127,7 +131,7 @@ class Study:
             if a['criterion']=='correspondence':t['prompt']=a['prompt']
             trials.append(t)
         check=next(a for a in assignments if a['criterion']=='attention')
-        return {'participantId':pid,'attemptNumber':row['number'],'revision':row['revision'],'state':json.loads(row['state']), 'study':{'version':row['version'],'sampleVersion':row['sample_version'],'phase':row['phase'],'responseFormat':'forced-choice-ab','trials':trials,'hero':{'baseline':check['A'],'modified':check['B']}}}
+        return {'participantId':pid,'attemptNumber':row['number'],'revision':row['revision'],'state':json.loads(row['state']), 'study':{'version':row['version'],'sampleVersion':row['sample_version'],'phase':row['phase'],'collectionClosed':self.closed,'responseFormat':'forced-choice-ab','trials':trials,'hero':{'baseline':check['A'],'modified':check['B']}}}
     def validate(self,state,assignments,old):
         if not isinstance(state,dict):raise Error(400,'Invalid state')
         allowed={'id','language','createdAt','startedAt','consentAt','completedAt','currentIndex','view','answers','durations','imageErrors','feedback'}
@@ -151,10 +155,11 @@ class Study:
         if (state['view']=='complete' or state['completedAt']) and len(state['answers'])!=10:raise Error(400,'Incomplete attempt')
         if state['answers'] and not(state['startedAt'] and state['consentAt']):raise Error(400,'Consent required')
     def __call__(self,environ,start_response):
-        headers=[('Cache-Control','no-store'),('X-Content-Type-Options','nosniff'),('Referrer-Policy','no-referrer'),('Content-Security-Policy',"default-src 'self'; img-src 'self' blob:; style-src 'self'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")]
+        headers=[('Cache-Control','no-store'),('X-Content-Type-Options','nosniff'),('Referrer-Policy','no-referrer'),('Content-Security-Policy',"default-src 'self'; img-src 'self' blob:; style-src 'self'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'")]
         try:
-            method=environ['REQUEST_METHOD'];path=environ['PATH_INFO']
-            if method=='GET' and path=='/healthz':result={'ok':True,'version':self.manifest['study_version']}
+            method=environ['REQUEST_METHOD'];path=environ.get('PATH_INFO') or '/'
+            mount=quote(environ.get('SCRIPT_NAME','').rstrip('/'),safe='/~')+'/'
+            if method=='GET' and path=='/healthz':result={'ok':True,'version':self.manifest['study_version'],'collectionClosed':self.closed}
             elif path in ['/api/bootstrap','/api/attempts','/api/save']:
                 if method!='POST':raise Error(405,'Use POST')
                 origin=environ.get('HTTP_ORIGIN')
@@ -168,13 +173,21 @@ class Study:
                 try:body=json.loads(environ['wsgi.input'].read(length))
                 except (ValueError,UnicodeError):raise Error(400,'Invalid JSON')
                 if not isinstance(body,dict):raise Error(400,'JSON object required')
+                if self.closed and path=='/api/attempts':raise Error(410,'The survey is closed to new attempts. Thank you for your interest.')
                 with self.db() as db, self.transaction(db):
-                    participant,cookie=self.participant(db,environ,path=='/api/bootstrap')
+                    try:
+                        participant,cookie=self.participant(db,environ,path=='/api/bootstrap' and not self.closed)
+                    except Error as e:
+                        if self.closed and path=='/api/bootstrap' and e.status==401:
+                            raise Error(410,'The survey is closed to new attempts. Thank you for your interest.')
+                        raise
                     pid=participant['id']
-                    if cookie:headers.append(('Set-Cookie','study_browser='+cookie+'; HttpOnly; SameSite=Lax; Path=/; Max-Age=31536000'+('; Secure' if self.origin else '')))
+                    if cookie:headers.append(('Set-Cookie','study_browser='+cookie+'; HttpOnly; SameSite=Lax; Path='+mount+'; Max-Age=31536000'+('; Secure' if self.origin else '')))
                     if path in ['/api/bootstrap','/api/attempts']:
                         row=db.execute('SELECT * FROM attempts WHERE participant=? ORDER BY number DESC LIMIT 1',(pid,)).fetchone()
-                        if row is None or path=='/api/attempts':row=self.allocate(db,pid,body.get('language','en') if body.get('language') in ['en','cs'] else 'en')
+                        if row is None or path=='/api/attempts':
+                            if self.closed:raise Error(410,'The survey is closed to new attempts. Thank you for your interest.')
+                            row=self.allocate(db,pid,body.get('language','en') if body.get('language') in ['en','cs'] else 'en')
                         result=self.public(row,pid)
                     else:
                         row=db.execute('SELECT * FROM attempts WHERE id=? AND participant=?',(body.get('attemptId'),pid)).fetchone()
@@ -200,7 +213,10 @@ class Study:
                     file=HERE/'build/public'/path[1:]
                 else:raise Error(404,'Not found')
                 if not file.is_file():raise Error(404,'Not found')
-                data=file.read_bytes();headers.extend([('Content-Type',mimetypes.guess_type(str(file))[0] or 'application/octet-stream'),('Content-Length',str(len(data)))])
+                data=file.read_bytes()
+                if path in ['/','/index.html']:
+                    data=data.replace(b'<head>',('<head>\n    <base href="'+escape(mount,quote=True)+'">').encode(),1)
+                headers.extend([('Content-Type',mimetypes.guess_type(str(file))[0] or 'application/octet-stream'),('Content-Length',str(len(data)))])
                 start_response('200 OK',headers);return [data]
             else:raise Error(405,'Method not allowed')
             data=encode(result).encode();status='200 OK'

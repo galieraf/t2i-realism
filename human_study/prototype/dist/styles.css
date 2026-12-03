@@ -165,13 +165,24 @@ button { color: inherit; }
 .feedback-section textarea { display: block; width: 100%; min-height: 145px; padding: 13px 15px; border: 1px solid #bdc2b5; border-radius: 7px; background: white; color: var(--ink); font-size: 16px; line-height: 1.6; resize: vertical; }
 .feedback-section textarea::placeholder { color: #92968c; }
 .feedback-section textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-color: var(--accent); }
+.feedback-actions { margin-top: 14px; }
+.feedback-section .feedback-save-status { margin: 10px 0 0; color: #426348; font-size: 13px; }
+.feedback-save-status[data-status="draft"] { color: var(--muted); }
+.feedback-save-status[data-status="offline"], .feedback-save-status[data-status="conflict"] { color: #913b20; }
 .result-details { text-align: left; margin-top: 35px; border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px; }
 .result-details summary { font-size: 12px; cursor: pointer; }
 .answer-row { display: grid; grid-template-columns: 28px 1fr auto; gap: 12px; padding: 12px 0; font-size: 12px; align-items: center; border-bottom: 1px solid var(--line); }
 .answer-row:last-child { border: 0; }
 .answer-row small { display: block; color: var(--muted); font-size: 10px; margin-top: 4px; }
 .answer-value { font-size: 11px; text-align: right; }
-.result-restart { margin-top: 25px; }
+.result-restart { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-top: 24px; padding: 24px; border: 1px solid #c9b8a4; border-radius: 10px; background: #eee8dc; text-align: left; }
+.result-restart h2 { margin: 0 0 8px; font-size: 19px; font-weight: 600; line-height: 1.35; }
+.result-restart p { margin: 0; max-width: 360px; color: #62685f; font-size: 14px; line-height: 1.6; }
+.result-restart .button { flex-shrink: 0; min-height: 52px; font-size: 15px; gap: 10px; }
+@media (max-width: 720px) {
+  .result-restart { flex-direction: column; align-items: stretch; gap: 18px; padding: 20px; }
+  .result-restart .button { width: 100%; }
+}
 .site-footer { max-width: 1440px; margin: auto; padding: 23px 48px; display: flex; justify-content: space-between; gap: 20px; color: #92968c; font-size: 10px; border-top: 1px solid var(--line); line-height: 1.6; }
 .loading-state { padding: 100px 25px; text-align: center; color: var(--muted); font-size: 13px; }
 .loading-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; background: var(--accent); animation: pulse 1.2s infinite; }
