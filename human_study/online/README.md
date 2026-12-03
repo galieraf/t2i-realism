@@ -220,6 +220,19 @@ a participant. Link pair-level metric delta magnitudes to pair-level human win
 fractions, retaining sample sizes; do not correlate duplicated judgment rows as
 if they were independent pairs. Compare deltas within each metric's scale.
 
+To reproduce the aggregate figures from a frozen pilot snapshot, use
+`summarize_pilot.py` from the repository root:
+
+```bash
+python human_study/online/summarize_pilot.py /private/pilot-snapshot
+```
+
+The snapshot contains `responses.json`, `tables/responses.csv` from
+`analyze.py` and the matching `metric_snapshot/{pair_metrics.csv,sample_manifest.json}`.
+The summary writes `metric_agreement_aggregated.csv` and `report_data.json`
+beside those inputs. It also records totals for first completed attempts
+per browser and for the subset that passed the attention check.
+
 Quality uses FG-IAA Pairwise/Solo, HPSv3 Base, aesthetics and M3 quality;
 correspondence uses CLIP Base and M3 correspondence Base, with HPSv3 Base secondary.
 Humans do not see text in quality trials; HPSv3 still receives the original prompt.

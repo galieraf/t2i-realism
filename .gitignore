@@ -18,8 +18,6 @@ data/laion_face_keep1k_v*/
 data/laion_face_keep1k_blip*/
 data/captions/
 outputs/
-reports/supervisor_review/*
-!reports/supervisor_review/README.md
 models/
 .cache/
 hf_cache/

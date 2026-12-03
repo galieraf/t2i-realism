@@ -44,87 +44,15 @@ subsamples, and runs independently of generation, FID and CLIP.
 ## Thesis score tables
 
 ```bash
-MPLCONFIGDIR=/tmp/t2i-report-matplotlib .venv/bin/python scripts/build_score_summary.py
+source scripts/load_env.sh
+python scripts/build_score_summary.py
 ```
 
-`reports/score_summary/` contains PDF, Markdown and CSV tables with baseline
-means, modifier means and matched mean deltas for every generator and evaluator.
-Base/full, FG-IAA solo/pairwise and the three M3 aspects remain separate.
-`effects_for_graphs.md` identifies the largest positive and largest absolute
-mean changes within each generator/metric/protocol, with links to saved plots.
-The script uses saved scores and summaries without running inference.
-
-Collect the original PDFs for the selected largest positive and absolute effects:
-
-```bash
-.venv/bin/python scripts/collect_selected_effect_graphs.py
-```
-
-The PDFs, English index and source manifest are saved alongside the tables in
-`reports/selected_effect_graphs/`, with a downloadable archive at
-`reports/selected_effect_graphs.zip`. Plots selected by both criteria are stored once.
-
-Use `--compact` to collect only the largest absolute mean effect for each
-generator and metric: Full for CLIP, HPSv3 and M3; Pairwise for FG-IAA; image-only
-for LAION. The 21 PDFs have numbered filenames identifying method, protocol,
-generator, modifier and direction, and are saved in
-`reports/selected_effect_graphs_compact/` with a separate ZIP archive.
-
-Use `--main-text` for five illustrative graphs, one per evaluation method,
-selecting the largest absolute mean change across generators and modifiers.
-M3 uses Authenticity / Full because it assesses perceived realism. Outputs are
-in `reports/main_text_graphs/` and `reports/main_text_graphs.zip`.
-
-For six examples from FLUX only (two positive and two negative image-score
-graphs, plus CLIP and M3 prompt correspondence), run
-`.venv/bin/python scripts/build_flux_thesis_examples.py`.
-`reports/flux_thesis_examples/` contains the original graph PDFs and the existing
-random matched image matrices for the three selected modifiers, with an English
-index and source manifests. A ZIP is saved alongside the folder.
-
-## Thesis image-pair matrices
-
-Build 18 gapless image matrices (three generators × six modifier categories),
-each containing four randomly sampled matched baseline/modified pairs:
-
-```bash
-MPLCONFIGDIR=/tmp/t2i-report-matplotlib .venv/bin/python scripts/build_image_pair_matrices.py --seed 20261018
-```
-
-Outputs are in `reports/image_pair_matrices/`: separate lossless PNGs and PDFs,
-a combined PDF, source/selection manifest, and `image_pair_matrices.zip`.
-Each matrix has four rows of one pair; baseline is always left of its modified
-counterpart. There are no gaps, borders, or embedded labels. At 12 cm wide,
-the square-image matrix is 24 cm high. Sampling uses four distinct scenes and
-matched generation seeds, without filtering on quality scores.
-
-To build ten matrices per generator/category (180 total) in a separate folder:
-
-```bash
-MPLCONFIGDIR=/tmp/t2i-report-matplotlib .venv/bin/python scripts/build_image_pair_matrices.py --seed 20261018 --matrices-per-category 10 --output-dir reports/image_pair_matrices_10
-```
-
-The expanded set uses 40 distinct scenes in each generator/category, with no
-repeated scenes across its ten matrices. The first matrix preserves the earlier
-sample. Individual PNGs and PDFs are grouped by generator and category;
-`INDEX.csv` maps all matrices to pages in the combined PDF. Notes are in English.
-
-## Supervisor review package
-
-Build an English PDF atlas from the original CLIP, FG-IAA, LAION, HPSv3, and M3-AGIQA
-distribution and delta PDF plots, plus a separate classifier result table:
-
-```bash
-.venv/bin/python -m pip install -r requirements-report.txt
-MPLCONFIGDIR=/tmp/t2i-report-matplotlib .venv/bin/python scripts/build_evaluation_atlas.py --date 2026-10-11
-```
-
-The shareable archive is `reports/supervisor_review/evaluation_review_package.zip`.
-It contains a 148-page atlas with 699 original vector figures, a graph-reading
-guide, short evaluator descriptions, clickable contents,
-and bookmarks, plus the classifier table in separate PDF and CSV files.
-No inference or plots are rerun; evaluation outputs are preserved. See
-[the package notes](reports/supervisor_review/README.md) for scope and usage.
+The script reads saved scores and writes `score_tables.csv`,
+`effects_for_graphs.csv` and `sources.json` under `reports/score_summary/`.
+The tables include baseline and modifier means and matched mean changes.
+Each generator, metric and protocol is reported separately. Effect selections
+use unrounded means.
 
 ## Prompt-component classifier
 
