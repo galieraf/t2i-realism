@@ -22,6 +22,8 @@ def parse_args(argv=None):
     parser.add_argument("--output-dir", type=Path, default=Path("outputs/image_scores/clip_correspondence"))
     parser.add_argument("--cache-dir", type=Path, default=Path("models/evaluation_cache/clip"))
     parser.add_argument("--batch-size", type=positive_int, default=32)
+    parser.add_argument("--base-only", action="store_true",
+                        help="Compare every image only with its base prompt")
     parser.add_argument("--device", default="auto", help="auto, cpu, cuda, or cuda:N")
     parser.add_argument("--max-base-prompts", type=positive_int, help="Optional small validation run")
     parser.add_argument("--offline", action="store_true", help="Require already cached weights")
@@ -32,11 +34,11 @@ def parse_args(argv=None):
     return parser.parse_args(argv)
 
 
-def tokenize_texts(data, tokenize):
+def tokenize_texts(data, tokenize, base_only=False):
     """Tokenize each distinct required text, refusing silent truncation."""
     texts = list(dict.fromkeys([
         *data.base_prompt.tolist(),
-        *data.loc[data.modifier_name.ne("none"), "prompt"].tolist(),
+        *([] if base_only else data.loc[data.modifier_name.ne("none"), "prompt"].tolist()),
     ]))
     result = {}
     for text in texts:
@@ -48,11 +50,12 @@ def tokenize_texts(data, tokenize):
 
 
 class CorrespondenceScorer:
-    def __init__(self, model, preprocess, tokens, device, batch_size):
+    def __init__(self, model, preprocess, tokens, device, batch_size, base_only=False):
         import torch
         import torch.nn.functional as F
 
         self.model, self.preprocess, self.device = model, preprocess, device
+        self.base_only = base_only
         self.text_features = {}
         texts = list(tokens)
         with torch.inference_mode():
@@ -74,7 +77,7 @@ class CorrespondenceScorer:
         with torch.inference_mode():
             images = F.normalize(self.model.encode_image(torch.stack(inputs).to(self.device)).float(), dim=-1)
             columns = {"clip_sim_base": "base_prompt"}
-            if batch.modifier_name.ne("none").all():
+            if not self.base_only and batch.modifier_name.ne("none").all():
                 columns["clip_sim_full"] = "prompt"
             values = {}
             for metric, column in columns.items():
@@ -95,10 +98,11 @@ def paired_report_scores(scored):
     import pandas as pd
 
     data = scored.copy()
-    for column in SCORE_COLUMNS:
+    for column in [c for c in SCORE_COLUMNS if c in data]:
         data[column] = pd.to_numeric(data[column].replace("", float("nan")), errors="raise")
-    baseline = data.modifier_name.eq("none") & data.clip_sim_full.isna()
-    data.loc[baseline, "clip_sim_full"] = data.loc[baseline, "clip_sim_base"]
+    if "clip_sim_full" in data:
+        baseline = data.modifier_name.eq("none") & data.clip_sim_full.isna()
+        data.loc[baseline, "clip_sim_full"] = data.loc[baseline, "clip_sim_base"]
     return data
 
 
@@ -106,26 +110,27 @@ def save_reports(scored, output_dir, plots=True, bins=30, dpi=300):
     import pandas as pd
 
     output_dir.mkdir(parents=True, exist_ok=True)
-    summary = scored.groupby(["generator", "model", "modifier_name"], as_index=False).agg(
-        count=("clip_sim_base", "count"),
-        clip_sim_base_mean=("clip_sim_base", "mean"),
-        clip_sim_base_std=("clip_sim_base", "std"),
-        full_count=("clip_sim_full", "count"),
-        clip_sim_full_mean=("clip_sim_full", "mean"),
-        clip_sim_full_std=("clip_sim_full", "std"),
-    )
+    metrics = [c for c in SCORE_COLUMNS if c in scored]
+    aggregation = dict(count=("clip_sim_base", "count"),
+                       clip_sim_base_mean=("clip_sim_base", "mean"),
+                       clip_sim_base_std=("clip_sim_base", "std"))
+    if "clip_sim_full" in metrics:
+        aggregation.update(full_count=("clip_sim_full", "count"),
+                           clip_sim_full_mean=("clip_sim_full", "mean"),
+                           clip_sim_full_std=("clip_sim_full", "std"))
+    summary = scored.groupby(["generator", "model", "modifier_name"], as_index=False).agg(**aggregation)
     summary.to_csv(output_dir / "summary.csv", index=False)
     from image_scoring_utils import (
         save_reports as save_paired_reports,
         save_distribution_plots, save_delta_distribution_plots,
     )
     paired = paired_report_scores(scored)
-    save_paired_reports(paired, SCORE_COLUMNS, SCORE_COLUMNS, output_dir, export_scores=False)
+    save_paired_reports(paired, metrics, metrics, output_dir, export_scores=False)
     if plots:
         paths = save_distribution_plots(
-            paired, SCORE_COLUMNS, output_dir, bins=bins, dpi=dpi, standalone=True)
+            paired, metrics, output_dir, bins=bins, dpi=dpi, standalone=True)
         deltas = save_delta_distribution_plots(
-            paired, SCORE_COLUMNS, output_dir, bins=bins, dpi=dpi)
+            paired, metrics, output_dir, bins=bins, dpi=dpi)
         print(f"Saved {len(paths)} score distributions and {len(deltas)} delta distributions "
               f"in PNG and PDF under {output_dir / 'plots'}")
     return summary
@@ -144,7 +149,7 @@ def run(args):
     output = rooted(args.output_dir)
     if args.rebuild_reports_only:
         scored = pd.read_csv(output / "per_image_scores.csv", keep_default_na=False)
-        for column in ["clip_sim_base", "clip_sim_full"]:
+        for column in [c for c in SCORE_COLUMNS if c in scored]:
             scored[column] = pd.to_numeric(scored[column].replace("", float("nan")), errors="raise")
         print(save_reports(scored, output, not args.no_plots, bins=args.histogram_bins).to_string(index=False))
         return
@@ -154,7 +159,7 @@ def run(args):
     import clip
     if not callable(getattr(clip, "load", None)):
         raise RuntimeError("Install OpenAI CLIP, not the unrelated PyPI clip package")
-    tokens = tokenize_texts(data, clip.tokenize)
+    tokens = tokenize_texts(data, clip.tokenize, base_only=args.base_only)
     print(data.groupby(["generator", "modifier_name"]).size().unstack(fill_value=0).to_string())
     if args.dry_run:
         print(f"Validated {len(data):,} images and {len(tokens):,} unique texts; no weights loaded.")
@@ -180,8 +185,9 @@ def run(args):
     parameter_dtypes = sorted({str(parameter.dtype) for parameter in model.parameters()})
     print(f"CLIP device: {device}; parameter dtypes: {parameter_dtypes}; "
           "embedding normalization and cosine: float32", flush=True)
-    scorer = CorrespondenceScorer(model, preprocess, tokens, device, args.batch_size)
+    scorer = CorrespondenceScorer(model, preprocess, tokens, device, args.batch_size, base_only=args.base_only)
     config = {
+        "prompt_modes": ["base_prompt"] if args.base_only else ["base_prompt", "full_prompt"],
         "scorer": "openai_clip_correspondence", "model": "ViT-B/32",
         "checkpoint_sha256": file_sha256(checkpoint), "device": device,
         "preprocessing": "openai_clip_default_rgb", "text_truncation": False,
@@ -195,15 +201,17 @@ def run(args):
         subset = data.loc[data.modifier_name.ne("none").eq(modified)]
         if subset.empty:
             continue
-        columns = ["clip_sim_base"] + (["clip_sim_full"] if modified else [])
+        columns = ["clip_sim_base"] + (["clip_sim_full"] if modified and not args.base_only else [])
         frames.append(score_dataset(subset, scorer, columns, output / name, config,
                                     batch_size=args.batch_size, export_scores=False))
     scored = pd.concat(frames, ignore_index=True)
-    if "clip_sim_full" not in scored:
+    if not args.base_only and "clip_sim_full" not in scored:
         scored["clip_sim_full"] = float("nan")
     scored = scored.sort_values(["generator", "base_prompt_id", "seed", "modifier_name"])
     columns = ["generator", "model", "image_path", "prompt_id", "base_prompt_id", "seed",
-               "split", "modifier_name", "base_prompt", "prompt", "clip_sim_base", "clip_sim_full"]
+               "split", "modifier_name", "base_prompt", "prompt", "clip_sim_base"]
+    if not args.base_only:
+        columns.append("clip_sim_full")
     scored[columns].to_csv(output / "per_image_scores.csv", index=False)
     (output / "run_config.json").write_text(json.dumps(config, indent=2) + "\n")
     print(save_reports(scored, output, not args.no_plots, bins=args.histogram_bins).to_string(index=False))

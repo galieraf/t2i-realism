@@ -14,6 +14,7 @@ from evaluate_clip_correspondence import (
     CorrespondenceScorer, save_reports, tokenize_texts, paired_report_scores, SCORE_COLUMNS,
 )
 from image_scoring_utils import score_dataset, paired_score_deltas
+import rebuild_clip_correspondence_plots as rebuild
 
 
 class FakeModel:
@@ -28,6 +29,44 @@ class FakeModel:
 
 
 class ClipTests(unittest.TestCase):
+    def test_base_only_ignores_full_text_and_reports_only_base(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            image = root / "image.png"
+            Image.new("RGB", (8, 8)).save(image)
+            data = pd.DataFrame([
+                dict(generator="g", model="m", modifier_name=modifier,
+                     base_prompt="base", prompt=prompt, sample_key=modifier,
+                     resolved_image_path=str(image), image_path=f"{modifier}.png",
+                     base_prompt_id=0, seed=1)
+                for modifier, prompt in [("none", "base"), ("lighting", "full")]
+            ])
+            def tokenize(texts, truncate):
+                self.assertEqual(texts, ["base"])
+                return torch.tensor([[1., 0.]])
+            tokens = tokenize_texts(data, tokenize, base_only=True)
+            scorer = CorrespondenceScorer(FakeModel(), lambda im: torch.zeros(3, 8, 8),
+                                          tokens, "cpu", 2, base_only=True)
+            values = scorer(data[data.modifier_name.eq("lighting")])
+            self.assertEqual(list(values), ["clip_sim_base"])
+            self.assertAlmostEqual(values["clip_sim_base"][0], 0.6)
+            scored = data.assign(clip_sim_base=0.6)
+            with patch("image_scoring_utils.save_distribution_plots", return_value=[]) as plots, \
+                    patch("image_scoring_utils.save_delta_distribution_plots", return_value=[]):
+                summary = save_reports(scored, root)
+                self.assertEqual(plots.call_args.args[1], ["clip_sim_base"])
+            self.assertNotIn("clip_sim_full_mean", summary)
+            deltas = pd.read_csv(root / "mean_deltas.csv")
+            self.assertEqual(set(deltas.metric), {"clip_sim_base"})
+            scored.to_csv(root / "per_image_scores.csv", index=False)
+            with patch.object(rebuild, "save_distribution_plots", return_value=[]) as plots, \
+                    patch.object(rebuild, "save_delta_distribution_plots", return_value=[]) as deltas, \
+                    patch.object(rebuild, "save_paired_scatter_plots", return_value=[]) as scatters, \
+                    patch.object(sys, "argv", ["rebuild", "--output-dir", str(root)]):
+                rebuild.main()
+                for plot in (plots, deltas, scatters):
+                    self.assertEqual(plot.call_args.args[1], ["clip_sim_base"])
+
     def test_cosine_selection_resume_and_reports(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

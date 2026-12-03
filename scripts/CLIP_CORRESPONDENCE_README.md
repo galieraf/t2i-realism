@@ -22,6 +22,21 @@ outputs/image_scores/clip_smoke`. `--generators SD3.5_prompt_v2` selects one dat
 
 ## Outputs
 
+For the revised v3 datasets, compare all images (baseline and modified) only
+against their base scene text with `--base-only`:
+
+```bash
+sbatch --partition=gpu --time=12:00:00 scripts/evaluate_clip_correspondence.sbatch \
+  --base-only --offline \
+  --generators SD1.4_prompt_v3 SD3.5_prompt_v3 FLUX.2_klein_9B_prompt_v3 \
+  --output-dir outputs/image_scores_prompt_v3/clip_correspondence/base_prompt
+```
+
+This mode produces only `clip_sim_base` scores and reports, including paired
+deltas against the unmodified images. Full prompts are not tokenized or scored.
+Without `--base-only`, both text variants are scored as before. Report rebuilding
+detects the available score columns from the saved CSV.
+
 The default directory is `outputs/image_scores/clip_correspondence`:
 
 - `per_image_scores.csv`: metadata and raw cosine similarities. `clip_sim_base`
@@ -39,7 +54,8 @@ The default directory is `outputs/image_scores/clip_correspondence`:
 
 Images are encoded once each; unique required texts are encoded once per run.
 Both features are L2-normalized and their dot product is the cosine similarity
-(higher is better). No softmax, rescaling, deltas or paired comparisons are used.
+(higher is better). Paired reports use the raw cosine scores to compute the
+difference between each modified image and its matched baseline.
 Texts over CLIP's 77-token context limit cause an explicit error, without
 truncation. Standard OpenAI CLIP image preprocessing includes a center crop.
 
@@ -54,6 +70,8 @@ process per output directory. Reports can be rebuilt without loading CLIP:
 
 This reads `per_image_scores.csv` without loading model weights or rescoring
 images. For a nondefault results folder, add `--output-dir <folder>`.
+Use `src/rebuild_clip_correspondence_plots.py --output-dir <folder>` to rebuild
+distributions, paired deltas and scatter plots for the saved score columns.
 Older combined plots in the output root are left untouched; use the separate
 figures under `plots/`.
 
