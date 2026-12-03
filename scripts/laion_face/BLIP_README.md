@@ -3,6 +3,7 @@
 Run commands from the repository root. Each stage is independent: these scripts
 do not automatically submit generation or evaluation jobs. The original
 `data/laion_face_keep1k_v1` selection, photographs and generated images stay available.
+Captioning selects its own Python executable and shares the standard Hugging Face cache.
 
 The new experiment uses exactly the same selected IDs, six frozen modifiers,
 512×512 generation settings and `seed = base_prompt_id + 1000`. It creates
@@ -17,7 +18,7 @@ BLIP receives the full real photograph without a text prefix or face crop.
    `.venv`. Jobs never install packages.
 
    ```bash
-   module load Python/3.12.3-GCCcore-13.3.0
+   source scripts/load_env.sh --module-only
    python -m venv .venv-blip
    .venv-blip/bin/python -m pip install -r scripts/laion_face/requirements-blip.txt
    mkdir -p logs
@@ -32,6 +33,7 @@ BLIP receives the full real photograph without a text prefix or face crop.
 2. **Validate and caption the selected real photographs.**
 
    ```bash
+   source scripts/load_env.sh
    .venv-blip/bin/python scripts/laion_face/caption_laion_face_blip.py --dry-run
    sbatch scripts/laion_face/caption_blip.sbatch --max-images 10
    ```

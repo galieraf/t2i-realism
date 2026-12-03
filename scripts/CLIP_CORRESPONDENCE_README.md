@@ -6,11 +6,13 @@ needed. LAION aesthetic uses ViT-L/14 and FG-IAA uses ViT-B/16; their weights
 cannot replace the OpenAI ViT-B/32 checkpoint used here.
 
 ```bash
+source scripts/load_env.sh
+
 # Validate all metadata, image paths and CLIP token lengths without loading weights.
-.venv/bin/python src/evaluate_clip_correspondence.py --dry-run
+python src/evaluate_clip_correspondence.py --dry-run
 
 # Score all three generated datasets and produce the reports.
-.venv/bin/python src/evaluate_clip_correspondence.py
+python src/evaluate_clip_correspondence.py
 ```
 
 The first scoring run downloads missing ViT-B/32 weights to

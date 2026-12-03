@@ -1,6 +1,7 @@
 # M3-AGIQA v3: all aspects, base prompts
 
-Submit from the project root:
+Submit from the project root after caching the pinned M3-AGIQA model snapshots
+in the shared Hugging Face cache. This job uses offline mode.
 
 ```bash
 sbatch scripts/evaluate_m3_agiqa_v3.sbatch

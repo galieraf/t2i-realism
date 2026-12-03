@@ -34,7 +34,8 @@ def parse_args(argv=None):
     parser.add_argument("--output-dir", type=Path,
                         help="Default: m3_agiqa_jobs/full_prompts/<aspects> for full_prompt; "
                              "m3_agiqa_jobs/<prompt modes>/<aspects> for other modes")
-    parser.add_argument("--cache-dir", type=Path)
+    parser.add_argument("--cache-dir", type=Path,
+                        help="Project evaluation assets (default: models/evaluation_cache)")
     parser.add_argument("--m3-repo", type=Path)
     parser.add_argument("--offline", action="store_true")
     parser.add_argument("--dry-run", action="store_true", help="Validate metadata without CUDA or models")
@@ -132,7 +133,6 @@ def run(args):
     OUTPUT_DIR = rooted(args.output_dir or default_output)
     CACHE_DIR = rooted(args.cache_dir or Path("models/evaluation_cache"))
     M3_REPO = rooted(args.m3_repo or CACHE_DIR / "M3-AGIQA")
-    os.environ.setdefault("HF_HOME", str(CACHE_DIR / "huggingface"))
     os.environ.setdefault("TORCH_EXTENSIONS_DIR", str(CACHE_DIR / "torch_extensions/m3_agiqa"))
     os.environ.setdefault("MAX_JOBS", "4")
     os.environ.setdefault("MPLBACKEND", "Agg")

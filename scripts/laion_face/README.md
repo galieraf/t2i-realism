@@ -39,8 +39,8 @@ go directly to [generation](#generate-images-separately).
 ## Environment
 
 ```bash
-module load Python/3.12.3-GCCcore-13.3.0
-.venv/bin/python -m pip install -r scripts/laion_face/requirements.txt
+source scripts/load_env.sh
+python -m pip install -r scripts/laion_face/requirements.txt
 ```
 
 The single requirements file combines metadata, detector, and FID dependencies.
@@ -48,6 +48,9 @@ The existing project environment supplies the shared generation libraries,
 PyTorch, Pillow, requests, Hugging Face Hub, NumPy, and SciPy. Jobs do not install
 packages. InsightFace 0.7.3 builds an extension and needs a C++ compiler, provided
 by the project's Python/GCC module.
+
+The local commands below assume this environment is loaded. LAION-Face Slurm
+jobs use the same [cache defaults](../../README.md#cluster-environment-and-model-caches).
 
 The detector uses `onnxruntime-gpu==1.20.2` for both CPU and CUDA, matching the
 project's PyTorch 2.5.1+cu124 / cuDNN 9 setup. Install only one ONNX Runtime
@@ -231,9 +234,9 @@ database on storage supporting SQLite file locks.
 ## Freeze the first 1,000 keep records
 
 ```bash
-module load Python/3.12.3-GCCcore-13.3.0
-.venv/bin/python scripts/laion_face/prepare_laion_face_experiment.py --dry-run
-.venv/bin/python scripts/laion_face/prepare_laion_face_experiment.py
+source scripts/load_env.sh
+python scripts/laion_face/prepare_laion_face_experiment.py --dry-run
+python scripts/laion_face/prepare_laion_face_experiment.py
 ```
 
 Alternatively, create `logs/` and submit `sbatch scripts/laion_face/prepare.sbatch`.
@@ -428,9 +431,8 @@ counted separately from confirmed pipeline flags. Existing images are preserved.
 Refresh reports for the existing SD1.4 smoke test without GPU generation:
 
 ```bash
-export HF_HOME="$HOME/hf_cache"
-export HF_HUB_CACHE="$HF_HOME/hub"
-.venv/bin/python scripts/laion_face/generate_laion_face.py --generator SD1.4 --reports-only
+source scripts/load_env.sh
+python scripts/laion_face/generate_laion_face.py --generator SD1.4 --reports-only
 ```
 
 The token audit uses cached tokenizer files or downloads them if needed. Complete
@@ -808,8 +810,8 @@ Validate inputs without weights, feature extraction, downloads, caches or output
 writes (this reads and decodes the images and verifies their hashes):
 
 ```bash
-module load Python/3.12.3-GCCcore-13.3.0
-.venv/bin/python scripts/laion_face/evaluate_laion_face_precision_recall.py --dry-run
+source scripts/load_env.sh
+python scripts/laion_face/evaluate_laion_face_precision_recall.py --dry-run
 ```
 
 Run all discovered conditions, k=3/5/10 and the default paired stability analysis:

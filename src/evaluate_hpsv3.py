@@ -27,7 +27,8 @@ def parse_args(argv=None):
     parser.add_argument("--base-only", action="store_true",
                         help="Score every image with base_prompt only; skip full-prompt inference")
     parser.add_argument("--output-dir", type=Path)
-    parser.add_argument("--cache-dir", type=Path)
+    parser.add_argument("--cache-dir", type=Path,
+                        help="Project evaluation assets (default: models/evaluation_cache)")
     parser.add_argument("--device", default="cuda:0")
     parser.add_argument("--model-dtype", choices=["bfloat16", "float16"], default="bfloat16")
     parser.add_argument("--use-flash-attn", action="store_true")
@@ -83,7 +84,6 @@ def run(args):
 
     OUTPUT_DIR = rooted(args.output_dir or Path("outputs/image_scores/hps_v3"))
     CACHE_DIR = rooted(args.cache_dir or Path("models/evaluation_cache"))
-    os.environ.setdefault("HF_HOME", str(CACHE_DIR / "huggingface"))
     os.environ.setdefault("TORCH_HOME", str(CACHE_DIR / "torch"))
     os.environ.setdefault("MPLCONFIGDIR", str(CACHE_DIR / "matplotlib"))
     os.environ.setdefault("MPLBACKEND", "Agg")

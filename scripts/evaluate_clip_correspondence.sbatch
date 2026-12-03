@@ -20,12 +20,11 @@ if [[ ! -f src/evaluate_clip_correspondence.py ]]; then
     exit 1
 fi
 
-module purge
-module load Python/3.12.3-GCCcore-13.3.0
-export MPLCONFIGDIR="$CLIP_PROJECT_ROOT/models/evaluation_cache/matplotlib"
+source scripts/load_env.sh
+export MPLCONFIGDIR="$PWD/models/evaluation_cache/matplotlib"
 export OMP_NUM_THREADS="${SLURM_CPUS_PER_TASK:-4}"
 mkdir -p "$MPLCONFIGDIR"
 
 echo "Job ${SLURM_JOB_ID:-local} started on $(hostname)"
 nvidia-smi
-exec .venv/bin/python -u src/evaluate_clip_correspondence.py --device cuda "$@"
+exec python -u src/evaluate_clip_correspondence.py --device cuda "$@"

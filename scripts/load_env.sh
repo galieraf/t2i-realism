@@ -1,13 +1,29 @@
-#!/bin/bash
+#!/usr/bin/env bash
+# Source this file for the main project environment.
+if [[ ${BASH_SOURCE[0]} == "$0" ]]; then
+    printf '%s\n' 'Use: source scripts/load_env.sh' >&2
+    exit 1
+fi
 
-module purge
-module load Python/3.12.3-GCCcore-13.3.0
+if ! type module >/dev/null 2>&1; then
+    if [[ -f /etc/profile.d/lmod.sh ]]; then
+        source /etc/profile.d/lmod.sh || return
+    else
+        source /etc/profile || return
+    fi
+fi
+module purge || return
+module load Python/3.12.3-GCCcore-13.3.0 || return
 
-cd "$HOME/projects/t2i-realism" || exit 1
-source .venv/bin/activate
+# Dedicated environments and venv creation only need the cluster Python module.
+if [[ ${1:-} == --module-only ]]; then
+    return 0
+fi
 
-export HF_HOME="$HOME/hf_cache"
-export HF_HUB_CACHE="$HF_HOME/hub"
-export TORCH_HOME="$HOME/torch_cache"
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." || return
+# Batch launchers that select their interpreter can skip activation.
+if [[ ${1:-} != --no-activate ]]; then
+    source .venv/bin/activate || return
+fi
 
-mkdir -p "$HF_HOME" "$HF_HUB_CACHE" "$TORCH_HOME" outputs data/generated
+export TORCH_HOME="${TORCH_HOME:-$HOME/torch_cache}"

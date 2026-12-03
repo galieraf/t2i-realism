@@ -31,7 +31,8 @@ def parse_args(argv=None):
     parser.add_argument("--patch-seed", type=int, default=2026)
     parser.add_argument("--output-dir", type=Path)
     parser.add_argument("--pair-output-dir", type=Path)
-    parser.add_argument("--cache-dir", type=Path)
+    parser.add_argument("--cache-dir", type=Path,
+                        help="Project evaluation assets (default: models/evaluation_cache)")
     parser.add_argument("--fg-iaa-repo", type=Path)
     parser.add_argument("--fgaesq-checkpoint", type=Path)
     parser.add_argument("--clip-checkpoint", type=Path)
@@ -102,7 +103,6 @@ def run(args):
     CLIP_CHECKPOINT = rooted(args.clip_checkpoint) if args.clip_checkpoint else None
     OFFLINE = args.offline
     DEVICE = args.device
-    os.environ.setdefault("HF_HOME", str(CACHE_DIR / "huggingface"))
     os.environ.setdefault("TORCH_HOME", str(CACHE_DIR / "torch"))
     os.environ.setdefault("MPLCONFIGDIR", str(CACHE_DIR / "matplotlib"))
     os.environ.setdefault("MPLBACKEND", "Agg")

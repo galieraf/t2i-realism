@@ -10,7 +10,7 @@
 
 set -euo pipefail
 
-cd "$HOME/projects/t2i-realism"
+cd "${SLURM_SUBMIT_DIR:-$PWD}"
 source scripts/load_env.sh
 
 echo "Job started on node: $(hostname)"

@@ -30,6 +30,7 @@ to an output directory at a time. Earlier experiment outputs are separate.
 Rebuild plots without inference:
 
 ```bash
-.venv/bin/python src/rebuild_laion_aesthetic_plots.py \
+source scripts/load_env.sh
+python src/rebuild_laion_aesthetic_plots.py \
   --output-dir outputs/image_scores_prompt_v3/laion_aesthetic_v1
 ```

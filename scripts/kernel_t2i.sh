@@ -1,8 +1,5 @@
 #!/bin/bash
 
-source /etc/profile.d/modules.sh 2>/dev/null || true
-source /etc/profile 2>/dev/null || true
-
-source "$HOME/projects/t2i-realism/scripts/load_env.sh"
+source "$(dirname -- "${BASH_SOURCE[0]}")/load_env.sh" || exit
 
 exec python -m ipykernel_launcher "$@"

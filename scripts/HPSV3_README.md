@@ -1,6 +1,7 @@
 # HPSv3 base-prompt evaluation
 
-Submit from the repository root using the existing HPSv3 environment and cached weights:
+Submit from the repository root once the HPSv3 and Qwen weights are in the shared
+Hugging Face cache, or omit `--offline` on a node with network access:
 
 ```bash
 sbatch --partition=amdgpu --time=08:00:00 --job-name=hpsv3_v3_base \
@@ -20,4 +21,4 @@ command. Use a separate output directory for each protocol and only one writer.
 
 Validate metadata and image paths without inference with `--dry-run`. To rebuild
 base-only reports, pass `--base-only --rebuild-reports-only --output-dir <folder>`
-to `.venv/bin/python src/evaluate_hpsv3.py`; this does not load HPSv3 or require a GPU.
+to `python src/evaluate_hpsv3.py` after sourcing `scripts/load_env.sh`.

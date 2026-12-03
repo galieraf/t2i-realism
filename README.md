@@ -1,3 +1,27 @@
+## Cluster environment and model caches
+
+From the repository root, load the Python module and activate the main environment:
+
+```bash
+source scripts/load_env.sh
+python --version
+```
+
+Use this shell for generation, training, local checks and reports. The Slurm
+launchers load their own environment. HPSv3, FG-IAA and M3-AGIQA inference use
+their dedicated launchers described below. To load the cluster Python module
+before creating a virtual environment, use `source scripts/load_env.sh --module-only`.
+
+Generation, BLIP, HPSv3, FG-IAA and M3-AGIQA use the standard Hugging Face Hub
+cache at `$HOME/.cache/huggingface/hub`. To use another shared location, set
+`HF_HUB_CACHE` before starting Python, Slurm or Jupyter. Run with `--offline`
+after the required weights are available there. For gated models, authenticate
+with `hf auth login` or set `HF_TOKEN_PATH` to an existing token file.
+
+`models/evaluation_cache` holds project assets such as OpenAI CLIP checkpoints,
+the LAION Aesthetic head and evaluator source checkouts. The evaluators'
+`--cache-dir` option controls those project assets.
+
 ## LAION-Face
 
 To repeat the selected-photo experiment with BLIP-generated descriptions, see
@@ -564,8 +588,8 @@ bash scripts/kernel_fg_iaa.sh --check
 bash scripts/kernel_fg_iaa.sh --register
 ```
 
-The launcher loads Python/3.12.3-GCCcore-13.3.0 and activates the existing
-`.venv-fg-iaa-py312` environment before starting ipykernel. It does not install
+The launcher loads the cluster Python module through `scripts/load_env.sh` and
+activates the existing `.venv-fg-iaa-py312` environment before starting ipykernel. It does not install
 model dependencies or load weights. Shut down the old kernel and reselect
 **Python (FG-IAA)**; restart the portal Jupyter session if it caches the old
 kernel configuration.

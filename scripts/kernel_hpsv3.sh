@@ -2,24 +2,15 @@
 # Load the cluster Python runtime before starting the dedicated HPSv3 kernel.
 # --check validates startup; --register installs/repairs the Jupyter kernel entry.
 set -eo pipefail
-if ! type module >/dev/null 2>&1; then
-    if [[ -f /etc/profile.d/lmod.sh ]]; then
-        source /etc/profile.d/lmod.sh
-    else
-        source /etc/profile
-    fi
-fi
-module purge
-module load Python/3.12.3-GCCcore-13.3.0
-set -u
-
 HPS_PROJECT_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+source "$HPS_PROJECT_ROOT/scripts/load_env.sh" --module-only
 HPS_ENV_DIR="$HPS_PROJECT_ROOT/.venv-hpsv3-py312"
 if [[ ! -x "$HPS_ENV_DIR/bin/python" ]]; then
     echo "Missing HPSv3 environment: $HPS_ENV_DIR" >&2
     exit 1
 fi
 source "$HPS_ENV_DIR/bin/activate"
+set -u
 
 case "${1:-}" in
     --check)
@@ -53,7 +44,6 @@ PY
         exec "$HPS_ENV_DIR/bin/python" -u "$@"
         ;;
     *)
-        # Keep the GPU allocation and cache variables inherited from the Jupyter server.
         exec "$HPS_ENV_DIR/bin/python" -m ipykernel_launcher "$@"
         ;;
 esac

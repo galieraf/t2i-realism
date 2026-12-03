@@ -10,10 +10,9 @@
 
 set -euo pipefail
 cd "${SLURM_SUBMIT_DIR:-$PWD}"
-module purge
-module load Python/3.12.3-GCCcore-13.3.0
+source scripts/load_env.sh
 export MPLCONFIGDIR="$PWD/models/evaluation_cache/matplotlib"
 export OMP_NUM_THREADS="${SLURM_CPUS_PER_TASK:-4}"
 mkdir -p "$MPLCONFIGDIR"
 nvidia-smi
-exec .venv/bin/python -u src/evaluate_laion_aesthetic.py --device cuda "$@"
+exec python -u src/evaluate_laion_aesthetic.py --device cuda "$@"
