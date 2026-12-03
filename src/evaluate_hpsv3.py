@@ -24,6 +24,8 @@ def parse_args(argv=None):
     parser.add_argument("--splits", nargs="+", choices=["train", "val", "test"])
     parser.add_argument("--max-base-prompts", type=positive_int)
     parser.add_argument("--batch-size", type=positive_int, default=1)
+    parser.add_argument("--base-only", action="store_true",
+                        help="Score every image with base_prompt only; skip full-prompt inference")
     parser.add_argument("--output-dir", type=Path)
     parser.add_argument("--cache-dir", type=Path)
     parser.add_argument("--device", default="cuda:0")
@@ -56,10 +58,21 @@ def output_lock(output_dir):
             fcntl.flock(stream, fcntl.LOCK_UN)
 
 
+def score_base_only(data, reward_mu, output_dir, config, batch_size):
+    from image_scoring_utils import score_dataset
+
+    def scorer(batch):
+        return {"hps_base_prompt": reward_mu(batch, "base_prompt")}
+
+    return score_dataset(data, scorer, ["hps_base_prompt"], output_dir,
+                         {**config, "text_protocols": ["base_prompt"]},
+                         batch_size, export_scores=False)
+
+
 def run(args):
     from image_scoring_utils import (
         load_metadata, score_dataset, save_reports, save_distribution_plots,
-        save_delta_distribution_plots,
+        save_delta_distribution_plots, save_paired_scatter_plots,
     )
 
     PROJECT_ROOT = args.project_root.expanduser().resolve()
@@ -83,7 +96,7 @@ def run(args):
     if OFFLINE:
         os.environ["HF_HUB_OFFLINE"] = "1"
         os.environ["TRANSFORMERS_OFFLINE"] = "1"
-    SCORE_COLUMNS = ["hps_full_prompt", "hps_base_prompt"]
+    SCORE_COLUMNS = ["hps_base_prompt"] if args.base_only else ["hps_full_prompt", "hps_base_prompt"]
     print("Results:", OUTPUT_DIR, flush=True)
     if not args.rebuild_reports_only:
         data = load_metadata(PROJECT_ROOT, rooted(args.generated_root or Path("data/generated")),
@@ -99,7 +112,8 @@ def run(args):
             scored = pd.read_csv(OUTPUT_DIR / "per_image_scores.csv", keep_default_na=False)
             missing = set(SCORE_COLUMNS) - set(scored.columns)
             if missing:
-                raise ValueError(f"HPSv3 requires both prompt modes; missing columns: {sorted(missing)}")
+                requirement = "base prompt mode" if args.base_only else "both prompt modes"
+                raise ValueError(f"HPSv3 requires {requirement}; missing columns: {sorted(missing)}")
         else:
             import importlib.metadata
 
@@ -212,13 +226,16 @@ def run(args):
                     values.loc[needs_inference] = reward_mu(batch.loc[needs_inference], "base_prompt")
                 return {"hps_base_prompt": values.tolist()}
 
-            scored = score_dataset(
-                data, score_batch, ["hps_full_prompt"], OUTPUT_DIR, RUN_CONFIG,
-                args.batch_size, export_scores=False)
-            base_config = {**RUN_CONFIG, "text_protocols": ["base_prompt"]}
-            scored = score_dataset(
-                scored, score_base_batch, ["hps_base_prompt"], OUTPUT_DIR / "base_prompt_cache",
-                base_config, args.batch_size, export_scores=False)
+            if args.base_only:
+                scored = score_base_only(data, reward_mu, OUTPUT_DIR, RUN_CONFIG, args.batch_size)
+            else:
+                scored = score_dataset(
+                    data, score_batch, ["hps_full_prompt"], OUTPUT_DIR, RUN_CONFIG,
+                    args.batch_size, export_scores=False)
+                base_config = {**RUN_CONFIG, "text_protocols": ["base_prompt"]}
+                scored = score_dataset(
+                    scored, score_base_batch, ["hps_base_prompt"], OUTPUT_DIR / "base_prompt_cache",
+                    base_config, args.batch_size, export_scores=False)
         means, deltas = save_reports(scored, SCORE_COLUMNS, SCORE_COLUMNS, OUTPUT_DIR)
         print(means.to_string(index=False))
         print(deltas.to_string(index=False))
@@ -230,6 +247,8 @@ def run(args):
             delta_paths = save_delta_distribution_plots(
                 scored, SCORE_COLUMNS, OUTPUT_DIR, bins=args.histogram_bins, dpi=300)
             print(f"Saved {len(delta_paths)} paired delta plots in prompt-mode subfolders")
+            scatter_paths = save_paired_scatter_plots(scored, SCORE_COLUMNS, OUTPUT_DIR, dpi=300)
+            print(f"Saved {len(scatter_paths)} paired scatter plots in prompt-mode subfolders")
         print("Finished:", OUTPUT_DIR, flush=True)
 
 

@@ -21,10 +21,9 @@ def main():
                         help="Export only paired scatter plots from saved scores")
     args = parser.parse_args()
     scored = pd.read_csv(args.output_dir / "per_image_scores.csv", keep_default_na=False)
-    columns = ["hps_full_prompt", "hps_base_prompt"]
-    missing = set(columns) - set(scored.columns)
-    if missing:
-        raise ValueError(f"HPSv3 requires both prompt modes; missing columns: {sorted(missing)}")
+    columns = [c for c in ["hps_full_prompt", "hps_base_prompt"] if c in scored.columns]
+    if not columns:
+        raise ValueError("No HPSv3 score columns in per_image_scores.csv")
     paths, delta_paths = [], []
     if not args.scatter_only:
         paths = save_distribution_plots(scored, columns, args.output_dir,
