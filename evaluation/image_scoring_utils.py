@@ -24,11 +24,10 @@ REQUIRED = ["image_path", "prompt_id", "seed", "split", "base_prompt_id",
             "modifier_name", "modifier_text", "base_prompt", "prompt", "model"]
 
 
-def _add_prompt_mode_label(ax, metric):
-    """Use the same compact mode badge for CLIP, HPSv3 and M3 figures."""
-    mode = TEXT_PROMPT_MODES.get(metric)
-    if mode:
-        ax.text(0.98, 0.03, mode.replace("_", " ").capitalize(),
+def _add_full_prompt_label(ax, metric):
+    """Identify figures scored against the full generation prompt."""
+    if TEXT_PROMPT_MODES.get(metric) == "full_prompt":
+        ax.text(0.98, 0.03, "Full prompt",
                 transform=ax.transAxes, ha="right", va="bottom", fontsize=9,
                 bbox=dict(facecolor="white", edgecolor="none", alpha=0.85))
 
@@ -388,7 +387,7 @@ def save_delta_distribution_plots(scored, score_columns, output_dir, bins=30, dp
             FigureCanvasAgg(fig)
             ax = fig.subplots()
             title = str(category).replace("_", " ").capitalize()
-            ax.set_title(f"{model_title} — {title} vs no modifier")
+            ax.set_title(f"{model_title} — {title} vs base prompt")
             ax.stairs(percentages, edges, fill=True, alpha=0.55, color="#2874A6")
             ax.axvline(0, color="#333333", linewidth=1.2, label="No change")
             mean = pairs.delta.mean()
@@ -396,12 +395,12 @@ def save_delta_distribution_plots(scored, score_columns, output_dir, bins=30, dp
                        label="Mean Δ")
             ax.set_xlim(edges[0], edges[-1])
             ax.set_ylim(0, ymax)
-            ax.set_xlabel(f"Δ {metric_title} (modifier − baseline)")
+            ax.set_xlabel(f"Δ {metric_title} (modifier − base prompt)")
             ax.set_ylabel("Pairs per bin (%)")
             ax.yaxis.set_major_formatter(PercentFormatter(xmax=100))
             ax.grid(axis="y", alpha=0.2)
             ax.set_axisbelow(True)
-            _add_prompt_mode_label(ax, metric)
+            _add_full_prompt_label(ax, metric)
             ax.legend(loc="upper left", fontsize=9)
             ax.text(0.98, 0.97,
                     f"Mean Δ: {mean:+.3f}\nMedian Δ: {pairs.delta.median():+.3f}\n"
@@ -521,7 +520,7 @@ def save_distribution_plots(scored, score_columns, output_dir, bins=30, dpi=160,
                     metric_title = f"M3-AGIQA {aspect} score"
 
                 def category_title(name):
-                    return "No modifier" if name == "none" else str(name).replace("_", " ").capitalize()
+                    return "Base prompt" if name == "none" else str(name).replace("_", " ").capitalize()
 
                 def new_figure(label):
                     fig = Figure(figsize=(7, 4.5), layout="constrained")
@@ -535,7 +534,7 @@ def save_distribution_plots(scored, score_columns, output_dir, bins=30, dpi=160,
                     ax.yaxis.set_major_formatter(PercentFormatter(xmax=100))
                     ax.grid(axis="y", alpha=0.2)
                     ax.set_axisbelow(True)
-                    _add_prompt_mode_label(ax, metric)
+                    _add_full_prompt_label(ax, metric)
                     return fig, ax
 
                 def export_figure(fig, subfolder, name):
@@ -556,9 +555,9 @@ def save_distribution_plots(scored, score_columns, output_dir, bins=30, dpi=160,
                     export_figure(fig, "by_category", name)
 
                 for name in modifiers:
-                    fig, ax = new_figure(f"No modifier vs {category_title(name)}")
+                    fig, ax = new_figure(f"{category_title(name)} vs base prompt")
                     for heights, color, label in [
-                        (histograms["none"][0], "#2874A6", "No modifier"),
+                        (histograms["none"][0], "#2874A6", "Base prompt"),
                         (histograms[name][0], "#D47721", category_title(name)),
                     ]:
                         ax.stairs(heights, edges, fill=True, alpha=0.22, color=color)
@@ -573,7 +572,7 @@ def save_distribution_plots(scored, score_columns, output_dir, bins=30, dpi=160,
                     heights, size = histograms[name]
                     color = "#2874A6" if name == "none" else "#D47721"
                     ax.stairs(heights, edges, fill=True, alpha=0.55, color=color)
-                    label = "none (no modifier)" if name == "none" else name
+                    label = "Base prompt" if name == "none" else name
                     ax.set_title(f"{label}\nn = {size:,}", fontsize=10)
                 path = folder / "by_category.png"
                 fig.savefig(path, dpi=dpi)
@@ -589,12 +588,13 @@ def save_distribution_plots(scored, score_columns, output_dir, bins=30, dpi=160,
                         base, baseline_size = histograms["none"]
                         mod, size = histograms[name]
                         for heights, color, label in [
-                            (base, "#2874A6", "none (all baseline images)"),
+                            (base, "#2874A6", "Base prompt"),
                             (mod, "#D47721", name),
                         ]:
                             ax.stairs(heights, edges, fill=True, alpha=0.22, color=color)
                             ax.stairs(heights, edges, linewidth=1.6, color=color, label=label)
-                        ax.set_title(f"none vs {name}\nnone: n = {baseline_size:,} | category: n = {size:,}",
+                        ax.set_title(f"{name} vs base prompt\n"
+                                     f"Base prompt: n = {baseline_size:,} | category: n = {size:,}",
                                      fontsize=10)
                         ax.legend(fontsize=8, loc="upper right")
                     path = folder / "vs_baseline.png"
@@ -618,7 +618,7 @@ def render_paired_scatter(pairs, limits, path, title, metric_title, dpi=300, met
                color="#2874A6", edgecolors="none", rasterized=True)
     ax.plot(limits, limits, color="#333333", linestyle="--", linewidth=1.2,
             label="No change (y = x)")
-    ax.set(xlim=limits, ylim=limits, xlabel=f"{metric_title} — no modifier",
+    ax.set(xlim=limits, ylim=limits, xlabel=f"{metric_title} — base prompt",
            ylabel=f"{metric_title} — with modifier")
     ax.set_aspect("equal", adjustable="box")
     ax.grid(alpha=.2)
@@ -630,8 +630,7 @@ def render_paired_scatter(pairs, limits, path, title, metric_title, dpi=300, met
             f"Positive Δ: {delta.gt(0).mean():.1%}",
             transform=ax.transAxes, ha="right", va="top", fontsize=9,
             bbox=dict(facecolor="white", edgecolor="none", alpha=.85))
-    if metric:
-        _add_prompt_mode_label(ax, metric)
+    _add_full_prompt_label(ax, metric)
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     try:
@@ -671,7 +670,7 @@ def save_paired_scatter_plots(scored, score_columns, output_dir, dpi=300):
             path = folder / "scatter" / f"{quote(str(modifier), safe='')}.png"
             category = str(modifier).replace("_", " ").capitalize()
             render_paired_scatter(pairs, limits, path,
-                                  f"{model_title} — {category} vs no modifier",
+                                  f"{model_title} — {category} vs base prompt",
                                   metric_title, dpi=dpi, metric=metric)
             paths.append(path)
     return paths

@@ -39,7 +39,8 @@ class PairedScatterTests(unittest.TestCase):
                 np.testing.assert_array_equal(ax.lines[0].get_xdata(), ax.lines[0].get_ydata())
                 np.testing.assert_array_equal(ax.lines[0].get_xdata(), ax.get_xlim())
                 self.assertEqual(ax.get_aspect(), 1)
-                self.assertIn('no modifier', ax.get_xlabel())
+                self.assertEqual('LAION aesthetic score — base prompt', ax.get_xlabel())
+                self.assertTrue(ax.get_title().endswith(' vs base prompt'))
                 self.assertIn('with modifier', ax.get_ylabel())
                 self.assertIn('Mean Δ: -0.500' if Path(path).stem == 'lighting'
                               else 'Mean Δ: +0.000', ax.texts[0].get_text())

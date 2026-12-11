@@ -90,17 +90,16 @@ def render_plot(spec, kind, path, dpi):
         "stabilityai/stable-diffusion-3.5-medium": "Stable Diffusion 3.5 Medium",
     }.get(spec["model"], str(spec["model"]).rsplit("/", 1)[-1])
     category = str(spec["modifier"]).replace("_", " ").capitalize()
-    mode = "Solo" if spec["mode"] == "solo" else "Pairwise"
+    title = f"{model_title} — {category} vs base prompt"
     if kind == "scatter":
         render_paired_scatter(
             spec["pairs"], spec["scatter_limits"], path,
-            f"{model_title} — {category} vs no modifier ({mode})",
-            "FG-IAA aesthetic score", dpi=dpi)
+            title, "FG-IAA aesthetic score", dpi=dpi)
         return
     fig = Figure(figsize=(7, 4.5), layout="constrained")
     FigureCanvasAgg(fig)
     ax = fig.subplots()
-    ax.set_title(f"{model_title} — {category} vs no modifier ({mode})")
+    ax.set_title(title)
     if kind == "vs_baseline":
         edges = spec["score_edges"]
         for values, color in [(spec["baseline_percent"], "#2874A6"),
@@ -108,7 +107,7 @@ def render_plot(spec, kind, path, dpi):
             ax.stairs(values, edges, fill=True, alpha=.22, color=color)
         # Draw opaque outlines after both fills so overlaps do not obscure them.
         for values, color, label in [
-                (spec["baseline_percent"], "#2874A6", "Matching baseline"),
+                (spec["baseline_percent"], "#2874A6", "Base prompt"),
                 (spec["modified_percent"], "#D47721", "Modifier")]:
             ax.stairs(values, edges, linewidth=1.6, color=color, label=label)
         ax.set_xlabel("FG-IAA aesthetic score")
@@ -118,7 +117,7 @@ def render_plot(spec, kind, path, dpi):
         ax.stairs(spec["delta_percent"], edges, fill=True, alpha=.55, color="#2874A6")
         ax.axvline(0, color="#333333", linewidth=1.2, label="No change")
         ax.axvline(spec["mean_delta"], color="#D47721", linestyle="--", label="Mean Δ")
-        ax.set_xlabel("Δ FG-IAA aesthetic score (modifier − baseline)")
+        ax.set_xlabel("Δ FG-IAA aesthetic score (modifier − base prompt)")
         ax.set_ylim(0, spec["delta_ymax"])
         ax.text(.98, .97,
                 f"Mean Δ: {spec['mean_delta']:+.3f}\nMedian Δ: {spec['median_delta']:+.3f}\n"

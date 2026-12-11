@@ -62,7 +62,8 @@ class DistributionPlotTests(unittest.TestCase):
                     self.assertEqual(len(histogram.edges), 5)
             if path.name == "vs_baseline.png":
                 self.assertEqual(len(panels), 1)
-                self.assertIn("none: n = 3 | category: n = 2", panels[0]["title"])
+                self.assertEqual("lighting vs base prompt\nBase prompt: n = 3 | category: n = 2",
+                                 panels[0]["title"])
                 baseline = panels[0]["histograms"][0]
                 # The third baseline (seed=2) belongs in every baseline histogram.
                 self.assertEqual(np.count_nonzero(baseline.values), 3)
@@ -137,7 +138,13 @@ class DistributionPlotTests(unittest.TestCase):
         data = self.data[self.data.generator.eq("a")].copy()
         data["m3_quality_full_prompt"] = data.quality
         data["m3_quality_base_prompt"] = data.quality + 0.5
-        with patch.object(Figure, "savefig"):
+
+        def check_prompt_label(fig, path, **kwargs):
+            mode = Path(path).relative_to(self.root).parts[1]
+            labels = [label.get_text() for label in fig.axes[0].texts]
+            self.assertEqual(labels, ["Full prompt"] if mode == "full_prompt" else [])
+
+        with patch.object(Figure, "savefig", check_prompt_label):
             paths = save_distribution_plots(
                 data, ["m3_quality_full_prompt", "m3_quality_base_prompt"],
                 self.root, standalone=True)

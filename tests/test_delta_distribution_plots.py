@@ -65,6 +65,8 @@ class DeltaDistributionTests(unittest.TestCase):
                                             lines=[line.get_xdata() for line in ax.lines],
                                             text=ax.texts[0].get_text())
                 self.assertEqual(ax.get_ylabel(), "Pairs per bin (%)")
+                self.assertEqual(ax.get_xlabel(), "Δ LAION aesthetic score (modifier − base prompt)")
+                self.assertTrue(ax.get_title().endswith(" vs base prompt"))
                 self.assertNotIn("higher is better", ax.get_xlabel())
                 self.assertEqual(ax.get_legend_handles_labels()[1], ["No change", "Mean Δ"])
                 self.assertNotIn("Pairs:", ax.texts[0].get_text())
