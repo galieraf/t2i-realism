@@ -17,6 +17,22 @@ The tables include baseline and modifier means and matched mean changes.
 Each generator, metric and protocol is reported separately. Effect selections
 use unrounded means.
 
+## Chapter 5 statistics from v3 scores
+
+```bash
+source scripts/load_env.sh
+python evaluation/build_chapter5_statistics.py
+```
+
+The script reads the full v3 evaluation exports from
+`outputs/image_scores_prompt_v3/`. Use `--scores DIR` to select another copy of
+the exports. It checks the paired image identities and saved mean deltas before
+writing `reports/chapter5/automated_evaluation_statistics.csv`. Use
+`--output-dir DIR` to change the destination.
+
+The CSV includes standardized mean changes, between-scene standard deviations,
+and win rates that give ties half a win.
+
 ## M3-AGIQA image scoring
 
 ### Python and Slurm jobs (without Jupyter)
@@ -108,8 +124,8 @@ Rebuilding reads the selected output directory's existing `per_image_scores.csv`
 M3 exports paired delta histograms for quality, correspondence and authenticity,
 for each explicitly selected prompt mode. Files live under
 `plots/full_prompt/` or `plots/base_prompt/`, in the corresponding metric's
-`deltas/` folder. A small `Full prompt` or `Base prompt` badge appears in the lower-right
-corner; titles contain only model/category labels. The layout matches LAION and HPSv3: zero and mean lines,
+`deltas/` folder. Full-prompt figures carry a small `Full prompt` label in the
+lower-right corner. The layout matches LAION and HPSv3: zero and mean lines,
 with Mean Δ, Median Δ and Positive Δ on the right. Each pair matches generator,
 model, base-prompt ID and seed within a single aspect/mode. The y axis is pairs
 per bin (%); x is modified minus baseline score. Categories share axes and bins
@@ -220,7 +236,8 @@ and base-prompt scores in the saved CSV; run scoring to completion first.
 HPSv3 also exports paired delta distributions by modifier, with the same layout
 as LAION (Mean Δ, Median Δ, Positive Δ). Full and base modes have separate
 folders under `plots/full_prompt/` and `plots/base_prompt/`, including the score
-distributions and `deltas/` figures. Each figure has a small `Full prompt` or `Base prompt` badge in the lower-right corner. Full deltas compare each image against its own generation
+distributions and `deltas/` figures. Full-prompt figures carry a small `Full prompt`
+label in the lower-right corner. Full deltas compare each image against its own generation
 prompt; base deltas hold the scene description fixed for the paired images.
 The rebuild script requires both score columns in `per_image_scores.csv`
 and always builds both modes; missing columns cause an error. Old plots outside
@@ -359,7 +376,7 @@ instead of boxplots. Rebuild from the saved scores without a model or GPU:
 PNG (300 dpi) and PDF figures are separated into
 `outputs/image_scores/clip_correspondence/plots/full_prompt/` and `base_prompt/`.
 Each generator/model/metric folder contains `by_category/`, `vs_baseline/`,
-and `deltas/`. A small `Full prompt` or `Base prompt` badge appears in the lower-right corner.
+and `deltas/`. Full-prompt figures carry a small `Full prompt` label in the lower-right corner.
 Delta plots show modified-minus-baseline cosine similarity, pairing on generator,
 model, base-prompt ID and seed. The y axis is pairs per bin (%); the annotations
 are Mean Δ, Median Δ and Positive Δ. Bins and axes are shared across categories
